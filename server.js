@@ -1952,24 +1952,120 @@ app.get(
 
         try {
 
-            const jornada = Number(req.query.jornada);
+            const periodo = req.query.periodo ?? "semanal";
 
-            if (
-                !Number.isSafeInteger(jornada) ||
-                jornada <= 0 ||
-                jornada > 2147483647
-            ) {
+            let jornada = null;
+            let desde = null;
+            let hasta = null;
+
+            const periodosPermitidos = [
+                "semanal",
+                "mensual",
+                "anual",
+                "historico"
+            ];
+
+            if (!periodosPermitidos.includes(periodo)) {
                 return res.status(400).json({
                     ok: false,
-                    error: "Selecciona una semana válida."
+                    error: "Periodo financiero no válido."
                 });
             }
 
+            // ==========================================
+            // 📅 CONSULTA SEMANAL
+            // ==========================================
+
+            if (periodo === "semanal") {
+
+                jornada = Number(req.query.jornada);
+
+                if (
+                    !Number.isSafeInteger(jornada) ||
+                    jornada <= 0 ||
+                    jornada > 2147483647
+                ) {
+                    return res.status(400).json({
+                        ok: false,
+                        error: "Selecciona una semana válida."
+                    });
+                }
+            }
+
+            // ==========================================
+            // 📆 CONSULTA MENSUAL Y ANUAL
+            // ==========================================
+
+            if (
+                periodo === "mensual" ||
+                periodo === "anual"
+            ) {
+
+                const anio = Number(req.query.anio);
+
+                if (
+                    !Number.isInteger(anio) ||
+                    anio < 2000 ||
+                    anio > 2100
+                ) {
+                    return res.status(400).json({
+                        ok: false,
+                        error: "Selecciona un año válido."
+                    });
+                }
+
+                if (periodo === "mensual") {
+
+                    const mes = Number(req.query.mes);
+
+                    if (
+                        !Number.isInteger(mes) ||
+                        mes < 1 ||
+                        mes > 12
+                    ) {
+                        return res.status(400).json({
+                            ok: false,
+                            error: "Selecciona un mes válido."
+                        });
+                    }
+
+                    const inicio = moment.tz(
+                        {
+                            year: anio,
+                            month: mes - 1,
+                            date: 1
+                        },
+                        "America/Mexico_City"
+                    );
+
+                    desde = inicio.format("YYYY-MM-DD");
+
+                    hasta = inicio.clone()
+                        .add(1, "month")
+                        .format("YYYY-MM-DD");
+
+                } else {
+
+                    desde = `${anio}-01-01`;
+                    hasta = `${anio + 1}-01-01`;
+
+                }
+            }
+
+            // ==========================================
+            // 💰 EJECUTAR CÁLCULOS FINANCIEROS
+            // ==========================================
+
             const resumen =
-                await obtenerResumenFinanciero(jornada);
+                await obtenerResumenFinanciero(
+                    jornada,
+                    desde,
+                    hasta
+                );
 
             return res.json({
                 ok: true,
+                periodo,
                 resumen,
                 generado_en: moment()
                     .tz("America/Mexico_City")
@@ -1997,18 +2093,22 @@ app.get(
 // QUINIELAS EL INGE
 // ==========================================
 
-async function obtenerResumenFinanciero(jornada) {
-
+async function obtenerResumenFinanciero(
+    jornada = null,
+    desde = null,
+    hasta = null
+) {
     const resultado = await pool.query(`
         WITH quinielas AS (
-            SELECT
-                jornada,
-                envio_id,
-                BOOL_AND(
+          SELECT
+            jornada,
+            envio_id,
+            MIN(fecha_envio) AS fecha_registro,
+            BOOL_AND(
                     COALESCE(estado_pago = 'Pagado', FALSE)
                 ) AS pagada
             FROM predicciones
-            WHERE jornada = $1
+            WHERE ($1::integer IS NULL OR jornada = $1)
               AND envio_id IS NOT NULL
               AND TRIM(envio_id) <> ''
             GROUP BY jornada, envio_id
@@ -2045,7 +2145,21 @@ async function obtenerResumenFinanciero(jornada) {
                 ON q.envio_id = ce.envio_id
                 AND q.jornada = c.jornada
 
-            WHERE c.jornada = $1
+            WHERE ($1::integer IS NULL OR c.jornada = $1)
+
+AND (
+    $2::date IS NULL
+    OR (
+        c.fecha_compra AT TIME ZONE 'America/Mexico_City'
+    )::date >= $2::date
+)
+
+AND (
+    $3::date IS NULL
+    OR (
+        c.fecha_compra AT TIME ZONE 'America/Mexico_City'
+    )::date < $3::date
+)
 
             GROUP BY
                 c.compra_id,
@@ -2078,7 +2192,17 @@ async function obtenerResumenFinanciero(jornada) {
 
             FROM quinielas q
 
-            WHERE NOT EXISTS (
+WHERE (
+    $2::date IS NULL
+    OR q.fecha_registro::date >= $2::date
+)
+
+AND (
+    $3::date IS NULL
+    OR q.fecha_registro::date < $3::date
+)
+
+AND NOT EXISTS (
                 SELECT 1
                 FROM compras_quinielas_envios ce
                 INNER JOIN compras_quinielas c
@@ -2156,13 +2280,15 @@ async function obtenerResumenFinanciero(jornada) {
                 WHERE registradas <> cantidad
             ) AS compras_inconsistentes
 
-        FROM movimientos
-    `, [jornada]);
+                FROM movimientos
+    `, [jornada, desde, hasta]);
 
     const resumen = resultado.rows[0];
 
     return {
-        jornada: Number(jornada),
+                jornada: jornada === null ? null : Number(jornada),
+        desde,
+        hasta,
 
         ...Object.fromEntries(
             Object.entries(resumen).map(
