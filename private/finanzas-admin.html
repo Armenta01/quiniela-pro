@@ -1547,6 +1547,16 @@ window.addEventListener("resize", () => {
 
                 mostrarResultados(datos, titulo);
 
+                await cargarComparativaFinanciera(
+    datos.resumen,
+    periodo,
+    semana,
+    mes,
+    anio,
+    titulo,
+    controlador.signal
+);
+
 const anioActual = Number(
     new Intl.DateTimeFormat("en-US", {
         timeZone: "America/Mexico_City",
