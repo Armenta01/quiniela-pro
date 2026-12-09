@@ -5225,6 +5225,230 @@ if (usuarioExistente.rows.length > 0) {
 
 });
 
+
+// ==========================================
+// 🗑️ ELIMINAR QUINIELA O COMPRA PROMOCIONAL
+// ==========================================
+
+app.post("/admin/eliminar-quiniela", verificarAdmin, async (req, res) => {
+
+    // 🔒 Verificar origen de la solicitud
+    const origen = req.get("Origin");
+
+    if (origen !== `${req.protocol}://${req.get("host")}`) {
+        return res.status(403).json({
+            ok: false,
+            error: "Origen no autorizado."
+        });
+    }
+
+    const { envio_id, jornada } = req.body || {};
+
+    const jornadaNumero = Number(jornada);
+
+    if (
+        typeof envio_id !== "string" ||
+        !envio_id.trim() ||
+        !Number.isSafeInteger(jornadaNumero) ||
+        jornadaNumero <= 0
+    ) {
+        return res.status(400).json({
+            ok: false,
+            error: "Datos de la quiniela no válidos."
+        });
+    }
+
+    let client;
+
+    try {
+
+        client = await pool.connect();
+
+        await client.query("BEGIN");
+
+        // Evitar modificaciones simultáneas durante la eliminación
+        await client.query(`
+            LOCK TABLE compras_quinielas,
+                       compras_quinielas_envios,
+                       predicciones
+            IN SHARE ROW EXCLUSIVE MODE
+        `);
+
+        // 1️⃣ Buscar la quiniela seleccionada
+        const resultado = await client.query(`
+            SELECT envio_id, jornada, user_id, estado_pago
+            FROM predicciones
+            WHERE envio_id = $1
+              AND jornada = $2
+        `, [envio_id, jornadaNumero]);
+
+        if (!resultado.rows.length) {
+
+            await client.query("ROLLBACK");
+
+            return res.status(404).json({
+                ok: false,
+                error: "La quiniela no existe o ya fue eliminada."
+            });
+
+        }
+
+        // 2️⃣ Buscar la compra original
+        const compraResultado = await client.query(`
+            SELECT c.*
+            FROM compras_quinielas c
+            INNER JOIN compras_quinielas_envios ce
+                ON ce.compra_id = c.compra_id
+            WHERE ce.envio_id = $1
+              AND c.jornada = $2
+            FOR UPDATE OF c
+        `, [envio_id, jornadaNumero]);
+
+        const compra = compraResultado.rows[0];
+
+        let enviosEliminar = [envio_id];
+
+        let esPromocion = false;
+
+        if (compra) {
+
+            // Detectar promoción original, aunque ya no esté activa
+            esPromocion = Number(compra.ahorro) > 0;
+
+            // Obtener todas las quinielas de la compra
+            const vinculadas = await client.query(`
+                SELECT envio_id
+                FROM compras_quinielas_envios
+                WHERE compra_id = $1
+            `, [compra.compra_id]);
+
+            const enviosCompra = vinculadas.rows.map(
+                fila => fila.envio_id
+            );
+
+            // Verificar integridad de la compra
+            const existentes = await client.query(`
+                SELECT DISTINCT envio_id
+                FROM predicciones
+                WHERE envio_id = ANY($1::text[])
+                  AND jornada = $2
+            `, [enviosCompra, jornadaNumero]);
+
+            if (
+                enviosCompra.length !== Number(compra.cantidad) ||
+                existentes.rows.length !== enviosCompra.length
+            ) {
+                throw new Error(
+                    "La compra presenta inconsistencias. No se eliminó ningún registro."
+                );
+            }
+
+            // Si es promoción, eliminar la compra completa
+            if (esPromocion) {
+
+                enviosEliminar = enviosCompra;
+
+            }
+
+        }
+
+        // 3️⃣ Eliminar únicamente las predicciones correspondientes
+        await client.query(`
+            DELETE FROM predicciones
+            WHERE envio_id = ANY($1::text[])
+              AND jornada = $2
+        `, [enviosEliminar, jornadaNumero]);
+
+        // 4️⃣ Actualizar o eliminar la compra
+        if (compra) {
+
+            if (
+                esPromocion ||
+                Number(compra.cantidad) === 1
+            ) {
+
+                // Eliminar compra completa.
+                // Sus vínculos se eliminan mediante ON DELETE CASCADE.
+                await client.query(`
+                    DELETE FROM compras_quinielas
+                    WHERE compra_id = $1
+                      AND jornada = $2
+                `, [compra.compra_id, jornadaNumero]);
+
+            } else {
+
+                // Eliminar únicamente el vínculo seleccionado
+                await client.query(`
+                    DELETE FROM compras_quinielas_envios
+                    WHERE compra_id = $1
+                      AND envio_id = $2
+                `, [compra.compra_id, envio_id]);
+
+                // Recalcular importe de la compra normal
+                await client.query(`
+                    UPDATE compras_quinielas
+                    SET cantidad = cantidad - 1,
+                        precio_normal = precio_normal - $2,
+                        precio_final = precio_final - $2
+                    WHERE compra_id = $1
+                      AND jornada = $3
+                `, [
+                    compra.compra_id,
+                    PRECIO_BASE_QUINIELA,
+                    jornadaNumero
+                ]);
+
+            }
+
+        }
+
+        // 5️⃣ Confirmar todos los cambios
+        await client.query("COMMIT");
+
+        console.log("🗑️ Quinielas eliminadas:", {
+            jornada: jornadaNumero,
+            promocion: esPromocion,
+            cantidad: enviosEliminar.length,
+            envios: enviosEliminar
+        });
+
+        return res.json({
+            ok: true,
+            es_promocion: esPromocion,
+            eliminadas: enviosEliminar.length,
+            mensaje: esPromocion
+                ? "Compra promocional eliminada correctamente."
+                : "Quiniela eliminada correctamente."
+        });
+
+    } catch (error) {
+
+        if (client) {
+
+            try {
+                await client.query("ROLLBACK");
+            } catch (rollbackError) {
+                console.error(rollbackError);
+            }
+
+        }
+
+        console.error("Error eliminando quiniela:", error);
+
+        return res.status(500).json({
+            ok: false,
+            error: "No se pudo eliminar la quiniela. Verifica la integridad de la compra."
+        });
+
+    } finally {
+
+        if (client) client.release();
+
+    }
+
+});
+
+
 // =========================================
 // ESTADO DE QUINIELAS
 // =========================================
@@ -5251,11 +5475,16 @@ const resultado = await pool.query(`
         MIN(pr.estado_pago) AS estado_pago,
 
         
-        MAX(c.compra_id) AS compra_id,
-        MAX(c.cantidad) AS cantidad_compra,
-        MAX(c.precio_normal) AS precio_normal_compra,
-        MAX(c.precio_final) AS precio_final_compra,
-        MAX(c.ahorro) AS ahorro_compra
+        
+MAX(c.compra_id) AS compra_id,
+MAX(c.cantidad) AS cantidad_compra,
+MAX(c.precio_normal) AS precio_normal_compra,
+MAX(c.precio_final) AS precio_final_compra,
+MAX(c.ahorro) AS ahorro_compra,
+MAX(c.promocion_id) AS promocion_id,
+MAX(c.promocion_nombre) AS promocion_nombre,
+COALESCE(MAX(c.ahorro), 0) > 0 AS es_promocion
+
 
     FROM predicciones pr
 

@@ -125,6 +125,60 @@ button{
 
 }
 
+
+/* ==========================================
+   BOTÓN ELIMINAR QUINIELAS
+   ========================================== */
+
+.btnEliminar{
+    background:#dc2626;
+    color:white;
+    font-weight:bold;
+    border-radius:8px;
+    transition:.2s;
+}
+
+.btnEliminar:hover{
+    background:#b91c1c;
+}
+
+.accionesQuiniela{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:6px;
+}
+
+.accionesQuiniela button{
+    width:100%;
+}
+
+.btnConfirmar.eliminacion{
+    background:#dc2626;
+}
+
+.btnConfirmar.eliminacion:hover{
+    background:#b91c1c;
+}
+
+#modalMensaje{
+    white-space:pre-line;
+}
+
+@media(max-width:768px){
+
+    .accionesQuiniela{
+        gap:5px;
+    }
+
+    .btnEliminar{
+        font-size:10px;
+        padding:7px 2px;
+    }
+
+}
+
+
 .estado{
 
     display:inline-block;
@@ -635,7 +689,7 @@ td:nth-child(6) {
 
     <div class="modalContenido">
 
-        <h2>💰 Confirmar cambio</h2>
+        <h2 id="modalTitulo">💰 Confirmar cambio</h2>
 
         <p id="modalMensaje"></p>
 

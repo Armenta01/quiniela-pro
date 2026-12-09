@@ -3,6 +3,7 @@ const tabla = document.getElementById("tablaQuinielas");
 const buscador = document.getElementById("buscar");
 
 const modal = document.getElementById("modalEstado");
+const modalTitulo = document.getElementById("modalTitulo");
 const modalMensaje = document.getElementById("modalMensaje");
 const btnConfirmar = document.getElementById("btnConfirmar");
 const btnCancelar = document.getElementById("btnCancelar");
@@ -170,6 +171,16 @@ const detalleImporte = q.compra_id != null
     ? `${importeTexto} (compra de ${q.cantidad_compra} quiniela(s))`
     : importeTexto;
 
+    const esPromocion = q.es_promocion === true;
+
+const cantidadEliminar = esPromocion
+    ? Number(q.cantidad_compra)
+    : 1;
+
+const importeEliminar = esPromocion
+    ? Number(q.precio_final_compra)
+    : 50;
+
 
             fila.innerHTML = `
     <td>${q.nombre}</td>
@@ -186,12 +197,14 @@ const detalleImporte = q.compra_id != null
         </span>
     </td>
 
-    <td>
+
+<td>
+
+    <div class="accionesQuiniela">
 
         <button
-
-                class="btnEstado ${estado === "pendiente" ? "btnPagado" : "btnPendiente"}"
-                data-envio="${q.envio_id}"
+            class="btnEstado ${estado === "pendiente" ? "btnPagado" : "btnPendiente"}"
+            data-envio="${q.envio_id}"
         >
 
             ${estado === "pendiente"
@@ -200,14 +213,135 @@ const detalleImporte = q.compra_id != null
 
         </button>
 
-    </td>
+        <button
+            class="btnEliminar"
+            type="button"
+        >
+
+            ${esPromocion
+                ? "🗑 Eliminar promoción"
+                : "🗑 Eliminar quiniela"}
+
+        </button>
+
+    </div>
+
+</td>
+
+    
 `;
 
             tabla.appendChild(fila);
 
             const boton = fila.querySelector(".btnEstado");
 
+
+// ==========================================
+// 🗑️ ELIMINAR QUINIELA O PROMOCIÓN
+// ==========================================
+
+const botonEliminar = fila.querySelector(".btnEliminar");
+
+botonEliminar.addEventListener("click", () => {
+
+    modalTitulo.textContent = esPromocion
+        ? "🗑️ Eliminar promoción"
+        : "🗑️ Eliminar quiniela";
+
+    btnConfirmar.textContent = "Eliminar";
+    btnConfirmar.classList.add("eliminacion");
+
+    const importeFormateado =
+        importeEliminar.toLocaleString("es-MX", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });
+
+    modalMensaje.textContent =
+        (esPromocion
+            ? "¿Deseas eliminar esta compra promocional completa?"
+            : "¿Deseas eliminar únicamente esta quiniela?") +
+
+        `\n\n👤 Participante: ${q.nombre}` +
+        `\n🎟️ Quinielas a eliminar: ${cantidadEliminar}` +
+        `\n💰 Importe: $${importeFormateado} MXN` +
+        `\n📋 Estado: ${q.estado_pago}` +
+
+        (esPromocion
+            ? "\n\n⚠️ Se eliminarán todas las quinielas vinculadas a esta compra promocional."
+            : "\n\nLas demás quinielas del participante no serán eliminadas.") +
+
+        (estado === "pagado"
+            ? "\n\n⚠️ Esta quiniela está pagada. La eliminación no realiza ninguna devolución de dinero."
+            : "") +
+
+        "\n\nEsta acción no se puede deshacer.";
+
+    modal.style.display = "flex";
+
+    accionPendiente = async () => {
+
+        try {
+
+            const resp = await fetch("/admin/eliminar-quiniela", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    envio_id: q.envio_id,
+                    jornada: jornada
+                })
+
+            });
+
+            const resultado = await resp.json();
+
+            if (resp.ok && resultado.ok) {
+
+                modal.style.display = "none";
+
+                alert(
+                    "✅ " + resultado.mensaje +
+                    "\n\nQuinielas eliminadas: " +
+                    resultado.eliminadas
+                );
+
+                await cargarQuinielas(jornada);
+
+            } else {
+
+                alert(
+                    resultado.error ||
+                    "No se pudo eliminar la quiniela."
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Error de conexión al eliminar la quiniela.");
+
+        }
+
+    };
+
+});
+
+
+
 boton.addEventListener("click", async () => {
+
+    modalTitulo.textContent = "💰 Confirmar cambio";
+
+    btnConfirmar.textContent = "Confirmar";
+
+    btnConfirmar.classList.remove("eliminacion");
 
     const accion =
     estado === "pendiente"
@@ -328,19 +462,44 @@ buscador.addEventListener("keyup",()=>{
 
 });
 
+
 btnCancelar.addEventListener("click", () => {
 
+    if (btnConfirmar.disabled) return;
+
     modal.style.display = "none";
+
+    accionPendiente = null;
 
 });
 
 btnConfirmar.addEventListener("click", async () => {
 
-    if (accionPendiente) {
+    if (!accionPendiente || btnConfirmar.disabled) return;
 
-        await accionPendiente();
+    const accion = accionPendiente;
 
-        accionPendiente = null;
+    accionPendiente = null;
+
+    btnConfirmar.disabled = true;
+    btnCancelar.disabled = true;
+
+    const textoOriginal = btnConfirmar.textContent;
+
+    btnConfirmar.textContent = "Procesando...";
+
+    try {
+
+        await accion();
+
+    } finally {
+
+        btnConfirmar.disabled = false;
+        btnCancelar.disabled = false;
+
+        btnConfirmar.textContent = textoOriginal;
+
+        modal.style.display = "none";
 
     }
 
