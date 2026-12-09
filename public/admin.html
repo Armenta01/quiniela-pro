@@ -201,6 +201,48 @@ if (sessionStorage.getItem("admin") !== "true") {
   }
 }
 
+/* 📊 PANEL FINANCIERO */
+
+button.btn-finanzas-admin,
+button.btn-finanzas-admin:hover,
+button.btn-finanzas-admin:focus,
+button.btn-finanzas-admin:active {
+    background: linear-gradient(
+        135deg, #ffe08a, #e7bf65, #ce8d16
+    ) !important;
+
+    color: #111c32 !important;
+    border: 1px solid #ffe08a !important;
+}
+
+/* 🏆 ADMINISTRAR LIGUILLA */
+
+button.btn-liguilla-admin,
+button.btn-liguilla-admin:hover,
+button.btn-liguilla-admin:focus,
+button.btn-liguilla-admin:active {
+    background: linear-gradient(
+        135deg, #193b67, #102344
+    ) !important;
+
+    color: #ffffff !important;
+    border: 1px solid #405477 !important;
+}
+
+/* EFECTO SUAVE AL PASAR EL CURSOR */
+
+button.btn-finanzas-admin,
+button.btn-liguilla-admin {
+    transition: filter .2s ease, transform .2s ease;
+}
+
+button.btn-finanzas-admin:hover,
+button.btn-liguilla-admin:hover {
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+}
+
+
 </style>
 
 
@@ -353,7 +395,7 @@ if (sessionStorage.getItem("admin") !== "true") {
 <!-- 💰 PANEL FINANCIERO -->
 <button
   type="button"
-  class="btn-promociones-admin"
+  class="btn-promociones-admin btn-finanzas-admin"
   onclick="window.location.href='/admin/finanzas'"
   style="
     background:linear-gradient(135deg,#ffe08a,#e7bf65,#ce8d16);
@@ -381,7 +423,7 @@ if (sessionStorage.getItem("admin") !== "true") {
 <!-- 🏆 ADMINISTRACIÓN DE LIGUILLA -->
 <button
   type="button"
-  class="btn-promociones-admin"
+  class="btn-promociones-admin btn-liguilla-admin"
   onclick="window.location.href='/liguilla-admin.html'"
   style="
     margin-top:12px;
