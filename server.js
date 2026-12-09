@@ -2382,6 +2382,22 @@ await pool.query(`
     ON compras_quinielas(jornada);
   `);
 
+  // ==========================================
+// 💰 PANEL FINANCIERO - FECHA DE PAGO
+// ==========================================
+
+await pool.query(`
+    ALTER TABLE predicciones
+    ADD COLUMN IF NOT EXISTS fecha_pago TIMESTAMPTZ;
+`);
+
+await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_predicciones_fecha_pago
+    ON predicciones(fecha_pago);
+`);
+
+console.log("💰 Estructura financiera preparada");
+
 
   // ==========================================
   // 🏆 LIGUILLA EL INGE - GRUPO 1
