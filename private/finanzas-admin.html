@@ -543,7 +543,71 @@
         width: 100%;
     }
 }
+
+/* BOTÓN EXPORTAR PDF */
+
+.btn-exportar-pdf {
+    flex: 1;
+    padding: 15px 20px;
+    border: 1px solid #f87171;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter .2s ease;
+}
+
+.btn-exportar-pdf:hover {
+    filter: brightness(1.15);
+}
+
+.btn-exportar-pdf:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+    .btn-exportar-pdf {
+        width: 100%;
+    }
+}
+
+/* ==========================================
+   BOTÓN EXPORTAR IMAGEN PNG
+========================================== */
+
+.btn-exportar-png {
+    flex: 1;
+    padding: 15px 20px;
+    border: 1px solid #e7bf65;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #e7bf65, #b89242);
+    color: #080f1e;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter .2s ease;
+}
+
+.btn-exportar-png:hover {
+    filter: brightness(1.15);
+}
+
+.btn-exportar-png:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+    .btn-exportar-png {
+        width: 100%;
+    }
+}
     </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 </head>
 
 <body>
@@ -638,6 +702,8 @@
 
         <!-- EXPORTACIONES FINANCIERAS -->
 
+        <!-- EXPORTACIONES FINANCIERAS -->
+
 <div class="exportaciones-financieras">
 
     <button
@@ -648,6 +714,26 @@
         disabled
     >
         📗 Descargar Excel
+    </button>
+
+    <button
+        type="button"
+        id="btnExportarPDF"
+        class="btn-exportar-pdf"
+        onclick="exportarFinanzasPDF()"
+        disabled
+    >
+        📄 Descargar PDF
+    </button>
+
+    <button
+        type="button"
+        id="btnExportarPNG"
+        class="btn-exportar-png"
+        onclick="exportarFinanzasPNG()"
+        disabled
+    >
+        🖼️ Descargar imagen
     </button>
 
 </div>
@@ -1767,6 +1853,349 @@ function exportarFinanzasExcel() {
 
 }
 
+// ==========================================
+// 📄 EXPORTAR FINANZAS A PDF
+// ==========================================
+
+function exportarFinanzasPDF() {
+
+    if (!parametrosReporteFinanciero) {
+
+        alert("Primero consulta un periodo financiero.");
+
+        return;
+    }
+
+    window.location.href =
+        "/admin/finanzas/exportar-pdf?" +
+        parametrosReporteFinanciero;
+
+}
+
+// ==========================================
+// 🖼️ EXPORTAR REPORTE FINANCIERO A PNG
+// ==========================================
+
+async function exportarFinanzasPNG() {
+
+    const boton = $("btnExportarPNG");
+
+    if (!parametrosReporteFinanciero || consultaActiva) {
+        alert("Espera a que termine de cargar el reporte.");
+        return;
+    }
+
+    if (typeof html2canvas !== "function") {
+        alert("No se pudo cargar la librería de exportación.");
+        return;
+    }
+
+    if (datosEvolucion.length !== 12) {
+        alert("Las gráficas financieras no están disponibles.");
+        return;
+    }
+
+    const textoOriginal = boton.innerHTML;
+
+    boton.disabled = true;
+    $("btnConsultar").disabled = true;
+    boton.textContent = "Generando imagen...";
+
+    let reporte = null;
+
+    try {
+
+        const titulo = $("tituloPeriodo").textContent;
+        const fecha = $("estado").textContent;
+
+        reporte = document.createElement("div");
+
+        reporte.style.cssText = `
+            position: absolute;
+            top: 0;
+            left: -15000px;
+            width: 1400px;
+            padding: 40px;
+            background: #080f1e;
+            color: #f1f5f9;
+            font-family: Arial, Helvetica, sans-serif;
+            box-sizing: border-box;
+        `;
+
+        reporte.innerHTML = `
+            <div style="
+                display:flex;
+                align-items:center;
+                gap:25px;
+                padding:25px;
+                background:#111e32;
+                border:1px solid #e7bf65;
+                border-radius:18px;
+                margin-bottom:30px;
+            ">
+
+                <img
+                    src="/quinielasinge.png"
+                    style="
+                        width:120px;
+                        height:120px;
+                        object-fit:contain;
+                    "
+                >
+
+                <div>
+                    <div style="
+                        color:#e7bf65;
+                        font-size:32px;
+                        font-weight:900;
+                        letter-spacing:2px;
+                    ">
+                        QUINIELAS EL INGE
+                    </div>
+
+                    <div style="
+                        font-size:23px;
+                        font-weight:bold;
+                        margin-top:10px;
+                    ">
+                        REPORTE FINANCIERO
+                    </div>
+
+                    <div id="pngFecha" style="
+                        color:#94a3b8;
+                        font-size:14px;
+                        margin-top:12px;
+                    "></div>
+
+                </div>
+
+            </div>
+        `;
+
+        reporte.querySelector("#pngFecha").textContent = fecha;
+
+        const contenido = $("panelResultados").cloneNode(true);
+
+        contenido.hidden = false;
+
+        contenido.querySelectorAll(".tarjetas").forEach(elemento => {
+
+            elemento.style.gridTemplateColumns =
+                "repeat(4, minmax(0, 1fr))";
+
+        });
+
+        contenido.querySelectorAll(".graficas").forEach(elemento => {
+
+            elemento.style.gridTemplateColumns =
+                "repeat(2, minmax(0, 1fr))";
+
+        });
+
+        contenido.querySelectorAll(".tarjeta-valor").forEach(elemento => {
+
+            elemento.style.fontSize = "30px";
+
+        });
+
+        // Copiar las gráficas anuales al reporte.
+
+        const originales =
+            $("panelResultados").querySelectorAll("canvas");
+
+        const copias =
+            contenido.querySelectorAll("canvas");
+
+        originales.forEach((original, i) => {
+
+            const copia = copias[i];
+
+            copia.width = original.width;
+            copia.height = original.height;
+
+            copia.style.width = "100%";
+            copia.style.height = "280px";
+
+            copia.getContext("2d").drawImage(original, 0, 0);
+
+        });
+
+        // Convertir las gráficas circulares a canvas
+        // para asegurar su compatibilidad con html2canvas.
+
+        ["donaCobranza", "donaDistribucion"].forEach(id => {
+
+            const dona = contenido.querySelector("#" + id);
+
+            const porcentajeTexto =
+                dona.querySelector(".porcentaje").textContent;
+
+            const etiqueta =
+                dona.querySelector(".subtitulo").textContent;
+
+            const valor =
+                Math.max(0, Math.min(100,
+                    parseFloat(porcentajeTexto) || 0
+                ));
+
+            const canvas = document.createElement("canvas");
+
+            canvas.width = 400;
+            canvas.height = 400;
+
+            canvas.style.cssText = `
+                display:block;
+                width:190px;
+                height:190px;
+                margin:15px auto 25px;
+            `;
+
+            const ctx = canvas.getContext("2d");
+
+            const inicio = -Math.PI / 2;
+
+            const colorSecundario =
+                id === "donaCobranza"
+                    ? "#fbbf24"
+                    : "#e7bf65";
+
+            ctx.lineWidth = 46;
+
+            ctx.beginPath();
+            ctx.strokeStyle = colorSecundario;
+            ctx.arc(200, 200, 175, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (valor > 0) {
+
+                ctx.beginPath();
+                ctx.strokeStyle = "#4ade80";
+
+                ctx.arc(
+                    200,
+                    200,
+                    175,
+                    inicio,
+                    inicio + Math.PI * 2 * valor / 100
+                );
+
+                ctx.stroke();
+
+            }
+
+            ctx.textAlign = "center";
+
+            ctx.fillStyle = "#f1f5f9";
+            ctx.font = "bold 60px Arial";
+            ctx.fillText(porcentajeTexto, 200, 205);
+
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "24px Arial";
+            ctx.fillText(etiqueta, 200, 250);
+
+            dona.replaceWith(canvas);
+
+        });
+
+        // Evitar identificadores duplicados en la página.
+
+        contenido.removeAttribute("id");
+
+        contenido.querySelectorAll("[id]").forEach(elemento => {
+            elemento.removeAttribute("id");
+        });
+
+        reporte.appendChild(contenido);
+
+        const pie = document.createElement("div");
+
+        pie.style.cssText = `
+            margin-top:35px;
+            padding:25px;
+            border-top:2px solid #e7bf65;
+            text-align:center;
+            color:#94a3b8;
+            font-size:14px;
+            line-height:1.8;
+        `;
+
+        pie.innerHTML = `
+            <strong style="color:#e7bf65;font-size:18px;">
+                QUINIELAS EL INGE
+            </strong>
+            <br>
+            Reporte financiero · Uso administrativo confidencial
+            <br>
+            quinielasinge.com
+        `;
+
+        reporte.appendChild(pie);
+
+        document.body.appendChild(reporte);
+
+        await Promise.all(
+            Array.from(reporte.querySelectorAll("img")).map(
+                imagen => imagen.decode()
+            )
+        );
+
+        const canvas = await html2canvas(reporte, {
+
+            scale: 2,
+            backgroundColor: "#080f1e",
+            useCORS: true,
+            logging: false,
+            width: reporte.scrollWidth,
+            height: reporte.scrollHeight,
+            windowWidth: 1500
+
+        });
+
+        const archivo = await new Promise(resolve => {
+            canvas.toBlob(resolve, "image/png");
+        });
+
+        if (!archivo) {
+            throw new Error("No se pudo generar la imagen.");
+        }
+
+        const url = URL.createObjectURL(archivo);
+
+        const enlace = document.createElement("a");
+
+        enlace.download =
+            "Finanzas_El_Inge_" +
+            titulo.replace(/[^a-zA-Z0-9]+/g, "_") +
+            ".png";
+
+        enlace.href = url;
+
+        document.body.appendChild(enlace);
+
+        enlace.click();
+        enlace.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+    } catch (error) {
+
+        console.error("Error exportando imagen:", error);
+
+        alert("No se pudo generar el reporte PNG.");
+
+    } finally {
+
+        if (reporte) reporte.remove();
+
+        boton.innerHTML = textoOriginal;
+        boton.disabled = false;
+
+        $("btnConsultar").disabled = false;
+
+    }
+
+}
+
         async function consultarFinanzas() {
 
             if (consultaActiva) {
@@ -1804,7 +2233,9 @@ function exportarFinanzasExcel() {
 
             $("btnConsultar").disabled = true;
             $("btnExportarExcel").disabled = true;
-parametrosReporteFinanciero = null;
+            $("btnExportarPDF").disabled = true;
+            $("btnExportarPNG").disabled = true;
+            parametrosReporteFinanciero = null;
             $("panelResultados").hidden = true;
             $("estado").className = "estado";
             $("estado").textContent = "Consultando información...";
@@ -1848,6 +2279,7 @@ parametrosReporteFinanciero = null;
                 parametrosReporteFinanciero = params.toString();
 
 $("btnExportarExcel").disabled = false;
+$("btnExportarPDF").disabled = false;
 
                 await cargarComparativaFinanciera(
     datos.resumen,
@@ -1875,6 +2307,15 @@ await cargarEvolucionFinanciera(
     anioEvolucion,
     controlador.signal
 );
+
+if (
+    consultaActiva === controlador &&
+    !controlador.signal.aborted &&
+    datosEvolucion.length === 12 &&
+    !$("graficasEvolucion").hidden
+) {
+    $("btnExportarPNG").disabled = false;
+}
 
             } catch (error) {
 
