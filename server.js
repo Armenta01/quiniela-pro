@@ -6053,6 +6053,180 @@ app.post( "/consultar-mis-quinielas",
 
       `, [busqueda]);
 
+
+// ==========================================
+// ⚽ RECUPERAR PRONÓSTICOS Y RESULTADOS
+// ==========================================
+
+const detallesResultado = await pool.query(`
+    SELECT
+        p.jornada,
+        p.envio_id,
+
+        pa.id AS partido_id,
+        pa.local,
+        pa.visitante,
+        pa.logo_local,
+        pa.logo_visitante,
+        pa.fecha,
+        pa.orden,
+        pa.liga,
+
+        p.goles_local AS pronostico_local,
+        p.goles_visitante AS pronostico_visitante,
+
+        pa.goles_local AS resultado_local,
+        pa.goles_visitante AS resultado_visitante,
+
+        (
+            SELECT MIN(partido.fecha)
+            FROM partidos partido
+            WHERE partido.jornada = p.jornada
+        ) AS primer_partido
+
+    FROM predicciones p
+
+    INNER JOIN partidos pa
+        ON pa.id = p.partido_id
+        AND pa.jornada = p.jornada
+
+    LEFT JOIN quinielas_folios f
+        ON f.jornada = p.jornada
+        AND f.envio_id = p.envio_id
+
+    WHERE ${condicion}
+        AND p.envio_id IS NOT NULL
+        AND TRIM(p.envio_id) <> ''
+
+    ORDER BY
+        p.jornada DESC,
+        p.envio_id,
+        pa.orden,
+        pa.id
+
+`, [busqueda]);
+
+const detallesPorQuiniela = new Map();
+
+const ahoraMexico = moment.tz("America/Mexico_City");
+
+for (const partido of detallesResultado.rows) {
+
+    const clave = JSON.stringify([
+        Number(partido.jornada),
+        partido.envio_id
+    ]);
+
+    if (!detallesPorQuiniela.has(clave)) {
+
+        const primerPartido = partido.primer_partido
+            ? moment.tz(
+                partido.primer_partido,
+                "YYYY-MM-DD HH:mm:ss",
+                "America/Mexico_City"
+            )
+            : null;
+
+        const cerrada = Boolean(
+            primerPartido &&
+            primerPartido.isValid() &&
+            ahoraMexico.valueOf() >= primerPartido
+                .clone()
+                .subtract(2, "hours")
+                .valueOf()
+        );
+
+        detallesPorQuiniela.set(clave, {
+            cerrada,
+            visible: tipo === "folio" || cerrada,
+            puntos: 0,
+            exactos: 0,
+            tendencias: 0,
+            incorrectos: 0,
+            pendientes: 0,
+            pronosticos: []
+        });
+
+    }
+
+    const detalle = detallesPorQuiniela.get(clave);
+
+    // 🔒 No revelar pronósticos por teléfono
+    // antes del cierre de la semana.
+    if (!detalle.visible) continue;
+
+    const tieneResultado =
+        partido.resultado_local !== null &&
+        partido.resultado_visitante !== null;
+
+    let puntos = 0;
+    let estado = "pendiente";
+
+    if (tieneResultado) {
+
+        puntos = calcularPuntos(
+            {
+                goles_local: partido.resultado_local,
+                goles_visitante: partido.resultado_visitante
+            },
+            {
+                goles_local: partido.pronostico_local,
+                goles_visitante: partido.pronostico_visitante
+            }
+        );
+
+        if (puntos === 2) {
+
+            estado = "exacto";
+            detalle.exactos++;
+
+        } else if (puntos === 1) {
+
+            estado = "tendencia";
+            detalle.tendencias++;
+
+        } else {
+
+            estado = "incorrecto";
+            detalle.incorrectos++;
+
+        }
+
+    } else {
+
+        detalle.pendientes++;
+
+    }
+
+    detalle.puntos += puntos;
+
+    detalle.pronosticos.push({
+
+        partido_id: partido.partido_id,
+
+        local: partido.local,
+        visitante: partido.visitante,
+
+        logo_local: partido.logo_local,
+        logo_visitante: partido.logo_visitante,
+
+        liga: partido.liga,
+        fecha: partido.fecha,
+
+        pronostico_local: partido.pronostico_local,
+        pronostico_visitante: partido.pronostico_visitante,
+
+        resultado_local: partido.resultado_local,
+        resultado_visitante: partido.resultado_visitante,
+
+        puntos: tieneResultado ? puntos : null,
+        estado
+
+    });
+
+}
+
+
       // 📅 Organizar por semanas
       const semanas = new Map();
 
@@ -6072,10 +6246,44 @@ app.post( "/consultar-mis-quinielas",
 
         semana.total++;
 
-        const quiniela = {
-          numero: semana.total,
-          partidos: fila.partidos
-        };
+        const clave = JSON.stringify([
+    Number(fila.jornada),
+    fila.envio_id
+]);
+
+const detalle = detallesPorQuiniela.get(clave);
+
+const quiniela = {
+    numero: semana.total,
+    partidos: fila.partidos,
+
+    cerrada: detalle?.cerrada ?? false,
+    pronosticos_visibles: detalle?.visible ?? false,
+
+    puntos: detalle?.visible
+        ? detalle.puntos
+        : null,
+
+    exactos: detalle?.visible
+        ? detalle.exactos
+        : null,
+
+    tendencias: detalle?.visible
+        ? detalle.tendencias
+        : null,
+
+    incorrectos: detalle?.visible
+        ? detalle.incorrectos
+        : null,
+
+    pendientes: detalle?.visible
+        ? detalle.pendientes
+        : null,
+
+    pronosticos: detalle?.visible
+        ? detalle.pronosticos
+        : []
+};
 
         // 🔒 Información adicional solo por folio
         if (tipo === "folio") {
