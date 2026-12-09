@@ -390,6 +390,45 @@
                 font-size: 12px;
             }
         }
+
+        /* ==========================================
+   LOGO OFICIAL - PANEL FINANCIERO
+========================================== */
+
+.marca-contenedor {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.logo-finanzas {
+    width: 85px;
+    height: 85px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 10px rgba(0, 0, 0, .35));
+}
+
+@media (max-width: 650px) {
+
+    .marca-contenedor {
+        gap: 12px;
+    }
+
+    .logo-finanzas {
+        width: 60px;
+        height: 60px;
+    }
+
+    .marca {
+        font-size: 17px;
+    }
+
+    .marca-contenedor .subtitulo {
+        font-size: 11px;
+    }
+
+}
     </style>
 </head>
 
@@ -397,12 +436,23 @@
 
     <header class="encabezado">
         <div class="encabezado-interior">
-            <div>
-                <div class="marca">QUINIELAS EL INGE</div>
-                <div class="subtitulo">
-                    Administración · Inteligencia financiera
-                </div>
-            </div>
+            <div class="marca-contenedor">
+
+    <img
+        src="/quinielasinge.png"
+        alt="Quinielas El Inge"
+        class="logo-finanzas"
+    >
+
+    <div>
+        <div class="marca">QUINIELAS EL INGE</div>
+
+        <div class="subtitulo">
+            Administración · Inteligencia financiera
+        </div>
+    </div>
+
+</div>
 
             <a href="/admin" class="boton">
                 ← Volver al administrador
@@ -430,12 +480,16 @@
                     <option value="historico">Histórico</option>
                 </select>
             </div>
+<div class="campo" id="campoSemana" hidden>
 
-            <div class="campo" id="campoSemana" hidden>
-                <label for="semana">SEMANA</label>
-                <input id="semana" type="number"
-                    min="1" max="2147483647" value="35">
-            </div>
+    <label for="semana">SEMANA</label>
+
+    <select id="semana" required>
+        <option value="">Cargando semanas...</option>
+    </select>
+
+</div>
+           
 
             <div class="campo" id="campoMes">
                 <label for="mes">MES</label>
@@ -1074,6 +1128,62 @@
             consultarFinanzas();
         });
 
+        async function cargarSemanasFinancieras() {
+
+    const selector = $("semana");
+
+    try {
+
+        const respuesta = await fetch(
+            "/admin/finanzas/semanas",
+            {
+                credentials: "same-origin",
+                cache: "no-store"
+            }
+        );
+
+        const datos = await respuesta.json();
+
+        if (
+            !respuesta.ok ||
+            !datos.ok ||
+            !Array.isArray(datos.semanas)
+        ) {
+            throw new Error("No se pudieron cargar las semanas.");
+        }
+
+        selector.replaceChildren();
+
+        if (datos.semanas.length === 0) {
+
+            selector.add(
+                new Option("Sin semanas disponibles", "")
+            );
+
+            return;
+        }
+
+        datos.semanas.forEach(semana => {
+
+            selector.add(
+                new Option("Semana " + semana, semana)
+            );
+
+        });
+
+        selector.value = String(datos.semana_actual);
+
+    } catch (error) {
+
+        console.error(error);
+
+        selector.replaceChildren(
+            new Option("Error al cargar semanas", "")
+        );
+
+    }
+}
+
         async function iniciarPanel() {
 
             const fecha = new Intl.DateTimeFormat("en-US", {
@@ -1089,8 +1199,9 @@
             $("mes").value = mes;
             $("anioFooter").textContent = anio;
 
-            actualizarFiltros();
+           actualizarFiltros();
 
+            await cargarSemanasFinancieras();
             consultarFinanzas();
         }
 

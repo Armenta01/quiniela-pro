@@ -1939,6 +1939,59 @@ async function obtenerOCrearFolio(jornada, envioId, db = pool) {
 }
 
 // ==========================================
+// 💰 PANEL FINANCIERO - SEMANAS DISPONIBLES
+// ==========================================
+
+app.get(
+    "/admin/finanzas/semanas",
+    verificarAdmin,
+    async (req, res) => {
+
+        res.set("Cache-Control", "no-store");
+
+        try {
+
+            const resultado = await pool.query(`
+                SELECT DISTINCT jornada
+                FROM (
+                    SELECT jornada FROM partidos
+
+                    UNION
+
+                    SELECT jornada FROM predicciones
+                ) AS semanas
+                WHERE jornada IS NOT NULL
+                  AND jornada > 0
+                ORDER BY jornada DESC
+            `);
+
+            const semanas = resultado.rows.map(
+                fila => Number(fila.jornada)
+            );
+
+            return res.json({
+                ok: true,
+                semana_actual: semanas[0] ?? null,
+                semanas
+            });
+
+        } catch (error) {
+
+            console.error(
+                "❌ Error consultando semanas financieras:",
+                error.message
+            );
+
+            return res.status(500).json({
+                ok: false,
+                error: "No se pudieron consultar las semanas."
+            });
+
+        }
+    }
+);
+
+// ==========================================
 // 💰 PANEL FINANCIERO - INTERFAZ ADMIN
 // ==========================================
 
