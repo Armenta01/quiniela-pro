@@ -212,10 +212,28 @@ app.get('/admin', (req, res) => {
 
 // 🔥 DB
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL?.includes("render.com")
-    ? { rejectUnauthorized: false }
-    : false
+    connectionString: process.env.DATABASE_URL,
+
+    ssl: process.env.DATABASE_URL?.includes("render.com")
+        ? { rejectUnauthorized: false }
+        : false,
+
+    connectionTimeoutMillis: 10000,
+    idleTimeoutMillis: 30000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10000
+});
+
+// ==========================================
+// 🛡️ CONTROL DE ERRORES DE POSTGRESQL
+// ==========================================
+
+pool.on("error", (error) => {
+    console.error(
+        "⚠️ Error de conexión PostgreSQL:",
+        error.code || "",
+        error.message
+    );
 });
 
 
