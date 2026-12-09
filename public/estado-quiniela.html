@@ -602,6 +602,113 @@ td:nth-child(6) {
 }
 
 
+/* ==========================================
+   NUEVO DISEÑO DEL MODAL DE CONFIRMACIÓN
+   ========================================== */
+
+#modalEstado {
+    background: rgba(0,0,0,.75);
+    padding: 12px;
+    box-sizing: border-box;
+    backdrop-filter: blur(3px);
+}
+
+#modalEstado .modalContenido {
+    background: #202b42 !important;
+    color: #ffffff !important;
+    width: 420px;
+    max-width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 24px;
+    border-radius: 20px;
+    border: 1px solid #3d4d68;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+
+#modalTitulo {
+    color: #ffffff !important;
+    font-size: 23px;
+    font-weight: 800;
+    margin: 0 0 18px;
+}
+
+#modalMensaje {
+    color: #f1f5f9 !important;
+    background: #121c30;
+    font-size: 15px !important;
+    font-weight: 500;
+    line-height: 1.6;
+    padding: 16px;
+    margin: 15px 0;
+    border-radius: 12px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+#modalEstado .modalBotones {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+#modalEstado .modalBotones button {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 13px 8px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 10px;
+    color: #ffffff !important;
+}
+
+#modalEstado #btnCancelar {
+    background: #475569 !important;
+}
+
+#modalEstado #btnCancelar:hover {
+    background: #334155 !important;
+}
+
+#modalEstado #btnConfirmar {
+    background: #16a34a !important;
+}
+
+#modalEstado #btnConfirmar.eliminacion {
+    background: #dc2626 !important;
+}
+
+#modalEstado #btnConfirmar.eliminacion:hover {
+    background: #b91c1c !important;
+}
+
+#modalEstado button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+
+    #modalEstado .modalContenido {
+        width: 100%;
+        max-width: 380px;
+        padding: 18px;
+    }
+
+    #modalTitulo {
+        font-size: 21px;
+    }
+
+    #modalMensaje {
+        font-size: 14px !important;
+        padding: 12px;
+    }
+
+}
+
 </style>
 
 </head>
