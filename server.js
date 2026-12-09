@@ -1939,6 +1939,28 @@ async function obtenerOCrearFolio(jornada, envioId, db = pool) {
 }
 
 // ==========================================
+// 💰 PANEL FINANCIERO - INTERFAZ ADMIN
+// ==========================================
+
+app.get(
+    "/admin/finanzas",
+    verificarAdmin,
+    (req, res) => {
+
+        res.set("Cache-Control", "no-store");
+
+        res.sendFile(
+            path.join(
+                __dirname,
+                "private",
+                "finanzas-admin.html"
+            )
+        );
+
+    }
+);
+
+// ==========================================
 // 💰 CONSULTAR RESUMEN FINANCIERO
 // EXCLUSIVO PARA ADMINISTRADOR
 // ==========================================

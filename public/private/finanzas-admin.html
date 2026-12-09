@@ -1,0 +1,1102 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Financiero | Quinielas El Inge</title>
+
+    <style>
+        :root {
+            --fondo: #080f1e;
+            --tarjeta: #111e32;
+            --borde: #25344b;
+            --dorado: #e7bf65;
+            --verde: #4ade80;
+            --amarillo: #fbbf24;
+            --rojo: #f87171;
+            --azul: #60a5fa;
+            --texto: #f1f5f9;
+            --secundario: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        .encabezado {
+            padding: 24px;
+            border-bottom: 1px solid var(--borde);
+            background: #0c1628;
+        }
+
+        .encabezado-interior {
+            max-width: 1450px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .marca {
+            color: var(--dorado);
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .subtitulo {
+            color: var(--secundario);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .contenedor {
+            max-width: 1450px;
+            margin: auto;
+            padding: 28px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin: 0 0 8px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin: 0 0 22px;
+        }
+
+        .descripcion {
+            color: var(--secundario);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 14px;
+            background: var(--tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+
+        .campo {
+            flex: 1;
+            min-width: 125px;
+        }
+
+        label {
+            display: block;
+            color: var(--secundario);
+            font-size: 12px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        select, input {
+            width: 100%;
+            background: #080f1e;
+            color: var(--texto);
+            border: 1px solid var(--borde);
+            border-radius: 9px;
+            padding: 13px;
+            font-size: 14px;
+        }
+
+        button, .boton {
+            display: inline-block;
+            padding: 13px 20px;
+            border-radius: 9px;
+            border: 1px solid var(--borde);
+            background: var(--tarjeta);
+            color: var(--texto);
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .boton-dorado {
+            background: var(--dorado);
+            color: #080f1e;
+            border-color: var(--dorado);
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: wait;
+        }
+
+        .seccion-titulo {
+            margin: 30px 0 16px;
+            color: var(--dorado);
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .tarjeta {
+            background: var(--tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 15px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .tarjeta.destacada {
+            border-color: #806b3b;
+        }
+
+        .tarjeta-icono {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .tarjeta-nombre {
+            font-size: 12px;
+            color: var(--secundario);
+            text-transform: uppercase;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .tarjeta-valor {
+            font-size: clamp(21px, 2.2vw, 32px);
+            font-weight: 800;
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .tarjeta-detalle {
+            font-size: 12px;
+            color: var(--secundario);
+            line-height: 1.5;
+        }
+
+        .verde { color: var(--verde); }
+        .amarillo { color: var(--amarillo); }
+        .dorado { color: var(--dorado); }
+        .rojo { color: var(--rojo); }
+        .azul { color: var(--azul); }
+
+        .graficas {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .grafica {
+            background: var(--tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            padding: 24px;
+            min-width: 0;
+        }
+
+        .dona {
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            margin: 15px auto 25px;
+            background: var(--borde);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dona-centro {
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            background: var(--tarjeta);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .porcentaje {
+            font-size: 30px;
+            font-weight: 900;
+        }
+
+        .leyenda {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin: 14px 0;
+            font-size: 13px;
+        }
+
+        .punto {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .barra {
+            height: 13px;
+            border-radius: 20px;
+            background: #26354b;
+            overflow: hidden;
+            margin-bottom: 26px;
+        }
+
+        .barra-relleno {
+            height: 100%;
+            width: 0;
+            border-radius: 20px;
+            transition: width .5s ease;
+        }
+
+        .tabla-contenedor {
+            background: var(--tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            padding: 22px;
+            margin-top: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 15px 4px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        td:last-child {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .aviso {
+            padding: 15px;
+            border: 1px solid #806b3b;
+            border-radius: 10px;
+            color: var(--amarillo);
+            background: #282218;
+            margin: 18px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .estado {
+            color: var(--secundario);
+            font-size: 13px;
+            margin: 15px 0;
+        }
+
+        .error {
+            color: var(--rojo);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--secundario);
+            font-size: 12px;
+            padding: 30px 15px;
+            line-height: 1.7;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 1050px) {
+            .tarjetas {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .contenedor {
+                padding: 16px;
+            }
+
+            .encabezado {
+                padding: 18px;
+            }
+
+            .marca {
+                font-size: 19px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .tarjetas {
+                gap: 10px;
+            }
+
+            .tarjeta {
+                padding: 15px;
+            }
+
+            .tarjeta-valor {
+                font-size: 22px;
+            }
+
+            .graficas {
+                grid-template-columns: 1fr;
+            }
+
+            .filtros {
+                padding: 15px;
+            }
+
+            .filtros button {
+                width: 100%;
+            }
+
+            .tabla-contenedor {
+                padding: 15px;
+            }
+
+            td {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="encabezado">
+        <div class="encabezado-interior">
+            <div>
+                <div class="marca">QUINIELAS EL INGE</div>
+                <div class="subtitulo">
+                    Administración · Inteligencia financiera
+                </div>
+            </div>
+
+            <a href="/admin" class="boton">
+                ← Volver al administrador
+            </a>
+        </div>
+    </header>
+
+    <main class="contenedor">
+
+        <h1>Panel financiero</h1>
+
+        <p class="descripcion">
+            Consulta los ingresos, comisiones, promociones
+            y rendimiento económico de tus quinielas.
+        </p>
+
+        <form id="formFiltros" class="filtros">
+
+            <div class="campo">
+                <label for="periodo">PERIODO</label>
+                <select id="periodo">
+                    <option value="semanal">Semanal</option>
+                    <option value="mensual" selected>Mensual</option>
+                    <option value="anual">Anual</option>
+                    <option value="historico">Histórico</option>
+                </select>
+            </div>
+
+            <div class="campo" id="campoSemana" hidden>
+                <label for="semana">SEMANA</label>
+                <input id="semana" type="number"
+                    min="1" max="2147483647" value="35">
+            </div>
+
+            <div class="campo" id="campoMes">
+                <label for="mes">MES</label>
+                <select id="mes">
+                    <option value="1">Enero</option>
+                    <option value="2">Febrero</option>
+                    <option value="3">Marzo</option>
+                    <option value="4">Abril</option>
+                    <option value="5">Mayo</option>
+                    <option value="6">Junio</option>
+                    <option value="7">Julio</option>
+                    <option value="8">Agosto</option>
+                    <option value="9">Septiembre</option>
+                    <option value="10">Octubre</option>
+                    <option value="11">Noviembre</option>
+                    <option value="12">Diciembre</option>
+                </select>
+            </div>
+
+            <div class="campo" id="campoAnio">
+                <label for="anio">AÑO</label>
+                <input id="anio" type="number"
+                    min="2000" max="2100">
+            </div>
+
+            <button type="submit" id="btnConsultar"
+                class="boton-dorado">
+                Actualizar información
+            </button>
+
+        </form>
+
+        <div id="estado" class="estado" role="status"
+            aria-live="polite">
+            Consultando información financiera...
+        </div>
+
+        <section id="panelResultados" hidden>
+
+            <h2 id="tituloPeriodo"></h2>
+
+            <div id="avisoAuditoria" class="aviso" hidden></div>
+
+            <div class="seccion-titulo">
+                Resumen económico
+            </div>
+
+            <div id="tarjetasEconomicas" class="tarjetas"></div>
+
+            <div class="seccion-titulo">
+                Rendimiento y ventas
+            </div>
+
+            <div id="tarjetasVentas" class="tarjetas"></div>
+
+            <div class="graficas">
+
+                <div class="grafica">
+
+                    <h2>Estado de cobranza</h2>
+
+                    <div class="dona" id="donaCobranza">
+                        <div class="dona-centro">
+                            <div id="porcentajeCobrado"
+                                class="porcentaje verde">0%</div>
+                            <div class="subtitulo">COBRADO</div>
+                        </div>
+                    </div>
+
+                    <div class="leyenda">
+                        <span>
+                            <i class="punto"
+                                style="background:#4ade80"></i>
+                            Ingresos recibidos
+                        </span>
+                        <strong id="leyendaPagado"></strong>
+                    </div>
+
+                    <div class="leyenda">
+                        <span>
+                            <i class="punto"
+                                style="background:#fbbf24"></i>
+                            Ingresos pendientes
+                        </span>
+                        <strong id="leyendaPendiente"></strong>
+                    </div>
+
+                </div>
+
+                <div class="grafica">
+
+                    <h2>Distribución de ingresos</h2>
+
+                    <div class="dona" id="donaDistribucion">
+                        <div class="dona-centro">
+                            <div id="porcentajeComision"
+                                class="porcentaje dorado">0%</div>
+                            <div class="subtitulo">COMISIÓN</div>
+                        </div>
+                    </div>
+
+                    <div class="leyenda">
+                        <span>
+                            <i class="punto"
+                                style="background:#e7bf65"></i>
+                            Fondo de premios
+                        </span>
+                        <strong id="leyendaPremios"></strong>
+                    </div>
+
+                    <div class="leyenda">
+                        <span>
+                            <i class="punto"
+                                style="background:#4ade80"></i>
+                            Comisión generada
+                        </span>
+                        <strong id="leyendaComision"></strong>
+                    </div>
+
+                </div>
+
+                <div class="grafica">
+
+                    <h2>Quinielas por estado de pago</h2>
+
+                    <div class="leyenda">
+                        <span>Pagadas</span>
+                        <strong id="cantidadPagadas"></strong>
+                    </div>
+
+                    <div class="barra">
+                        <div id="barraPagadas"
+                            class="barra-relleno"
+                            style="background:#4ade80"></div>
+                    </div>
+
+                    <div class="leyenda">
+                        <span>Pendientes</span>
+                        <strong id="cantidadPendientes"></strong>
+                    </div>
+
+                    <div class="barra">
+                        <div id="barraPendientes"
+                            class="barra-relleno"
+                            style="background:#fbbf24"></div>
+                    </div>
+
+                </div>
+
+                <div class="grafica">
+
+                    <h2>Impacto de promociones</h2>
+
+                    <div class="leyenda">
+                        <span>Compras normales</span>
+                        <strong id="cantidadNormales"></strong>
+                    </div>
+
+                    <div class="barra">
+                        <div id="barraNormales"
+                            class="barra-relleno"
+                            style="background:#60a5fa"></div>
+                    </div>
+
+                    <div class="leyenda">
+                        <span>Compras promocionales</span>
+                        <strong id="cantidadPromociones"></strong>
+                    </div>
+
+                    <div class="barra">
+                        <div id="barraPromociones"
+                            class="barra-relleno"
+                            style="background:#e7bf65"></div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <h2>Desglose financiero</h2>
+
+                <table>
+                    <tbody id="tablaFinanciera"></tbody>
+                </table>
+
+            </div>
+
+            <p class="descripcion">
+                Los importes corresponden a las compras
+                registradas en el periodo seleccionado y a su
+                estado de pago actual. El fondo de premios
+                recaudado no equivale a premios entregados.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        QUINIELAS EL INGE ©
+        <span id="anioFooter"></span><br>
+        Información financiera confidencial · Uso administrativo
+    </footer>
+
+    <script>
+
+        const $ = id => document.getElementById(id);
+
+        const formatoMoneda = new Intl.NumberFormat("es-MX", {
+            style: "currency",
+            currency: "MXN"
+        });
+
+        const formatoNumero = new Intl.NumberFormat("es-MX");
+
+        const moneda = valor =>
+            formatoMoneda.format(Number(valor) || 0);
+
+        const numero = valor =>
+            formatoNumero.format(Number(valor) || 0);
+
+        const porcentaje = (parte, total) =>
+            total > 0
+                ? Math.max(0, Math.min(100, parte / total * 100))
+                : 0;
+
+        const meses = [
+            "Enero", "Febrero", "Marzo", "Abril",
+            "Mayo", "Junio", "Julio", "Agosto",
+            "Septiembre", "Octubre", "Noviembre",
+            "Diciembre"
+        ];
+
+        let consultaActiva = null;
+
+        function actualizarFiltros() {
+
+            const periodo = $("periodo").value;
+
+            $("campoSemana").hidden = periodo !== "semanal";
+            $("campoMes").hidden = periodo !== "mensual";
+
+            $("campoAnio").hidden =
+                !["mensual", "anual"].includes(periodo);
+
+            $("semana").disabled = periodo !== "semanal";
+            $("mes").disabled = periodo !== "mensual";
+
+            $("anio").disabled =
+                !["mensual", "anual"].includes(periodo);
+        }
+
+        function crearTarjeta(datos) {
+
+            const tarjeta = document.createElement("article");
+
+            tarjeta.className =
+                "tarjeta" + (datos.destacada ? " destacada" : "");
+
+            const icono = document.createElement("div");
+            icono.className = "tarjeta-icono";
+            icono.textContent = datos.icono;
+
+            const nombre = document.createElement("div");
+            nombre.className = "tarjeta-nombre";
+            nombre.textContent = datos.nombre;
+
+            const valor = document.createElement("div");
+            valor.className = "tarjeta-valor " + (datos.color || "");
+            valor.textContent = datos.valor;
+
+            const detalle = document.createElement("div");
+            detalle.className = "tarjeta-detalle";
+            detalle.textContent = datos.detalle;
+
+            tarjeta.append(icono, nombre, valor, detalle);
+
+            return tarjeta;
+        }
+
+        function mostrarTarjetas(contenedor, tarjetas) {
+
+            $(contenedor).replaceChildren(
+                ...tarjetas.map(crearTarjeta)
+            );
+        }
+
+        function actualizarDona(id, parte, total, color1, color2) {
+
+            const p = porcentaje(parte, total);
+
+            $(id).style.background = total > 0
+                ? `conic-gradient(${color1} 0% ${p}%,
+                    ${color2} ${p}% 100%)`
+                : "#25344b";
+
+            return p;
+        }
+
+        function mostrarResultados(datos, titulo) {
+
+            const r = datos.resumen;
+
+            $("tituloPeriodo").textContent = titulo;
+
+            mostrarTarjetas("tarjetasEconomicas", [
+
+                {
+                    icono: "💵",
+                    nombre: "Recaudación prevista",
+                    valor: moneda(r.recaudacion_prevista),
+                    detalle: "Importe total después de descuentos",
+                    color: "dorado"
+                },
+
+                {
+                    icono: "💰",
+                    nombre: "Ingresos recibidos",
+                    valor: moneda(r.ingresos_recibidos),
+                    detalle: "Compras con pago confirmado",
+                    color: "verde",
+                    destacada: true
+                },
+
+                {
+                    icono: "⏳",
+                    nombre: "Ingresos pendientes",
+                    valor: moneda(r.ingresos_pendientes),
+                    detalle: "Importe pendiente de confirmar",
+                    color: "amarillo"
+                },
+
+                {
+                    icono: "📈",
+                    nombre: "Comisión generada",
+                    valor: moneda(r.comision_generada),
+                    detalle: "Ingreso administrativo confirmado",
+                    color: "verde",
+                    destacada: true
+                },
+
+                {
+                    icono: "📊",
+                    nombre: "Comisión prevista",
+                    valor: moneda(r.comision_prevista),
+                    detalle: "Comisión total estimada",
+                    color: "azul"
+                },
+
+                {
+                    icono: "🕒",
+                    nombre: "Comisión pendiente",
+                    valor: moneda(r.comision_pendiente),
+                    detalle: "Comisión de compras pendientes",
+                    color: "amarillo"
+                },
+
+                {
+                    icono: "🏆",
+                    nombre: "Fondo de premios recaudado",
+                    valor: moneda(r.fondo_premios_recaudado),
+                    detalle: "Dinero confirmado destinado a premios",
+                    color: "dorado"
+                },
+
+                {
+                    icono: "🎁",
+                    nombre: "Descuentos otorgados",
+                    valor: moneda(r.descuentos_otorgados),
+                    detalle: "Ahorro aplicado a las compras",
+                    color: "rojo"
+                }
+
+            ]);
+
+            mostrarTarjetas("tarjetasVentas", [
+
+                {
+                    icono: "🎟️",
+                    nombre: "Quinielas registradas",
+                    valor: numero(r.total_quinielas),
+                    detalle: "Total de quinielas contabilizadas"
+                },
+
+                {
+                    icono: "✅",
+                    nombre: "Quinielas pagadas",
+                    valor: numero(r.quinielas_pagadas),
+                    detalle: "Con pago confirmado",
+                    color: "verde"
+                },
+
+                {
+                    icono: "⌛",
+                    nombre: "Quinielas pendientes",
+                    valor: numero(r.quinielas_pendientes),
+                    detalle: "Sin pago confirmado",
+                    color: "amarillo"
+                },
+
+                {
+                    icono: "🔥",
+                    nombre: "Quinielas promocionales",
+                    valor: numero(r.quinielas_promocionales),
+                    detalle: numero(r.compras_promocionales)
+                        + " compras promocionales",
+                    color: "dorado"
+                }
+
+            ]);
+
+            const cobrado = actualizarDona(
+                "donaCobranza",
+                r.ingresos_recibidos,
+                r.recaudacion_prevista,
+                "#4ade80",
+                "#fbbf24"
+            );
+
+            $("porcentajeCobrado").textContent =
+                cobrado.toFixed(1) + "%";
+
+            $("leyendaPagado").textContent =
+                moneda(r.ingresos_recibidos);
+
+            $("leyendaPendiente").textContent =
+                moneda(r.ingresos_pendientes);
+
+            const comision = actualizarDona(
+                "donaDistribucion",
+                r.comision_generada,
+                r.ingresos_recibidos,
+                "#4ade80",
+                "#e7bf65"
+            );
+
+            $("porcentajeComision").textContent =
+                comision.toFixed(1) + "%";
+
+            $("leyendaPremios").textContent =
+                moneda(r.fondo_premios_recaudado);
+
+            $("leyendaComision").textContent =
+                moneda(r.comision_generada);
+
+            $("cantidadPagadas").textContent =
+                numero(r.quinielas_pagadas);
+
+            $("cantidadPendientes").textContent =
+                numero(r.quinielas_pendientes);
+
+            $("barraPagadas").style.width =
+                porcentaje(
+                    r.quinielas_pagadas,
+                    r.total_quinielas
+                ) + "%";
+
+            $("barraPendientes").style.width =
+                porcentaje(
+                    r.quinielas_pendientes,
+                    r.total_quinielas
+                ) + "%";
+
+            $("cantidadNormales").textContent =
+                numero(r.compras_normales);
+
+            $("cantidadPromociones").textContent =
+                numero(r.compras_promocionales);
+
+            $("barraNormales").style.width =
+                porcentaje(
+                    r.compras_normales,
+                    r.total_compras
+                ) + "%";
+
+            $("barraPromociones").style.width =
+                porcentaje(
+                    r.compras_promocionales,
+                    r.total_compras
+                ) + "%";
+
+            const filas = [
+
+                ["Total de compras", numero(r.total_compras)],
+                ["Importe original", moneda(r.importe_original)],
+                ["Descuentos otorgados", moneda(r.descuentos_otorgados)],
+                ["Recaudación prevista", moneda(r.recaudacion_prevista)],
+                ["Ingresos recibidos", moneda(r.ingresos_recibidos)],
+                ["Ingresos pendientes", moneda(r.ingresos_pendientes)],
+                ["Comisión prevista", moneda(r.comision_prevista)],
+                ["Comisión generada", moneda(r.comision_generada)],
+                ["Comisión pendiente", moneda(r.comision_pendiente)],
+                ["Bolsa de premios prevista", moneda(r.bolsa_prevista)],
+                ["Fondo de premios recaudado",
+                    moneda(r.fondo_premios_recaudado)],
+                ["Compras normales", numero(r.compras_normales)],
+                ["Compras promocionales",
+                    numero(r.compras_promocionales)]
+
+            ];
+
+            $("tablaFinanciera").replaceChildren();
+
+            filas.forEach(([concepto, valor]) => {
+
+                const tr = document.createElement("tr");
+
+                const tdConcepto = document.createElement("td");
+                const tdValor = document.createElement("td");
+
+                tdConcepto.textContent = concepto;
+                tdValor.textContent = valor;
+
+                tr.append(tdConcepto, tdValor);
+
+                $("tablaFinanciera").appendChild(tr);
+            });
+
+            $("avisoAuditoria").hidden =
+                !(r.compras_inconsistentes > 0);
+
+            $("avisoAuditoria").textContent =
+                "⚠️ Auditoría financiera: "
+                + numero(r.compras_inconsistentes)
+                + " compras inconsistentes excluidas del cálculo. "
+                + "Los registros originales se conservan.";
+
+            $("estado").className = "estado";
+
+            $("estado").textContent =
+                "Última actualización: " + datos.generado_en
+                + " · Hora de México";
+
+            $("panelResultados").hidden = false;
+        }
+
+        async function consultarFinanzas() {
+
+            if (consultaActiva) {
+                consultaActiva.abort();
+            }
+
+            const controlador = new AbortController();
+            consultaActiva = controlador;
+
+            const periodo = $("periodo").value;
+            const semana = Number($("semana").value);
+            const mes = Number($("mes").value);
+            const anio = Number($("anio").value);
+
+            const params = new URLSearchParams({ periodo });
+
+            let titulo = "Histórico general";
+
+            if (periodo === "semanal") {
+
+                params.set("jornada", semana);
+                titulo = "Semana " + semana;
+
+            } else if (periodo === "mensual") {
+
+                params.set("mes", mes);
+                params.set("anio", anio);
+                titulo = meses[mes - 1] + " " + anio;
+
+            } else if (periodo === "anual") {
+
+                params.set("anio", anio);
+                titulo = "Resumen anual " + anio;
+            }
+
+            $("btnConsultar").disabled = true;
+            $("panelResultados").hidden = true;
+            $("estado").className = "estado";
+            $("estado").textContent = "Consultando información...";
+
+            try {
+
+                const respuesta = await fetch(
+                    "/admin/finanzas/resumen?" + params.toString(),
+                    {
+                        credentials: "same-origin",
+                        cache: "no-store",
+                        signal: controlador.signal
+                    }
+                );
+
+                if ([401, 403].includes(respuesta.status)) {
+                    throw new Error(
+                        "Tu sesión administrativa no está activa."
+                    );
+                }
+
+                const tipo = respuesta.headers.get("content-type") || "";
+
+                if (!tipo.includes("application/json")) {
+                    throw new Error(
+                        "Respuesta no válida. Verifica tu sesión."
+                    );
+                }
+
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok || !datos.ok || !datos.resumen) {
+                    throw new Error(
+                        datos.error || "No se pudo consultar el panel."
+                    );
+                }
+
+                if (consultaActiva !== controlador) return;
+
+                mostrarResultados(datos, titulo);
+
+            } catch (error) {
+
+                if (error.name === "AbortError") return;
+
+                $("estado").className = "estado error";
+                $("estado").textContent = error.message;
+
+            } finally {
+
+                if (consultaActiva === controlador) {
+                    $("btnConsultar").disabled = false;
+                    consultaActiva = null;
+                }
+            }
+        }
+
+        $("periodo").addEventListener("change", actualizarFiltros);
+
+        $("formFiltros").addEventListener("submit", evento => {
+            evento.preventDefault();
+            consultarFinanzas();
+        });
+
+        async function iniciarPanel() {
+
+            const fecha = new Intl.DateTimeFormat("en-US", {
+                timeZone: "America/Mexico_City",
+                year: "numeric",
+                month: "numeric"
+            }).formatToParts(new Date());
+
+            const anio = fecha.find(p => p.type === "year").value;
+            const mes = fecha.find(p => p.type === "month").value;
+
+            $("anio").value = anio;
+            $("mes").value = mes;
+            $("anioFooter").textContent = anio;
+
+            actualizarFiltros();
+
+            consultarFinanzas();
+        }
+
+        iniciarPanel();
+
+    </script>
+
+</body>
+</html>
