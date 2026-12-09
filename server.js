@@ -2371,6 +2371,791 @@ app.get(
 );
 
 // ==========================================
+// 📗 EXPORTAR REPORTE FINANCIERO A EXCEL
+// QUINIELAS EL INGE
+// ==========================================
+
+app.get(
+    "/admin/finanzas/exportar-excel",
+    verificarAdmin,
+    async (req, res) => {
+
+        res.set("Cache-Control", "no-store");
+
+        try {
+
+            const periodo = req.query.periodo || "mensual";
+
+            const zona = "America/Mexico_City";
+            const ahora = moment().tz(zona);
+
+            const mesesExcel = [
+                "Enero", "Febrero", "Marzo",
+                "Abril", "Mayo", "Junio",
+                "Julio", "Agosto", "Septiembre",
+                "Octubre", "Noviembre", "Diciembre"
+            ];
+
+            const anio = Number(
+                req.query.anio ?? ahora.year()
+            );
+
+            const mes = Number(
+                req.query.mes ?? ahora.month() + 1
+            );
+
+            let jornada = null;
+            let desde = null;
+            let hasta = null;
+            let titulo = "";
+            let anterior = null;
+            let tituloAnterior = "";
+
+            if (
+                !["semanal", "mensual", "anual", "historico"]
+                    .includes(periodo) ||
+                !Number.isInteger(anio) ||
+                anio < 2000 ||
+                anio > 2100
+            ) {
+                return res.status(400).json({
+                    ok: false,
+                    error: "Periodo no válido."
+                });
+            }
+
+            // ==========================================
+            // DETERMINAR PERIODO
+            // ==========================================
+
+            if (periodo === "semanal") {
+
+                jornada = Number(req.query.jornada);
+
+                if (
+                    !Number.isSafeInteger(jornada) ||
+                    jornada <= 0 ||
+                    jornada > 2147483647
+                ) {
+                    return res.status(400).json({
+                        ok: false,
+                        error: "Semana no válida."
+                    });
+                }
+
+                titulo = "Semana " + jornada;
+
+                const consultaAnterior = await pool.query(`
+                    SELECT MAX(jornada) AS jornada
+                    FROM partidos
+                    WHERE jornada < $1
+                `, [jornada]);
+
+                const semanaAnterior = Number(
+                    consultaAnterior.rows[0].jornada
+                );
+
+                if (semanaAnterior > 0) {
+
+                    anterior = await obtenerResumenFinanciero(
+                        semanaAnterior
+                    );
+
+                    tituloAnterior =
+                        "Semana " + semanaAnterior;
+                }
+
+            } else if (periodo === "mensual") {
+
+                if (
+                    !Number.isInteger(mes) ||
+                    mes < 1 ||
+                    mes > 12
+                ) {
+                    return res.status(400).json({
+                        ok: false,
+                        error: "Mes no válido."
+                    });
+                }
+
+                const inicio = moment.tz({
+                    year: anio,
+                    month: mes - 1,
+                    date: 1
+                }, zona);
+
+                desde = inicio.format("YYYY-MM-DD");
+
+                hasta = inicio.clone()
+                    .add(1, "month")
+                    .format("YYYY-MM-DD");
+
+                titulo = mesesExcel[mes - 1] + " " + anio;
+
+                const inicioAnterior = inicio.clone()
+                    .subtract(1, "month");
+
+                anterior = await obtenerResumenFinanciero(
+                    null,
+                    inicioAnterior.format("YYYY-MM-DD"),
+                    desde
+                );
+
+                tituloAnterior =
+                    mesesExcel[inicioAnterior.month()] +
+                    " " + inicioAnterior.year();
+
+            } else if (periodo === "anual") {
+
+                desde = `${anio}-01-01`;
+                hasta = `${anio + 1}-01-01`;
+
+                titulo = "Año " + anio;
+
+                anterior = await obtenerResumenFinanciero(
+                    null,
+                    `${anio - 1}-01-01`,
+                    desde
+                );
+
+                tituloAnterior = "Año " + (anio - 1);
+
+            } else {
+
+                titulo = "Histórico general";
+
+            }
+
+            const resumen = await obtenerResumenFinanciero(
+                jornada,
+                desde,
+                hasta
+            );
+
+            // ==========================================
+            // CREAR LIBRO EXCEL
+            // ==========================================
+
+            const libro = new ExcelJS.Workbook();
+
+            libro.creator = "Quinielas El Inge";
+            libro.created = new Date();
+
+            const AZUL = "111C32";
+            const DORADO = "E7BF65";
+            const VERDE = "15803D";
+            const ROJO = "DC2626";
+            const BLANCO = "FFFFFF";
+            const GRIS = "F1F5F9";
+
+            const formatoMoneda = '"$"#,##0.00';
+            const formatoNumero = '#,##0';
+            const formatoPorcentaje = '+0.00%;-0.00%;0.00%';
+
+            // ==========================================
+            // DISEÑO GENERAL DE LAS HOJAS
+            // ==========================================
+
+            function crearHoja(nombre, encabezados, anchos) {
+
+                const hoja = libro.addWorksheet(nombre, {
+                    views: [{
+                        state: "frozen",
+                        ySplit: 5,
+                        showGridLines: false
+                    }]
+                });
+
+                const ultima = encabezados.length;
+
+                hoja.mergeCells(1, 1, 1, ultima);
+                hoja.mergeCells(2, 1, 2, ultima);
+                hoja.mergeCells(3, 1, 3, ultima);
+
+                hoja.getCell("A1").value =
+                    "QUINIELAS EL INGE";
+
+                hoja.getCell("A2").value =
+                    nombre.toUpperCase() + " | " + titulo;
+
+                hoja.getCell("A3").value =
+                    "Generado: " +
+                    ahora.format("DD/MM/YYYY HH:mm:ss");
+
+                for (let fila = 1; fila <= 3; fila++) {
+
+                    const celda = hoja.getCell(fila, 1);
+
+                    celda.fill = {
+                        type: "pattern",
+                        pattern: "solid",
+                        fgColor: { argb: "FF" + AZUL }
+                    };
+
+                    celda.font = {
+                        name: "Calibri",
+                        bold: true,
+                        size: fila === 1 ? 20 : 12,
+                        color: {
+                            argb: "FF" +
+                                (fila === 1 ? DORADO : BLANCO)
+                        }
+                    };
+
+                    celda.alignment = {
+                        horizontal: "center",
+                        vertical: "middle"
+                    };
+
+                    hoja.getRow(fila).height =
+                        fila === 1 ? 38 : 25;
+                }
+
+                hoja.getRow(5).values = encabezados;
+
+                hoja.getRow(5).height = 30;
+
+                hoja.getRow(5).eachCell(celda => {
+
+                    celda.fill = {
+                        type: "pattern",
+                        pattern: "solid",
+                        fgColor: { argb: "FF" + DORADO }
+                    };
+
+                    celda.font = {
+                        bold: true,
+                        color: { argb: "FF" + AZUL }
+                    };
+
+                    celda.alignment = {
+                        horizontal: "center",
+                        vertical: "middle",
+                        wrapText: true
+                    };
+                });
+
+                anchos.forEach((ancho, i) => {
+                    hoja.getColumn(i + 1).width = ancho;
+                });
+
+                hoja.properties.tabColor = {
+                    argb: "FF" + DORADO
+                };
+
+                hoja.pageSetup.orientation = "landscape";
+                hoja.pageSetup.fitToPage = true;
+                hoja.pageSetup.fitToWidth = 1;
+                hoja.pageSetup.fitToHeight = 0;
+
+                return hoja;
+            }
+
+            function agregarFila(hoja, valores) {
+
+                const fila = hoja.addRow(valores);
+
+                fila.height = 25;
+
+                fila.eachCell(celda => {
+
+                    celda.font = {
+                        name: "Calibri",
+                        size: 11,
+                        color: { argb: "FF" + AZUL }
+                    };
+
+                    celda.fill = {
+                        type: "pattern",
+                        pattern: "solid",
+                        fgColor: {
+                            argb: "FF" +
+                                (fila.number % 2 === 0
+                                    ? GRIS
+                                    : BLANCO)
+                        }
+                    };
+
+                    celda.alignment = {
+                        vertical: "middle",
+                        wrapText: true
+                    };
+
+                });
+
+                return fila;
+            }
+
+            function agregarIndicador(
+                hoja,
+                nombre,
+                valor,
+                detalle,
+                monetario = true
+            ) {
+
+                const fila = agregarFila(
+                    hoja,
+                    [nombre, Number(valor) || 0, detalle]
+                );
+
+                fila.getCell(2).numFmt = monetario
+                    ? formatoMoneda
+                    : formatoNumero;
+
+                fila.getCell(2).font = {
+                    bold: true,
+                    color: { argb: "FF" + AZUL }
+                };
+
+                fila.height = 32;
+
+                return fila;
+            }
+
+            // ==========================================
+            // HOJA 1: RESUMEN ECONÓMICO
+            // ==========================================
+
+            const economia = crearHoja(
+                "Resumen económico",
+                ["Indicador", "Importe", "Descripción"],
+                [36, 22, 65]
+            );
+
+            const indicadoresEconomicos = [
+
+                ["Importe original",
+                    resumen.importe_original,
+                    "Importe antes de descuentos"],
+
+                ["Recaudación prevista",
+                    resumen.recaudacion_prevista,
+                    "Importe después de descuentos"],
+
+                ["Ingresos recibidos",
+                    resumen.ingresos_recibidos,
+                    "Compras con pago confirmado"],
+
+                ["Ingresos pendientes",
+                    resumen.ingresos_pendientes,
+                    "Importes pendientes de confirmar"],
+
+                ["Comisión prevista",
+                    resumen.comision_prevista,
+                    "Comisión administrativa estimada"],
+
+                ["Comisión generada",
+                    resumen.comision_generada,
+                    "Comisión de compras pagadas"],
+
+                ["Comisión pendiente",
+                    resumen.comision_pendiente,
+                    "Comisión de compras pendientes"],
+
+                ["Bolsa prevista",
+                    resumen.bolsa_prevista,
+                    "Fondo de premios estimado"],
+
+                ["Fondo de premios recaudado",
+                    resumen.fondo_premios_recaudado,
+                    "Fondo procedente de compras pagadas"],
+
+                ["Descuentos otorgados",
+                    resumen.descuentos_otorgados,
+                    "Ahorro aplicado en promociones"]
+
+            ];
+
+            indicadoresEconomicos.forEach(item => {
+                agregarIndicador(economia, ...item);
+            });
+
+            agregarIndicador(
+                economia,
+                "Compras inconsistentes",
+                resumen.compras_inconsistentes,
+                "Excluidas del cálculo financiero",
+                false
+            );
+
+            // ==========================================
+            // HOJA 2: CONTROL DE COBRANZA
+            // ==========================================
+
+            const cobranza = crearHoja(
+                "Control de cobranza",
+                ["Indicador", "Resultado", "Descripción"],
+                [36, 22, 65]
+            );
+
+            agregarIndicador(
+                cobranza,
+                "Ingresos recibidos",
+                resumen.ingresos_recibidos,
+                "Pagos confirmados"
+            );
+
+            agregarIndicador(
+                cobranza,
+                "Ingresos pendientes",
+                resumen.ingresos_pendientes,
+                "Pendientes de confirmar"
+            );
+
+            agregarIndicador(
+                cobranza,
+                "Quinielas pagadas",
+                resumen.quinielas_pagadas,
+                "Cantidad con pago confirmado",
+                false
+            );
+
+            agregarIndicador(
+                cobranza,
+                "Quinielas pendientes",
+                resumen.quinielas_pendientes,
+                "Cantidad pendiente de confirmar",
+                false
+            );
+
+            const porcentajeCobranza =
+                resumen.recaudacion_prevista > 0
+                    ? resumen.ingresos_recibidos /
+                        resumen.recaudacion_prevista
+                    : null;
+
+            const filaCobranza = agregarFila(cobranza, [
+                "Porcentaje de cobranza",
+                porcentajeCobranza,
+                "Ingresos recibidos respecto al total previsto"
+            ]);
+
+            filaCobranza.getCell(2).numFmt = "0.00%";
+
+            // ==========================================
+            // HOJA 3: VENTAS Y PROMOCIONES
+            // ==========================================
+
+            const ventas = crearHoja(
+                "Ventas y promociones",
+                ["Indicador", "Resultado", "Descripción"],
+                [36, 22, 65]
+            );
+
+            const indicadoresVentas = [
+
+                ["Total de compras",
+                    resumen.total_compras,
+                    "Operaciones registradas", false],
+
+                ["Quinielas registradas",
+                    resumen.total_quinielas,
+                    "Total de participaciones", false],
+
+                ["Compras normales",
+                    resumen.compras_normales,
+                    "Compras sin descuento", false],
+
+                ["Compras promocionales",
+                    resumen.compras_promocionales,
+                    "Compras con descuento", false],
+
+                ["Quinielas promocionales",
+                    resumen.quinielas_promocionales,
+                    "Participaciones con promoción", false],
+
+                ["Descuentos otorgados",
+                    resumen.descuentos_otorgados,
+                    "Importe total descontado", true]
+
+            ];
+
+            indicadoresVentas.forEach(item => {
+                agregarIndicador(ventas, ...item);
+            });
+
+            // ==========================================
+            // HOJA 4: COMPARATIVAS
+            // ==========================================
+
+            const comparativas = crearHoja(
+                "Comparativas",
+                [
+                    "Indicador",
+                    titulo,
+                    tituloAnterior || "Sin periodo anterior",
+                    "Variación"
+                ],
+                [36, 25, 25, 20]
+            );
+
+            if (anterior) {
+
+                const indicadores = [
+
+                    ["Recaudación prevista",
+                        "recaudacion_prevista", true],
+
+                    ["Ingresos confirmados",
+                        "ingresos_recibidos", true],
+
+                    ["Comisión generada",
+                        "comision_generada", true],
+
+                    ["Quinielas registradas",
+                        "total_quinielas", false]
+
+                ];
+
+                indicadores.forEach(([nombre, clave, dinero]) => {
+
+                    const actual = Number(resumen[clave]) || 0;
+                    const previo = Number(anterior[clave]) || 0;
+
+                    const variacion = previo !== 0
+                        ? (actual - previo) / previo
+                        : actual === 0 ? 0 : null;
+
+                    const fila = agregarFila(comparativas, [
+                        nombre,
+                        actual,
+                        previo,
+                        variacion === null
+                            ? "Sin base porcentual"
+                            : variacion
+                    ]);
+
+                    fila.getCell(2).numFmt =
+                        dinero ? formatoMoneda : formatoNumero;
+
+                    fila.getCell(3).numFmt =
+                        dinero ? formatoMoneda : formatoNumero;
+
+                    fila.getCell(4).numFmt = formatoPorcentaje;
+
+                    fila.getCell(4).font = {
+                        bold: true,
+                        color: {
+                            argb: "FF" + (
+                                variacion > 0 ? VERDE :
+                                variacion < 0 ? ROJO : AZUL
+                            )
+                        }
+                    };
+
+                });
+
+            } else {
+
+                agregarFila(comparativas, [
+                    "Sin periodo anterior comparable"
+                ]);
+
+            }
+
+            agregarFila(comparativas, [
+                "Compras inconsistentes excluidas",
+                resumen.compras_inconsistentes,
+                anterior
+                    ? anterior.compras_inconsistentes
+                    : null
+            ]);
+
+            // ==========================================
+            // HOJA 5: EVOLUCIÓN ANUAL
+            // ==========================================
+
+            const anioEvolucion =
+                ["mensual", "anual"].includes(periodo)
+                    ? anio
+                    : ahora.year();
+
+            const evolucion = crearHoja(
+                "Evolución anual",
+                [
+                    "Mes",
+                    "Recaudación prevista",
+                    "Ingresos recibidos",
+                    "Ingresos pendientes",
+                    "Comisión generada",
+                    "Fondo de premios",
+                    "Descuentos",
+                    "Quinielas",
+                    "Pagadas",
+                    "Pendientes",
+                    "Compras excluidas"
+                ],
+                [18, 24, 23, 23, 23, 23, 20, 15, 15, 15, 20]
+            );
+
+            evolucion.getCell("A2").value =
+                "EVOLUCIÓN FINANCIERA " + anioEvolucion;
+
+            for (let m = 1; m <= 12; m++) {
+
+                const inicio = moment.tz({
+                    year: anioEvolucion,
+                    month: m - 1,
+                    date: 1
+                }, zona);
+
+                const datosMes = await obtenerResumenFinanciero(
+                    null,
+                    inicio.format("YYYY-MM-DD"),
+                    inicio.clone()
+                        .add(1, "month")
+                        .format("YYYY-MM-DD")
+                );
+
+                const fila = agregarFila(evolucion, [
+
+                    mesesExcel[m - 1],
+
+                    datosMes.recaudacion_prevista,
+                    datosMes.ingresos_recibidos,
+                    datosMes.ingresos_pendientes,
+                    datosMes.comision_generada,
+                    datosMes.fondo_premios_recaudado,
+                    datosMes.descuentos_otorgados,
+
+                    datosMes.total_quinielas,
+                    datosMes.quinielas_pagadas,
+                    datosMes.quinielas_pendientes,
+                    datosMes.compras_inconsistentes
+
+                ]);
+
+                for (let c = 2; c <= 7; c++) {
+                    fila.getCell(c).numFmt = formatoMoneda;
+                }
+
+                for (let c = 8; c <= 11; c++) {
+                    fila.getCell(c).numFmt = formatoNumero;
+                }
+            }
+
+            const total = evolucion.addRow(["TOTAL ANUAL"]);
+
+            for (let c = 2; c <= 11; c++) {
+
+                const letra = evolucion.getColumn(c).letter;
+
+                total.getCell(c).value = {
+                    formula: `SUM(${letra}6:${letra}17)`
+                };
+
+                total.getCell(c).numFmt = c <= 7
+                    ? formatoMoneda
+                    : formatoNumero;
+            }
+
+            total.height = 30;
+
+            total.eachCell(celda => {
+
+                celda.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: { argb: "FF" + AZUL }
+                };
+
+                celda.font = {
+                    bold: true,
+                    color: { argb: "FF" + DORADO }
+                };
+            });
+
+            // ==========================================
+            // NOTAS FINANCIERAS
+            // ==========================================
+
+            libro.eachSheet(hoja => {
+
+                hoja.addRow([]);
+
+                const nota = hoja.addRow([
+                    "Importes en pesos mexicanos (MXN)."
+                ]);
+
+                hoja.mergeCells(
+                    nota.number, 1,
+                    nota.number, hoja.columnCount
+                );
+
+                const notaPago = hoja.addRow([
+                    "Los ingresos corresponden al estado actual de pago de las compras registradas en cada periodo."
+                ]);
+
+                hoja.mergeCells(
+                    notaPago.number, 1,
+                    notaPago.number, hoja.columnCount
+                );
+
+                notaPago.height = 32;
+
+                notaPago.getCell(1).alignment = {
+                    wrapText: true
+                };
+
+                const notaPeriodo = hoja.addRow([
+                    "Los periodos en curso pueden estar incompletos. No se incluyen premios entregados ni operaciones de Liguilla."
+                ]);
+
+                hoja.mergeCells(
+                    notaPeriodo.number, 1,
+                    notaPeriodo.number, hoja.columnCount
+                );
+
+                notaPeriodo.height = 32;
+
+                notaPeriodo.getCell(1).alignment = {
+                    wrapText: true
+                };
+
+            });
+
+            // ==========================================
+            // DESCARGAR ARCHIVO
+            // ==========================================
+
+            const nombreArchivo =
+                "Finanzas_El_Inge_" +
+                titulo.replace(/[^a-zA-Z0-9]+/g, "_") +
+                "_" + ahora.format("YYYY-MM-DD") +
+                ".xlsx";
+
+            const archivo = await libro.xlsx.writeBuffer();
+
+            res.setHeader(
+                "Content-Type",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            );
+
+            res.setHeader(
+                "Content-Disposition",
+                `attachment; filename="${nombreArchivo}"`
+            );
+
+            return res.send(Buffer.from(archivo));
+
+        } catch (error) {
+
+            console.error(
+                "❌ Error exportando Excel financiero:",
+                error
+            );
+
+            return res.status(500).json({
+                ok: false,
+                error: "No se pudo generar el reporte Excel."
+            });
+
+        }
+    }
+);
+
+// ==========================================
 // 💰 MOTOR DE CÁLCULOS FINANCIEROS
 // QUINIELAS EL INGE
 // ==========================================
