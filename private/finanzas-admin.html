@@ -1470,6 +1470,223 @@ window.addEventListener("resize", () => {
 
 });
 
+// ==========================================
+// 📊 COMPARATIVA DE CRECIMIENTO FINANCIERO
+// ==========================================
+
+async function cargarComparativaFinanciera(
+    actual,
+    periodo,
+    semana,
+    mes,
+    anio,
+    titulo,
+    signal
+) {
+
+    $("seccionComparativa").hidden = true;
+    $("tarjetasComparativa").replaceChildren();
+
+    if (periodo === "historico") return;
+
+    const params = new URLSearchParams({ periodo });
+
+    let tituloAnterior = "";
+
+    if (periodo === "semanal") {
+
+        const semanas = Array.from($("semana").options)
+            .map(opcion => Number(opcion.value))
+            .filter(valor => valor > 0 && valor < semana)
+            .sort((a, b) => b - a);
+
+        if (!semanas.length) return;
+
+        const anterior = semanas[0];
+
+        params.set("jornada", anterior);
+
+        tituloAnterior = "Semana " + anterior;
+
+    } else if (periodo === "mensual") {
+
+        const mesAnterior = mes === 1 ? 12 : mes - 1;
+        const anioAnterior = mes === 1 ? anio - 1 : anio;
+
+        if (anioAnterior < 2000) return;
+
+        params.set("mes", mesAnterior);
+        params.set("anio", anioAnterior);
+
+        tituloAnterior =
+            meses[mesAnterior - 1] + " " + anioAnterior;
+
+    } else if (periodo === "anual") {
+
+        if (anio <= 2000) return;
+
+        params.set("anio", anio - 1);
+
+        tituloAnterior = "Año " + (anio - 1);
+
+    } else {
+
+        return;
+
+    }
+
+    try {
+
+        const respuesta = await fetch(
+            "/admin/finanzas/resumen?" + params.toString(),
+            {
+                credentials: "same-origin",
+                cache: "no-store",
+                signal
+            }
+        );
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok || !datos.ok || !datos.resumen) {
+            throw new Error("No se pudo cargar la comparativa.");
+        }
+
+        if (signal?.aborted) return;
+
+        const anterior = datos.resumen;
+
+        $("tituloComparativa").textContent =
+            titulo + " vs. " + tituloAnterior +
+            " · Totales registrados por periodo.";
+
+        const indicadores = [
+
+            {
+                icono: "💵",
+                nombre: "Recaudación prevista",
+                clave: "recaudacion_prevista",
+                monetario: true
+            },
+
+            {
+                icono: "💰",
+                nombre: "Ingresos confirmados",
+                clave: "ingresos_recibidos",
+                monetario: true
+            },
+
+            {
+                icono: "📈",
+                nombre: "Comisión generada",
+                clave: "comision_generada",
+                monetario: true
+            },
+
+            {
+                icono: "🎟️",
+                nombre: "Quinielas registradas",
+                clave: "total_quinielas",
+                monetario: false
+            }
+
+        ];
+
+        indicadores.forEach(indicador => {
+
+            const valorActual =
+                Number(actual[indicador.clave]) || 0;
+
+            const valorAnterior =
+                Number(anterior[indicador.clave]) || 0;
+
+            const diferencia = valorActual - valorAnterior;
+
+            const formato = indicador.monetario
+                ? moneda
+                : numero;
+
+            const tarjeta = crearTarjeta({
+                icono: indicador.icono,
+                nombre: indicador.nombre,
+                valor: formato(valorActual),
+                detalle: titulo
+            });
+
+            const variacion = document.createElement("div");
+
+            variacion.className = "comparativa-variacion";
+
+            if (valorAnterior === 0 && valorActual > 0) {
+
+                variacion.classList.add("comparativa-neutral");
+                variacion.textContent = "Sin base porcentual";
+
+            } else if (diferencia > 0) {
+
+                variacion.classList.add("comparativa-positiva");
+
+                variacion.textContent =
+                    "▲ " +
+                    (diferencia / valorAnterior * 100).toFixed(2)
+                    + "%";
+
+            } else if (diferencia < 0) {
+
+                variacion.classList.add("comparativa-negativa");
+
+                variacion.textContent =
+                    "▼ " +
+                    Math.abs(
+                        diferencia / valorAnterior * 100
+                    ).toFixed(2)
+                    + "%";
+
+            } else {
+
+                variacion.classList.add("comparativa-neutral");
+                variacion.textContent = "— 0.00%";
+
+            }
+
+            const detalle = document.createElement("div");
+
+            detalle.className = "comparativa-anterior";
+
+            detalle.textContent =
+                tituloAnterior + ": " + formato(valorAnterior);
+
+            tarjeta.append(variacion, detalle);
+
+            $("tarjetasComparativa").appendChild(tarjeta);
+
+        });
+
+        if (
+            actual.compras_inconsistentes > 0 ||
+            anterior.compras_inconsistentes > 0
+        ) {
+            $("tituloComparativa").textContent +=
+                " Se excluyen compras inconsistentes.";
+        }
+
+        $("seccionComparativa").hidden = false;
+
+    } catch (error) {
+
+        if (signal?.aborted || error.name === "AbortError") return;
+
+        $("tituloComparativa").textContent =
+            "⚠️ No se pudo cargar la comparativa financiera.";
+
+        $("seccionComparativa").hidden = false;
+
+        console.error(error);
+
+    }
+
+}
+
         async function consultarFinanzas() {
 
             if (consultaActiva) {
