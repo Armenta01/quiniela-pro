@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#101827">
+
+    <title>Mis quinielas | Quinielas El Inge</title>
+
+    <link rel="stylesheet" href="/mis-quinielas.css">
+</head>
+
+<body>
+
+    <main class="contenedor-principal">
+
+        <!-- REGRESAR AL INICIO -->
+        <a href="/" class="btn-regresar">
+            ← Volver al inicio
+        </a>
+
+        <!-- ENCABEZADO -->
+        <header class="encabezado">
+
+            <div class="marca">
+                🏆 QUINIELAS EL INGE
+            </div>
+
+            <h1>Mis quinielas</h1>
+
+            <p>
+                Consulta tus participaciones, pronósticos
+                y resultados en un solo lugar.
+            </p>
+
+        </header>
+
+        <!-- PANEL DE CONSULTA -->
+        <section class="panel-consulta">
+
+            <h2>Encuentra tus quinielas</h2>
+
+            <div class="selector-consulta">
+
+                <button
+                    type="button"
+                    id="btnTelefono"
+                    class="opcion-consulta activa"
+                    aria-pressed="true">
+
+                    📱 WhatsApp
+
+                </button>
+
+                <button
+                    type="button"
+                    id="btnFolio"
+                    class="opcion-consulta"
+                    aria-pressed="false">
+
+                    🎟️ Folio único
+
+                </button>
+
+            </div>
+
+            <form id="formConsulta">
+
+                <label
+                    for="valorConsulta"
+                    id="labelConsulta">
+
+                    Número de WhatsApp
+
+                </label>
+
+                <input
+                    type="text"
+                    id="valorConsulta"
+                    placeholder="Ingresa tus 10 dígitos"
+                    inputmode="numeric"
+                    maxlength="10"
+                    autocomplete="off"
+                    required>
+
+                <button
+                    type="submit"
+                    id="btnConsultar"
+                    class="btn-consultar">
+
+                    🔍 Consultar mis quinielas
+
+                </button>
+
+            </form>
+
+            <p class="texto-ayuda" id="textoAyuda">
+                Utiliza el número de WhatsApp con el que
+                registraste tus quinielas.
+            </p>
+
+        </section>
+
+        <!-- MENSAJES DEL SISTEMA -->
+        <div
+            id="mensajeConsulta"
+            class="mensaje-consulta"
+            role="status"
+            aria-live="polite"
+            hidden>
+        </div>
+
+        <!-- ANIMACIÓN DE CARGA -->
+        <section
+            id="panelCarga"
+            class="panel-carga"
+            role="status"
+            hidden>
+
+            <div class="spinner"></div>
+
+            <p>Buscando tus quinielas...</p>
+
+        </section>
+
+        <!-- RESULTADOS DE LA CONSULTA -->
+        <section id="panelResultados" hidden>
+
+            <div class="encabezado-resultados">
+
+                <h2>Mis participaciones</h2>
+
+                <span class="consulta-exitosa">
+                    ✓ Consulta exitosa
+                </span>
+
+            </div>
+
+            <!-- SELECTOR DE SEMANAS -->
+            <div class="panel-semanas">
+
+                <label for="selectorSemana">
+                    📅 Selecciona una semana
+                </label>
+
+                <select id="selectorSemana"></select>
+
+                <p id="mensajeSemana"></p>
+
+            </div>
+
+            <!-- RESUMEN -->
+            <div class="resumen-quinielas">
+
+                <article class="tarjeta-resumen">
+
+                    <span
+                        id="totalSemana"
+                        class="numero-resumen">
+                        0
+                    </span>
+
+                    <span class="titulo-resumen">
+                        Quinielas de la semana
+                    </span>
+
+                </article>
+
+                <article class="tarjeta-resumen">
+
+                    <span
+                        id="totalHistorial"
+                        class="numero-resumen">
+                        0
+                    </span>
+
+                    <span class="titulo-resumen">
+                        Historial total
+                    </span>
+
+                </article>
+
+            </div>
+
+            <!-- LEYENDA DE RESULTADOS -->
+            <div
+                id="leyendaResultados"
+                class="leyenda-resultados"
+                hidden>
+
+                <div class="leyenda-item">
+                    <span class="indicador exacto"></span>
+                    Marcador exacto
+                </div>
+
+                <div class="leyenda-item">
+                    <span class="indicador tendencia"></span>
+                    Tendencia
+                </div>
+
+                <div class="leyenda-item">
+                    <span class="indicador incorrecto"></span>
+                    Incorrecto
+                </div>
+
+                <div class="leyenda-item">
+                    <span class="indicador pendiente"></span>
+                    Pendiente
+                </div>
+
+            </div>
+
+            <!-- QUINIELAS DE LA SEMANA SELECCIONADA -->
+            <div id="listaQuinielas"
+                 class="lista-quinielas">
+            </div>
+
+        </section>
+
+        <!-- SIN PARTICIPACIONES -->
+        <section
+            id="panelSinResultados"
+            class="panel-sin-resultados"
+            hidden>
+
+            <div class="icono-sin-resultados">
+                🎟️
+            </div>
+
+            <h2>No encontramos quinielas</h2>
+
+            <p>
+                Verifica que tu número de WhatsApp
+                o folio sea correcto.
+            </p>
+
+            <button
+                type="button"
+                id="btnNuevaConsulta"
+                class="btn-nueva-consulta">
+
+                Realizar otra consulta
+
+            </button>
+
+        </section>
+
+        <!-- PIE DE PÁGINA -->
+        <footer class="pie-pagina">
+
+            <p>🏆 Quinielas El Inge</p>
+
+            <p>Tu pasión por el fútbol tiene premio.</p>
+
+            <span>
+                © 2026 Quinielas El Inge
+            </span>
+
+        </footer>
+
+    </main>
+
+    <script src="/mis-quinielas.js" defer></script>
+
+</body>
+</html>
