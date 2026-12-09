@@ -233,12 +233,7 @@ async function prepararComprasAdmin() {
 }
 
 
-prepararComprasAdmin().catch(error => {
-  console.error(
-    "❌ Error preparando la tabla de compras administrativas:",
-    error
-  );
-});
+
 
 app.set('trust proxy', 1);
 
@@ -1860,6 +1855,70 @@ app.delete('/admin/promociones/:id', async (req, res) => {
 const PRECIO_BASE_QUINIELA = 50;
 
 
+// ==========================================
+// 🎟️ GENERAR FOLIO ÚNICO DE PARTICIPACIÓN
+// ==========================================
+
+async function obtenerOCrearFolio(jornada, envioId, db = pool) {
+
+    const jornadaNumero = Number(jornada);
+
+    if (
+        !Number.isSafeInteger(jornadaNumero) ||
+        jornadaNumero <= 0 ||
+        typeof envioId !== "string" ||
+        !envioId.trim()
+    ) {
+        throw new Error("Datos inválidos para generar el folio.");
+    }
+
+    for (let intento = 0; intento < 10; intento++) {
+
+        const codigo = crypto
+            .randomBytes(10)
+            .toString("hex")
+            .toUpperCase();
+
+        const folio = `ING-${jornadaNumero}-${codigo}`;
+
+        const resultado = await db.query(`
+            INSERT INTO quinielas_folios (
+                jornada,
+                envio_id,
+                folio
+            )
+            VALUES ($1, $2, $3)
+            ON CONFLICT DO NOTHING
+            RETURNING folio
+        `, [
+            jornadaNumero,
+            envioId,
+            folio
+        ]);
+
+        if (resultado.rows.length > 0) {
+            return resultado.rows[0].folio;
+        }
+
+        const existente = await db.query(`
+            SELECT folio
+            FROM quinielas_folios
+            WHERE jornada = $1
+              AND envio_id = $2
+        `, [
+            jornadaNumero,
+            envioId
+        ]);
+
+        if (existente.rows.length > 0) {
+            return existente.rows[0].folio;
+        }
+    }
+
+    throw new Error("No fue posible generar un folio único.");
+}
+
+
 async function calcularBolsaPremios(jornada) {
 
   const compras = await pool.query(`
@@ -2172,6 +2231,64 @@ await pool.query(`
   ADD COLUMN IF NOT EXISTS telefono TEXT,
   ADD COLUMN IF NOT EXISTS fecha_envio TIMESTAMP;
 `);
+
+
+  // ==========================================
+  // 🎟️ SISTEMA DE FOLIOS ÚNICOS DE QUINIELAS
+  // ==========================================
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS quinielas_folios (
+      id BIGSERIAL PRIMARY KEY,
+      jornada INTEGER NOT NULL,
+      envio_id TEXT NOT NULL,
+      folio TEXT NOT NULL UNIQUE,
+      creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+      UNIQUE (jornada, envio_id)
+    );
+  `);
+
+  console.log("🎟️ Sistema de folios únicos preparado");
+
+
+  // ==========================================
+  // 🎟️ ASIGNAR FOLIOS A QUINIELAS EXISTENTES
+  // ==========================================
+
+  const quinielasSinFolio = await pool.query(`
+    SELECT DISTINCT
+      p.jornada,
+      p.envio_id
+    FROM predicciones p
+    LEFT JOIN quinielas_folios f
+      ON f.jornada = p.jornada
+      AND f.envio_id = p.envio_id
+    WHERE f.id IS NULL
+      AND p.jornada > 0
+      AND p.envio_id IS NOT NULL
+      AND TRIM(p.envio_id) <> ''
+    ORDER BY p.jornada, p.envio_id
+  `);
+
+  let foliosAsignados = 0;
+
+  for (const quiniela of quinielasSinFolio.rows) {
+
+    await obtenerOCrearFolio(
+      quiniela.jornada,
+      quiniela.envio_id
+    );
+
+    foliosAsignados++;
+  }
+
+  console.log(
+    `🎟️ Folios asignados a quinielas existentes: ${foliosAsignados}`
+  );
+
+
+
 
   // ⚡ performance
   await pool.query(`CREATE INDEX IF NOT EXISTS idx_partidos_jornada ON partidos(jornada);`);
@@ -2518,10 +2635,6 @@ await pool.query(`
 
   console.log("🔥 DB + índices listos");
 }
-
-initDB().catch(err => {
-  console.error("🔥 ERROR INIT DB:", err);
-});
 
 
 /* ==========================================
@@ -3308,19 +3421,28 @@ const compraId =
     ]);
 
 
+
+// 🎟️ Generar folio único de participación
+const folio = await obtenerOCrearFolio(
+    jornada,
+    envioId,
+    client
+);
+
 await client.query("COMMIT");
 
+res.json({
+    ok: true,
+    compra_id: compraId,
+    cantidad: 1,
+    precio_normal: precioCompra.precio_normal,
+    total: precioCompra.precio_final,
+    ahorro: precioCompra.ahorro,
+    promocion: precioCompra.promocion,
+    envio_id: envioId,
+    folio: folio
+});
 
-    res.json({
-      ok: true,
-      compra_id: compraId,
-      cantidad: 1,
-      precio_normal: precioCompra.precio_normal,
-      total: precioCompra.precio_final,
-      ahorro: precioCompra.ahorro,
-      promocion: precioCompra.promocion,
-      envio_id: envioId
-    });
 
 } catch (err) {
 
@@ -3531,6 +3653,7 @@ app.post("/guardar-multiples", async (req, res) => {
       .format("YYYY-MM-DD HH:mm:ss");
 
     const envios = [];
+    const folios = [];
 
 
     // ==========================================
@@ -3602,6 +3725,20 @@ app.post("/guardar-multiples", async (req, res) => {
       envios.push(envioId);
 
 
+      // 🎟️ Generar folio individual de cada quiniela
+      const folio = await obtenerOCrearFolio(
+        jornadaNumero,
+        envioId,
+        client
+      );
+
+      folios.push({
+        envio_id: envioId,
+        folio: folio
+      });
+
+
+
       // Vincular esta quiniela con su compra
       await client.query(`
         INSERT INTO compras_quinielas_envios (
@@ -3616,9 +3753,9 @@ app.post("/guardar-multiples", async (req, res) => {
 
     }
 
+   
     await client.query("COMMIT");
 
-  
     return res.json({
       ok: true,
       compra_id: compraId,
@@ -3627,8 +3764,10 @@ app.post("/guardar-multiples", async (req, res) => {
       total: precioCompra.precio_final,
       ahorro: precioCompra.ahorro,
       promocion: precioCompra.promocion,
-      envios
+      envios,
+      folios
     });
+
 
 
   } catch (error) {
@@ -3984,7 +4123,9 @@ const verificacion = await client.query(`
         .tz("America/Mexico_City")
         .format("YYYY-MM-DD HH:mm:ss");
 
-      const envios = [];
+        const envios = [];
+        const folios = [];
+
 
       for (const quiniela of quinielas) {
 
@@ -4029,8 +4170,22 @@ const verificacion = await client.query(`
           VALUES ($1,$2)
         `, [compraId, envioId]);
 
+        
         envios.push(envioId);
+
+        // 🎟️ Generar folio de participación
+        const folio = await obtenerOCrearFolio(
+          jornadaNumero,
+          envioId,
+          client
+        );
+
+        folios.push({
+          envio_id: envioId,
+          folio: folio
+        });
       }
+
 
       // Verificar nuevamente el horario antes de confirmar.
       if (
@@ -4068,6 +4223,7 @@ const verificacion = await client.query(`
       }
 
       
+      
       await client.query("COMMIT");
       transaccionIniciada = false;
 
@@ -4079,8 +4235,10 @@ const verificacion = await client.query(`
         total: precioCompra.precio_final,
         ahorro: precioCompra.ahorro,
         promocion: precioCompra.promocion,
-        envios
+        envios,
+        folios
       });
+
 
     } catch (error) {
 
@@ -4458,6 +4616,14 @@ app.post('/admin/guardar-quiniela', async (req, res) => {
 
       }
 
+      
+      // 🎟️ Generar folio único de participación
+      const folio = await obtenerOCrearFolio(
+        jornada,
+        envioId,
+        client
+      );
+
       await client.query("COMMIT");
 
       return res.json({
@@ -4465,6 +4631,8 @@ app.post('/admin/guardar-quiniela', async (req, res) => {
         ok: true,
 
         envio_id: envioId,
+
+        folio: folio,
 
         fechaEnvio,
 
@@ -7515,9 +7683,34 @@ app.post("/admin/cambiar-estado", async (req, res) => {
 });
 
 
-// 🚀 SERVER
+
+// ==========================================
+// 🚀 INICIO SEGURO DEL SERVIDOR
+// ==========================================
+
 const PORT = process.env.PORT || 10000;
 
-app.listen(PORT, () => {
-  console.log(`🔥 SERVIDOR PRO corriendo en ${PORT}`);
-});
+async function iniciarServidor() {
+
+  try {
+
+    console.log("⏳ Inicializando base de datos...");
+
+    await prepararComprasAdmin();
+    await initDB();
+
+    app.listen(PORT, () => {
+      console.log(`🔥 SERVIDOR PRO corriendo en ${PORT}`);
+    });
+
+  } catch (error) {
+
+    console.error("❌ ERROR AL INICIAR EL SERVIDOR:", error);
+
+    process.exit(1);
+
+  }
+
+}
+
+iniciarServidor();
