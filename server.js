@@ -2296,6 +2296,81 @@ app.get(
 );
 
 // ==========================================
+// 📊 EVOLUCIÓN FINANCIERA MENSUAL
+// ==========================================
+
+app.get(
+    "/admin/finanzas/evolucion",
+    verificarAdmin,
+    async (req, res) => {
+
+        res.set("Cache-Control", "no-store");
+
+        try {
+
+            const anio = Number(req.query.anio);
+
+            if (
+                !Number.isInteger(anio) ||
+                anio < 2000 ||
+                anio > 2100
+            ) {
+                return res.status(400).json({
+                    ok: false,
+                    error: "Año no válido."
+                });
+            }
+
+            const evolucion = [];
+
+            for (let mes = 1; mes <= 12; mes++) {
+
+                const inicio = moment.tz({
+                    year: anio,
+                    month: mes - 1,
+                    date: 1
+                }, "America/Mexico_City");
+
+                const desde = inicio.format("YYYY-MM-DD");
+
+                const hasta = inicio.clone()
+                    .add(1, "month")
+                    .format("YYYY-MM-DD");
+
+                const resumen = await obtenerResumenFinanciero(
+                    null,
+                    desde,
+                    hasta
+                );
+
+                evolucion.push({
+                    mes,
+                    ...resumen
+                });
+            }
+
+            return res.json({
+                ok: true,
+                anio,
+                evolucion
+            });
+
+        } catch (error) {
+
+            console.error(
+                "❌ Error en evolución financiera:",
+                error
+            );
+
+            return res.status(500).json({
+                ok: false,
+                error: "No se pudo consultar la evolución financiera."
+            });
+        }
+    }
+);
+
+// ==========================================
 // 💰 MOTOR DE CÁLCULOS FINANCIEROS
 // QUINIELAS EL INGE
 // ==========================================
