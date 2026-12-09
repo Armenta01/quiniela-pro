@@ -2089,6 +2089,138 @@ app.get(
 );
 
 // ==========================================
+// 🏆 PANEL FINANCIERO - CONSULTAR PREMIOS
+// EXCLUSIVO PARA ADMINISTRADOR
+// ==========================================
+
+app.get(
+    "/admin/finanzas/premios",
+    verificarAdmin,
+    async (req, res) => {
+
+        res.set("Cache-Control", "no-store");
+
+        try {
+
+            const jornada = Number(req.query.jornada);
+
+            if (
+                !Number.isSafeInteger(jornada) ||
+                jornada <= 0 ||
+                jornada > 2147483647
+            ) {
+                return res.status(400).json({
+                    ok: false,
+                    error: "Selecciona una semana válida."
+                });
+            }
+
+            // Obtener premios registrados
+
+            const resultado = await pool.query(`
+                SELECT
+                    id,
+                    jornada,
+                    lugar,
+                    beneficiario,
+                    folio,
+                    monto,
+                    estado,
+                    metodo_pago,
+                    referencia_pago,
+                    observaciones,
+                    fecha_registro,
+                    fecha_entrega
+                FROM finanzas_premios
+                WHERE jornada = $1
+                ORDER BY lugar ASC, id ASC
+            `, [jornada]);
+
+            const premios = resultado.rows.map(premio => ({
+                ...premio,
+                monto: Number(premio.monto)
+            }));
+
+            // Calcular importes por estado
+
+            const totales = await pool.query(`
+                SELECT
+
+                    COALESCE(SUM(monto) FILTER (
+                        WHERE estado <> 'Cancelado'
+                    ), 0) AS premios_autorizados,
+
+                    COALESCE(SUM(monto) FILTER (
+                        WHERE estado = 'Entregado'
+                    ), 0) AS premios_entregados,
+
+                    COALESCE(SUM(monto) FILTER (
+                        WHERE estado = 'Pendiente'
+                    ), 0) AS premios_pendientes,
+
+                    COALESCE(SUM(monto) FILTER (
+                        WHERE estado = 'Cancelado'
+                    ), 0) AS premios_cancelados
+
+                FROM finanzas_premios
+                WHERE jornada = $1
+            `, [jornada]);
+
+            const resumenPremios = Object.fromEntries(
+                Object.entries(totales.rows[0]).map(
+                    ([clave, valor]) => [
+                        clave,
+                        Number(valor) || 0
+                    ]
+                )
+            );
+
+            // Obtener información financiera de la semana
+
+            const finanzas =
+                await obtenerResumenFinanciero(jornada);
+
+            const saldoDisponible = Math.round((
+                finanzas.fondo_premios_recaudado -
+                resumenPremios.premios_autorizados
+            ) * 100) / 100;
+
+            return res.json({
+                ok: true,
+                jornada,
+
+                bolsa_prevista:
+                    finanzas.bolsa_prevista,
+
+                fondo_recaudado:
+                    finanzas.fondo_premios_recaudado,
+
+                ...resumenPremios,
+
+                saldo_disponible: saldoDisponible,
+
+                tiene_registros: premios.length > 0,
+
+                premios
+            });
+
+        } catch (error) {
+
+            console.error(
+                "❌ Error consultando premios:",
+                error.message
+            );
+
+            return res.status(500).json({
+                ok: false,
+                error: "No se pudieron consultar los premios."
+            });
+
+        }
+    }
+);
+
+// ==========================================
 // 💰 MOTOR DE CÁLCULOS FINANCIEROS
 // QUINIELAS EL INGE
 // ==========================================
@@ -2776,6 +2908,75 @@ await pool.query(`
 
 console.log("💰 Estructura financiera preparada");
 
+
+// ==========================================
+// 🏆 PANEL FINANCIERO - CONTROL DE PREMIOS
+// ==========================================
+
+await pool.query(`
+    CREATE TABLE IF NOT EXISTS finanzas_premios (
+        id BIGSERIAL PRIMARY KEY,
+
+        jornada INTEGER NOT NULL
+            CHECK (jornada > 0),
+
+        lugar INTEGER NOT NULL
+            CHECK (lugar > 0),
+
+        beneficiario TEXT NOT NULL,
+
+        folio TEXT,
+
+        monto NUMERIC(12,2) NOT NULL
+            CHECK (monto > 0),
+
+        estado TEXT NOT NULL DEFAULT 'Pendiente'
+            CHECK (
+                estado IN (
+                    'Pendiente',
+                    'Entregado',
+                    'Cancelado'
+                )
+            ),
+
+        metodo_pago TEXT,
+
+        referencia_pago TEXT,
+
+        observaciones TEXT,
+
+        fecha_registro TIMESTAMPTZ NOT NULL
+            DEFAULT NOW(),
+
+        fecha_entrega TIMESTAMPTZ,
+
+        actualizado_en TIMESTAMPTZ NOT NULL
+            DEFAULT NOW(),
+
+        CHECK (
+            (estado = 'Entregado' AND fecha_entrega IS NOT NULL)
+            OR
+            (estado <> 'Entregado' AND fecha_entrega IS NULL)
+        )
+    );
+`);
+
+await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_finanzas_premios_jornada
+    ON finanzas_premios(jornada);
+`);
+
+await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_finanzas_premios_estado
+    ON finanzas_premios(estado);
+`);
+
+await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_finanzas_premios_entrega
+    ON finanzas_premios(fecha_entrega);
+`);
+
+console.log("🏆 Control financiero de premios preparado");
 
   // ==========================================
   // 🏆 LIGUILLA EL INGE - GRUPO 1
