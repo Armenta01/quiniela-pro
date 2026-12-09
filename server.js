@@ -3,6 +3,8 @@ const express = require('express');
 const path = require('path');
 const multer = require('multer');
 const crypto = require('crypto');
+// 🔒 Protección contra consultas masivas
+const { rateLimit } = require("express-rate-limit");
 const { Pool, types } = require('pg');
 const enviosEnProceso = new Set();
 const comprasAdminEnProceso = new Set();
@@ -5946,9 +5948,178 @@ res.json({ ok: true });
 
 });
 
+// ==========================================
+// 🎟️ CONSULTAR MIS QUINIELAS
+// ==========================================
+
+app.post(
+  "/consultar-mis-quinielas",
+  limiteMisQuinielas,
+  async (req, res) => {
+
+    res.set("Cache-Control", "no-store");
+
+    try {
+
+      const { tipo, valor } = req.body || {};
+
+      if (
+        !["telefono", "folio"].includes(tipo) ||
+        typeof valor !== "string" ||
+        valor.length > 100
+      ) {
+        return res.status(400).json({
+          ok: false,
+          error: "Datos de consulta no válidos."
+        });
+      }
+
+      const busqueda = valor.trim().toUpperCase();
+
+      // 📱 Validar teléfono
+      if (
+        tipo === "telefono" &&
+        !/^\d{10}$/.test(busqueda)
+      ) {
+        return res.status(400).json({
+          ok: false,
+          error: "Ingresa un número de 10 dígitos."
+        });
+      }
+
+      // 🎟️ Validar folio
+      if (
+        tipo === "folio" &&
+        !/^ING-\d+-(?:[A-F0-9]{12}|[A-F0-9]{20})$/.test(busqueda)
+      ) {
+        return res.status(400).json({
+          ok: false,
+          error: "Ingresa un folio válido."
+        });
+      }
+
+      // 🔍 Seleccionar método de búsqueda
+      const condicion = tipo === "telefono"
+        ? "p.telefono = $1"
+        : "f.folio = $1";
+
+      const resultado = await pool.query(`
+        SELECT
+          p.jornada,
+          p.envio_id,
+          MAX(p.fecha_envio) AS fecha_registro,
+          COUNT(DISTINCT p.partido_id)::int AS partidos,
+          CASE
+            WHEN BOOL_AND(p.estado_pago = 'Pagado')
+              THEN 'Pagado'
+            ELSE 'Pendiente'
+          END AS estado_pago
+
+        FROM predicciones p
+
+        LEFT JOIN quinielas_folios f
+          ON f.jornada = p.jornada
+          AND f.envio_id = p.envio_id
+
+        WHERE ${condicion}
+          AND p.envio_id IS NOT NULL
+          AND TRIM(p.envio_id) <> ''
+
+        GROUP BY
+          p.jornada,
+          p.envio_id
+
+        ORDER BY
+          p.jornada DESC,
+          MAX(p.fecha_envio) ASC,
+          p.envio_id ASC
+
+      `, [busqueda]);
+
+      // 📅 Organizar por semanas
+      const semanas = new Map();
+
+      for (const fila of resultado.rows) {
+
+        const jornada = Number(fila.jornada);
+
+        if (!semanas.has(jornada)) {
+          semanas.set(jornada, {
+            jornada,
+            total: 0,
+            quinielas: []
+          });
+        }
+
+        const semana = semanas.get(jornada);
+
+        semana.total++;
+
+        const quiniela = {
+          numero: semana.total,
+          partidos: fila.partidos
+        };
+
+        // 🔒 Información adicional solo por folio
+        if (tipo === "folio") {
+          quiniela.folio = busqueda;
+          quiniela.fecha_registro = fila.fecha_registro;
+          quiniela.estado_pago = fila.estado_pago;
+        }
+
+        semana.quinielas.push(quiniela);
+
+      }
+
+      return res.json({
+        ok: true,
+        tipo,
+        total: resultado.rows.length,
+        semanas: Array.from(semanas.values())
+      });
+
+    } catch (error) {
+
+      console.error(
+        "❌ Error consultando mis quinielas:",
+        error
+      );
+
+      return res.status(500).json({
+        ok: false,
+        error: "No fue posible realizar la consulta."
+      });
+
+    }
+
+  }
+);
+
 
 // 🔥 LÍMITE
 app.get('/limite', async (req, res) => {
+
+  // ==========================================
+// 🔒 SEGURIDAD DE MIS QUINIELAS
+// ==========================================
+
+const limiteMisQuinielas = rateLimit({
+
+  windowMs: 15 * 60 * 1000,
+
+  limit: 10,
+
+  standardHeaders: "draft-7",
+
+  legacyHeaders: false,
+
+  message: {
+    ok: false,
+    error: "Demasiadas consultas. Inténtalo nuevamente en 15 minutos."
+  }
+
+});
+
   try {
     const { jornada } = req.query;
 
