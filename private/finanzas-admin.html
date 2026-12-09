@@ -429,6 +429,33 @@
     }
 
 }
+
+/* ==========================================
+   GRÁFICAS DE EVOLUCIÓN FINANCIERA
+========================================== */
+
+#graficasEvolucion .grafica {
+    min-width: 0;
+    overflow: hidden;
+}
+
+#graficasEvolucion canvas {
+    display: block;
+    width: 100%;
+    height: 280px;
+}
+
+@media (max-width: 650px) {
+
+    #graficasEvolucion .grafica {
+        padding: 15px;
+    }
+
+    #graficasEvolucion canvas {
+        height: 240px;
+    }
+
+}
     </style>
 </head>
 
@@ -668,6 +695,40 @@
                 </div>
 
             </div>
+
+            <!-- ==========================================
+     EVOLUCIÓN FINANCIERA
+========================================== -->
+
+<div class="seccion-titulo">
+    Evolución financiera anual
+</div>
+
+<p id="estadoEvolucion" class="descripcion"></p>
+
+<div class="graficas" id="graficasEvolucion">
+
+    <div class="grafica">
+        <h2>Evolución de ingresos</h2>
+        <canvas id="graficaIngresos"></canvas>
+    </div>
+
+    <div class="grafica">
+        <h2>Comisiones generadas</h2>
+        <canvas id="graficaComisiones"></canvas>
+    </div>
+
+    <div class="grafica">
+        <h2>Crecimiento de quinielas</h2>
+        <canvas id="graficaQuinielas"></canvas>
+    </div>
+
+    <div class="grafica">
+        <h2>Descuentos y promociones</h2>
+        <canvas id="graficaDescuentos"></canvas>
+    </div>
+
+</div>
 
             <div class="tabla-contenedor">
 
@@ -1028,6 +1089,327 @@
             $("panelResultados").hidden = false;
         }
 
+        // ==========================================
+// 📊 MOTOR DE GRÁFICAS FINANCIERAS
+// ==========================================
+
+let datosEvolucion = [];
+
+function dibujarGraficaFinanciera(id, series, esMoneda = true) {
+
+    const canvas = $(id);
+    const ctx = canvas.getContext("2d");
+
+    const ancho = canvas.clientWidth;
+    const alto = canvas.clientHeight;
+
+    if (!ancho || !alto) return;
+
+    const escala = window.devicePixelRatio || 1;
+
+    canvas.width = ancho * escala;
+    canvas.height = alto * escala;
+
+    ctx.scale(escala, escala);
+    ctx.clearRect(0, 0, ancho, alto);
+
+    const margen = {
+        superior: 25,
+        inferior: 65,
+        izquierdo: esMoneda ? 65 : 40,
+        derecho: 15
+    };
+
+    const anchoUtil =
+        ancho - margen.izquierdo - margen.derecho;
+
+    const altoUtil =
+        alto - margen.superior - margen.inferior;
+
+    const etiquetas = [
+        "Ene", "Feb", "Mar", "Abr",
+        "May", "Jun", "Jul", "Ago",
+        "Sep", "Oct", "Nov", "Dic"
+    ];
+
+    const maximo = Math.max(
+        1,
+        ...series.flatMap(s => s.valores)
+    );
+
+    const unidad = Math.pow(
+        10,
+        Math.floor(Math.log10(maximo / 4))
+    );
+
+    const paso = Math.ceil(maximo / 4 / unidad) * unidad;
+    const limite = paso * 4;
+
+    ctx.font = "11px Arial";
+
+    // Líneas y escala vertical
+
+    for (let i = 0; i <= 4; i++) {
+
+        const valor = limite * i / 4;
+
+        const y = margen.superior +
+            altoUtil - (altoUtil * i / 4);
+
+        ctx.strokeStyle = "#25344b";
+
+        ctx.beginPath();
+        ctx.moveTo(margen.izquierdo, y);
+        ctx.lineTo(ancho - margen.derecho, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.textAlign = "right";
+
+        ctx.fillText(
+            (esMoneda ? "$" : "") + numero(valor),
+            margen.izquierdo - 8,
+            y + 4
+        );
+    }
+
+    // Barras mensuales
+
+    const espacio = anchoUtil / 12;
+
+    const anchoBarra = Math.min(
+        24,
+        espacio * 0.75 / series.length
+    );
+
+    etiquetas.forEach((mes, i) => {
+
+        const centro =
+            margen.izquierdo + espacio * i + espacio / 2;
+
+        series.forEach((serie, j) => {
+
+            const valor = Number(serie.valores[i]) || 0;
+
+            const altura =
+                valor / limite * altoUtil;
+
+            const x = centro -
+                anchoBarra * series.length / 2 +
+                j * anchoBarra;
+
+            const y =
+                margen.superior + altoUtil - altura;
+
+            ctx.fillStyle = serie.color;
+
+            ctx.fillRect(
+                x,
+                y,
+                Math.max(1, anchoBarra - 2),
+                altura
+            );
+
+        });
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.textAlign = "center";
+        ctx.font = ancho < 400 ? "9px Arial" : "11px Arial";
+
+        ctx.fillText(
+            mes,
+            centro,
+            margen.superior + altoUtil + 18
+        );
+
+    });
+
+    // Leyendas
+
+    ctx.font = "11px Arial";
+    ctx.textAlign = "left";
+
+    series.forEach((serie, i) => {
+
+        const y = alto - 32 + i * 17;
+
+        ctx.fillStyle = serie.color;
+        ctx.fillRect(margen.izquierdo, y - 9, 10, 10);
+
+        ctx.fillStyle = "#f1f5f9";
+
+        ctx.fillText(
+            serie.nombre,
+            margen.izquierdo + 17,
+            y
+        );
+
+    });
+}
+
+
+// ==========================================
+// 📊 ACTUALIZAR GRÁFICAS
+// ==========================================
+
+function mostrarGraficasEvolucion() {
+
+    if (datosEvolucion.length !== 12) return;
+
+    dibujarGraficaFinanciera("graficaIngresos", [
+
+        {
+            nombre: "Recaudación prevista",
+            color: "#e7bf65",
+            valores: datosEvolucion.map(
+                m => m.recaudacion_prevista
+            )
+        },
+
+        {
+            nombre: "Ingresos confirmados",
+            color: "#4ade80",
+            valores: datosEvolucion.map(
+                m => m.ingresos_recibidos
+            )
+        }
+
+    ]);
+
+    dibujarGraficaFinanciera("graficaComisiones", [
+
+        {
+            nombre: "Comisión prevista",
+            color: "#60a5fa",
+            valores: datosEvolucion.map(
+                m => m.comision_prevista
+            )
+        },
+
+        {
+            nombre: "Comisión generada",
+            color: "#4ade80",
+            valores: datosEvolucion.map(
+                m => m.comision_generada
+            )
+        }
+
+    ]);
+
+    dibujarGraficaFinanciera("graficaQuinielas", [
+
+        {
+            nombre: "Quinielas registradas",
+            color: "#e7bf65",
+            valores: datosEvolucion.map(
+                m => m.total_quinielas
+            )
+        },
+
+        {
+            nombre: "Quinielas pagadas",
+            color: "#4ade80",
+            valores: datosEvolucion.map(
+                m => m.quinielas_pagadas
+            )
+        }
+
+    ], false);
+
+    dibujarGraficaFinanciera("graficaDescuentos", [
+
+        {
+            nombre: "Descuentos otorgados",
+            color: "#f87171",
+            valores: datosEvolucion.map(
+                m => m.descuentos_otorgados
+            )
+        }
+
+    ]);
+}
+
+
+// ==========================================
+// 📊 CONSULTAR EVOLUCIÓN ANUAL
+// ==========================================
+
+async function cargarEvolucionFinanciera(anio, signal) {
+
+    datosEvolucion = [];
+
+    $("graficasEvolucion").hidden = true;
+
+    $("estadoEvolucion").textContent =
+        "Consultando evolución financiera de " + anio + "...";
+
+    try {
+
+        const respuesta = await fetch(
+            "/admin/finanzas/evolucion?anio=" + anio,
+            {
+                credentials: "same-origin",
+                cache: "no-store",
+                signal
+            }
+        );
+
+        const datos = await respuesta.json();
+
+        if (
+            !respuesta.ok ||
+            !datos.ok ||
+            !Array.isArray(datos.evolucion) ||
+            datos.evolucion.length !== 12
+        ) {
+            throw new Error(
+                "No se pudo consultar la evolución financiera."
+            );
+        }
+
+        if (signal?.aborted) return;
+
+        datosEvolucion = datos.evolucion
+            .slice()
+            .sort((a, b) => a.mes - b.mes);
+
+        $("estadoEvolucion").textContent =
+            "Enero a diciembre de " + anio +
+            " · Compras registradas y estado de pago actual.";
+
+        $("graficasEvolucion").hidden = false;
+
+        mostrarGraficasEvolucion();
+
+    } catch (error) {
+
+        if (error.name === "AbortError") return;
+
+        $("estadoEvolucion").textContent =
+            "⚠️ No se pudieron cargar las gráficas financieras.";
+
+        console.error(error);
+
+    }
+}
+
+
+// Adaptar gráficas al tamaño de la pantalla
+
+let ajusteGraficas;
+
+window.addEventListener("resize", () => {
+
+    clearTimeout(ajusteGraficas);
+
+    ajusteGraficas = setTimeout(() => {
+
+        mostrarGraficasEvolucion();
+
+    }, 150);
+
+});
+
         async function consultarFinanzas() {
 
             if (consultaActiva) {
@@ -1104,6 +1486,23 @@
                 if (consultaActiva !== controlador) return;
 
                 mostrarResultados(datos, titulo);
+
+const anioActual = Number(
+    new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Mexico_City",
+        year: "numeric"
+    }).format(new Date())
+);
+
+const anioEvolucion =
+    ["mensual", "anual"].includes(periodo)
+        ? anio
+        : anioActual;
+
+await cargarEvolucionFinanciera(
+    anioEvolucion,
+    controlador.signal
+);
 
             } catch (error) {
 
