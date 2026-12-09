@@ -786,6 +786,10 @@ mensaje += `👤 Jugador: *${usuario}*\n`;
 mensaje += `📅 Semana: *${jornadaActual}*\n`;
 mensaje += `🕒 Registro: *${fechaHora}*\n`;
 mensaje += "🎟️ Total: *1 quiniela*\n";
+// 🎟️ Folio único de participación
+if (data.folio) {
+    mensaje += `🔑 Folio: *${data.folio}*\n`;
+}
 mensaje += `💰 Importe: *$${importeTexto} MXN*\n`;
 mensaje += promocionTexto;
 mensaje += "\n";
@@ -2119,10 +2123,24 @@ if (Number(precioCompra.ahorro) > 0) {
 
 mensaje += "\n";
 
-  quinielas.forEach((quiniela, indice) => {
+// 🎟️ Mostrar todos los folios en el encabezado
+quinielas.forEach((quiniela, indice) => {
+
+    const folio = precioCompra.folios?.[indice]?.folio;
+
+    if (folio) {
+        mensaje += `🔑 Folio Q${indice + 1}: *${folio}*\n`;
+    }
+
+});
+
+mensaje += "\n";
+
+quinielas.forEach((quiniela, indice) => {
     mensaje += `━━━ *QUINIELA #${indice + 1}* ━━━\n`;
 
     quiniela.forEach(pr => {
+      
       const p = mapa.get(Number(pr.partido_id));
       if (!p) return;
 
