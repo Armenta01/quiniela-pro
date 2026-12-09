@@ -8028,11 +8028,18 @@ app.post("/admin/cambiar-estado", async (req, res) => {
             ? "Pendiente"
             : "Pagado";
 
+        
         await client.query(`
-            UPDATE predicciones
-            SET estado_pago = $1
-            WHERE envio_id = ANY($2)
-        `, [nuevoEstado, envios]);
+    UPDATE predicciones
+    SET estado_pago = $1,
+        fecha_pago = CASE
+            WHEN $1 = 'Pagado'
+                THEN COALESCE(fecha_pago, NOW())
+            ELSE NULL
+        END
+    WHERE envio_id = ANY($2)
+`, [nuevoEstado, envios]);
+
 
         await client.query("COMMIT");
 
