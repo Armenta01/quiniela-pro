@@ -5948,12 +5948,29 @@ res.json({ ok: true });
 
 });
 
+const limiteMisQuinielas = rateLimit({
+
+  windowMs: 15 * 60 * 1000,
+
+  limit: 10,
+
+  standardHeaders: "draft-7",
+
+  legacyHeaders: false,
+
+  message: {
+    ok: false,
+    error: "Demasiadas consultas. Inténtalo nuevamente en 15 minutos."
+  }
+
+});
+
+
 // ==========================================
 // 🎟️ CONSULTAR MIS QUINIELAS
 // ==========================================
 
-app.post(
-  "/consultar-mis-quinielas",
+app.post( "/consultar-mis-quinielas",
   limiteMisQuinielas,
   async (req, res) => {
 
@@ -6102,23 +6119,6 @@ app.get('/limite', async (req, res) => {
   // ==========================================
 // 🔒 SEGURIDAD DE MIS QUINIELAS
 // ==========================================
-
-const limiteMisQuinielas = rateLimit({
-
-  windowMs: 15 * 60 * 1000,
-
-  limit: 10,
-
-  standardHeaders: "draft-7",
-
-  legacyHeaders: false,
-
-  message: {
-    ok: false,
-    error: "Demasiadas consultas. Inténtalo nuevamente en 15 minutos."
-  }
-
-});
 
   try {
     const { jornada } = req.query;
