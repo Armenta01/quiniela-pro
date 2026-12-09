@@ -257,25 +257,84 @@ botonEliminar.addEventListener("click", () => {
             maximumFractionDigits: 2
         });
 
-    modalMensaje.textContent =
-        (esPromocion
-            ? "¿Deseas eliminar esta compra promocional completa?"
-            : "¿Deseas eliminar únicamente esta quiniela?") +
+    
+modalMensaje.replaceChildren();
 
-        `\n\n👤 Participante: ${q.nombre}` +
-        `\n🎟️ Quinielas a eliminar: ${cantidadEliminar}` +
-        `\n💰 Importe: $${importeFormateado} MXN` +
-        `\n📋 Estado: ${q.estado_pago}` +
+const pregunta = document.createElement("div");
+pregunta.className = "modalPregunta";
+pregunta.textContent = esPromocion
+    ? "¿Deseas eliminar esta promoción completa?"
+    : "¿Deseas eliminar esta quiniela?";
 
-        (esPromocion
-            ? "\n\n⚠️ Se eliminarán todas las quinielas vinculadas a esta compra promocional."
-            : "\n\nLas demás quinielas del participante no serán eliminadas.") +
+modalMensaje.appendChild(pregunta);
 
-        (estado === "pagado"
-            ? "\n\n⚠️ Esta quiniela está pagada. La eliminación no realiza ninguna devolución de dinero."
-            : "") +
+const detalles = document.createElement("div");
+detalles.className = "modalDetalles";
 
-        "\n\nEsta acción no se puede deshacer.";
+const datos = [
+    ["👤 Participante", q.nombre],
+    ["🎟️ Quinielas", cantidadEliminar],
+    ["💰 Importe", `$${importeFormateado} MXN`],
+    ["📋 Estado", q.estado_pago]
+];
+
+datos.forEach(([etiqueta, valor], indice) => {
+
+    const renglon = document.createElement("div");
+    renglon.className = "modalDetalleFila";
+
+    const titulo = document.createElement("span");
+    titulo.textContent = etiqueta;
+
+    const contenido = document.createElement("strong");
+    contenido.textContent = valor;
+
+    if (indice === 2) {
+        contenido.classList.add("modalImporte");
+    }
+
+    if (indice === 3) {
+        contenido.classList.add(
+            estado === "pagado"
+                ? "modalEstadoPagado"
+                : "modalEstadoPendiente"
+        );
+    }
+
+    renglon.append(titulo, contenido);
+    detalles.appendChild(renglon);
+
+});
+
+modalMensaje.appendChild(detalles);
+
+const informacion = document.createElement("div");
+informacion.className = "modalInformacion";
+
+informacion.textContent = esPromocion
+    ? `Se eliminarán las ${cantidadEliminar} quinielas de esta promoción. Las demás compras se conservarán.`
+    : "Solo se eliminará la quiniela seleccionada. Las demás se conservarán.";
+
+modalMensaje.appendChild(informacion);
+
+if (estado === "pagado") {
+
+    const avisoPago = document.createElement("div");
+    avisoPago.className = "modalAdvertencia";
+    avisoPago.textContent =
+        "⚠️ Eliminar no genera una devolución de dinero.";
+
+    modalMensaje.appendChild(avisoPago);
+
+}
+
+const advertencia = document.createElement("div");
+advertencia.className = "modalAdvertencia";
+advertencia.textContent =
+    "⚠️ Esta acción no se puede deshacer.";
+
+modalMensaje.appendChild(advertencia);
+
 
     modal.style.display = "flex";
 

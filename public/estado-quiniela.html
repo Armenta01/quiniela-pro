@@ -709,6 +709,124 @@ td:nth-child(6) {
 
 }
 
+
+/* ==========================================
+   DISEÑO DE LOS DETALLES DE ELIMINACIÓN
+   ========================================== */
+
+#modalMensaje {
+    background: transparent;
+    padding: 0;
+    text-align: center;
+    white-space: pre-line;
+}
+
+#modalMensaje .modalPregunta {
+    color: #ffffff !important;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 18px;
+    line-height: 1.5;
+}
+
+.modalDetalles {
+    background: #121c30;
+    border: 1px solid #34445d;
+    border-radius: 12px;
+    padding: 4px 14px;
+    margin-bottom: 16px;
+}
+
+.modalDetalleFila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #34445d;
+    font-size: 14px;
+    text-align: left;
+}
+
+.modalDetalleFila:last-child {
+    border-bottom: none;
+}
+
+#modalMensaje .modalDetalleFila span {
+    color: #cbd5e1 !important;
+    font-weight: 500;
+}
+
+#modalMensaje .modalDetalleFila strong {
+    color: #ffffff !important;
+    text-align: right;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+#modalMensaje .modalDetalleFila .modalImporte {
+    color: #facc15 !important;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+#modalMensaje .modalEstadoPendiente {
+    background: #facc15;
+    color: #422006 !important;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+#modalMensaje .modalDetalleFila .modalEstadoPendiente {
+    color: #422006 !important;
+}
+
+#modalMensaje .modalDetalleFila .modalEstadoPagado {
+    background: #16a34a;
+    color: #ffffff !important;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+#modalMensaje .modalInformacion {
+    color: #e2e8f0 !important;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 14px 0;
+}
+
+#modalMensaje .modalAdvertencia {
+    background: #44232e;
+    border: 1px solid #7f3541;
+    color: #fca5a5 !important;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-top: 10px;
+}
+
+@media (max-width: 768px) {
+
+    .modalDetalleFila {
+        font-size: 13px;
+        padding: 10px 0;
+    }
+
+    #modalMensaje .modalPregunta {
+        font-size: 15px;
+    }
+
+    #modalMensaje .modalDetalleFila .modalImporte {
+        font-size: 16px;
+    }
+
+}
+
+
 </style>
 
 </head>
@@ -800,7 +918,7 @@ td:nth-child(6) {
 
         <h2 id="modalTitulo">💰 Confirmar cambio</h2>
 
-        <p id="modalMensaje"></p>
+        <div id="modalMensaje"></div>
 
         <div class="modalBotones">
 
