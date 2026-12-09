@@ -1920,6 +1920,240 @@ async function obtenerOCrearFolio(jornada, envioId, db = pool) {
     throw new Error("No fue posible generar un folio único.");
 }
 
+// ==========================================
+// 💰 CONSULTAR RESUMEN FINANCIERO
+// EXCLUSIVO PARA ADMINISTRADOR
+// ==========================================
+
+app.get(
+    "/admin/finanzas/resumen",
+    verificarAdmin,
+    async (req, res) => {
+
+        res.set("Cache-Control", "no-store");
+
+        try {
+
+            const jornada = Number(req.query.jornada);
+
+            if (
+                !Number.isSafeInteger(jornada) ||
+                jornada <= 0 ||
+                jornada > 2147483647
+            ) {
+                return res.status(400).json({
+                    ok: false,
+                    error: "Selecciona una semana válida."
+                });
+            }
+
+            const resumen =
+                await obtenerResumenFinanciero(jornada);
+
+            return res.json({
+                ok: true,
+                resumen,
+                generado_en: moment()
+                    .tz("America/Mexico_City")
+                    .format("YYYY-MM-DD HH:mm:ss")
+            });
+
+        } catch (error) {
+
+            console.error(
+                "❌ Error consultando resumen financiero:",
+                error
+            );
+
+            return res.status(500).json({
+                ok: false,
+                error: "No se pudo consultar el resumen financiero."
+            });
+
+        }
+    }
+);
+
+// ==========================================
+// 💰 MOTOR DE CÁLCULOS FINANCIEROS
+// QUINIELAS EL INGE
+// ==========================================
+
+async function obtenerResumenFinanciero(jornada) {
+
+    const resultado = await pool.query(`
+        WITH quinielas AS (
+            SELECT
+                jornada,
+                envio_id,
+                BOOL_AND(
+                    COALESCE(estado_pago = 'Pagado', FALSE)
+                ) AS pagada
+            FROM predicciones
+            WHERE jornada = $1
+              AND envio_id IS NOT NULL
+              AND TRIM(envio_id) <> ''
+            GROUP BY jornada, envio_id
+        ),
+
+        compras AS (
+            SELECT
+                c.compra_id,
+                c.cantidad,
+                c.precio_normal,
+                c.precio_final,
+                c.ahorro,
+
+                COUNT(q.envio_id)::int AS registradas,
+
+                COALESCE(
+                    BOOL_AND(q.pagada),
+                    FALSE
+                )
+                AND COUNT(q.envio_id) = c.cantidad
+                AS pagada,
+
+                CASE
+                    WHEN c.ahorro > 0 THEN 0
+                    ELSE ROUND(c.precio_final * 0.20, 2)
+                END AS comision
+
+            FROM compras_quinielas c
+
+            LEFT JOIN compras_quinielas_envios ce
+                ON ce.compra_id = c.compra_id
+
+            LEFT JOIN quinielas q
+                ON q.envio_id = ce.envio_id
+                AND q.jornada = c.jornada
+
+            WHERE c.jornada = $1
+
+            GROUP BY
+                c.compra_id,
+                c.cantidad,
+                c.precio_normal,
+                c.precio_final,
+                c.ahorro
+        ),
+
+        movimientos AS (
+            SELECT
+                cantidad,
+                precio_normal,
+                precio_final,
+                ahorro,
+                pagada,
+                comision
+            FROM compras
+            WHERE registradas = cantidad
+
+            UNION ALL
+
+            SELECT
+                1 AS cantidad,
+                50 AS precio_normal,
+                50 AS precio_final,
+                0 AS ahorro,
+                q.pagada,
+                10 AS comision
+
+            FROM quinielas q
+
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM compras_quinielas_envios ce
+                INNER JOIN compras_quinielas c
+                    ON c.compra_id = ce.compra_id
+                WHERE ce.envio_id = q.envio_id
+                  AND c.jornada = q.jornada
+            )
+        )
+
+        SELECT
+            COUNT(*) AS total_compras,
+
+            COALESCE(SUM(cantidad), 0)
+                AS total_quinielas,
+
+            COALESCE(SUM(
+                CASE WHEN pagada THEN cantidad ELSE 0 END
+            ), 0) AS quinielas_pagadas,
+
+            COALESCE(SUM(
+                CASE WHEN NOT pagada THEN cantidad ELSE 0 END
+            ), 0) AS quinielas_pendientes,
+
+            COALESCE(SUM(precio_normal), 0)
+                AS importe_original,
+
+            COALESCE(SUM(precio_final), 0)
+                AS recaudacion_prevista,
+
+            COALESCE(SUM(
+                CASE WHEN pagada THEN precio_final ELSE 0 END
+            ), 0) AS ingresos_recibidos,
+
+            COALESCE(SUM(
+                CASE WHEN NOT pagada THEN precio_final ELSE 0 END
+            ), 0) AS ingresos_pendientes,
+
+            COALESCE(SUM(comision), 0)
+                AS comision_prevista,
+
+            COALESCE(SUM(
+                CASE WHEN pagada THEN comision ELSE 0 END
+            ), 0) AS comision_generada,
+
+            COALESCE(SUM(
+                CASE WHEN NOT pagada THEN comision ELSE 0 END
+            ), 0) AS comision_pendiente,
+
+            COALESCE(SUM(precio_final - comision), 0)
+                AS bolsa_prevista,
+
+            COALESCE(SUM(
+                CASE
+                    WHEN pagada THEN precio_final - comision
+                    ELSE 0
+                END
+            ), 0) AS fondo_premios_recaudado,
+
+            COALESCE(SUM(ahorro), 0)
+                AS descuentos_otorgados,
+
+            COUNT(*) FILTER (WHERE ahorro > 0)
+                AS compras_promocionales,
+
+            COUNT(*) FILTER (WHERE ahorro = 0)
+                AS compras_normales,
+
+            COALESCE(SUM(
+                CASE WHEN ahorro > 0 THEN cantidad ELSE 0 END
+            ), 0) AS quinielas_promocionales,
+
+            (
+                SELECT COUNT(*)
+                FROM compras
+                WHERE registradas <> cantidad
+            ) AS compras_inconsistentes
+
+        FROM movimientos
+    `, [jornada]);
+
+    const resumen = resultado.rows[0];
+
+    return {
+        jornada: Number(jornada),
+
+        ...Object.fromEntries(
+            Object.entries(resumen).map(
+                ([clave, valor]) => [clave, Number(valor) || 0]
+            )
+        )
+    };
+}
+
 
 async function calcularBolsaPremios(jornada) {
 
