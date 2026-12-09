@@ -500,6 +500,49 @@
 #tituloComparativa {
     margin-bottom: 18px;
 }
+
+/* ==========================================
+   BOTONES DE EXPORTACIÓN FINANCIERA
+========================================== */
+
+.exportaciones-financieras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.btn-exportar-excel {
+    flex: 1;
+    padding: 15px 20px;
+    border: 1px solid #4ade80;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #15803d, #166534);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter .2s ease;
+}
+
+.btn-exportar-excel:hover {
+    filter: brightness(1.15);
+}
+
+.btn-exportar-excel:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+    .exportaciones-financieras {
+        flex-direction: column;
+    }
+
+    .btn-exportar-excel {
+        width: 100%;
+    }
+}
     </style>
 </head>
 
@@ -592,6 +635,22 @@
             </button>
 
         </form>
+
+        <!-- EXPORTACIONES FINANCIERAS -->
+
+<div class="exportaciones-financieras">
+
+    <button
+        type="button"
+        id="btnExportarExcel"
+        class="btn-exportar-excel"
+        onclick="exportarFinanzasExcel()"
+        disabled
+    >
+        📗 Descargar Excel
+    </button>
+
+</div>
 
         <div id="estado" class="estado" role="status"
             aria-live="polite">
@@ -1687,6 +1746,27 @@ async function cargarComparativaFinanciera(
 
 }
 
+// ==========================================
+// 📗 EXPORTAR FINANZAS A EXCEL
+// ==========================================
+
+let parametrosReporteFinanciero = null;
+
+function exportarFinanzasExcel() {
+
+    if (!parametrosReporteFinanciero) {
+
+        alert("Primero consulta un periodo financiero.");
+
+        return;
+    }
+
+    window.location.href =
+        "/admin/finanzas/exportar-excel?" +
+        parametrosReporteFinanciero;
+
+}
+
         async function consultarFinanzas() {
 
             if (consultaActiva) {
@@ -1723,6 +1803,8 @@ async function cargarComparativaFinanciera(
             }
 
             $("btnConsultar").disabled = true;
+            $("btnExportarExcel").disabled = true;
+parametrosReporteFinanciero = null;
             $("panelResultados").hidden = true;
             $("estado").className = "estado";
             $("estado").textContent = "Consultando información...";
@@ -1763,6 +1845,9 @@ async function cargarComparativaFinanciera(
                 if (consultaActiva !== controlador) return;
 
                 mostrarResultados(datos, titulo);
+                parametrosReporteFinanciero = params.toString();
+
+$("btnExportarExcel").disabled = false;
 
                 await cargarComparativaFinanciera(
     datos.resumen,

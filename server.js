@@ -3156,6 +3156,690 @@ app.get(
 );
 
 // ==========================================
+// 📄 EXPORTAR REPORTE FINANCIERO A PDF
+// ==========================================
+
+app.get(
+    "/admin/finanzas/exportar-pdf",
+    verificarAdmin,
+    async (req, res) => {
+
+        res.set("Cache-Control", "no-store");
+
+        try {
+
+            const zona = "America/Mexico_City";
+            const ahora = moment().tz(zona);
+
+            const periodo = req.query.periodo || "mensual";
+
+            const anio = Number(
+                req.query.anio ?? ahora.year()
+            );
+
+            const mes = Number(
+                req.query.mes ?? ahora.month() + 1
+            );
+
+            const mesesPDF = [
+                "Enero", "Febrero", "Marzo",
+                "Abril", "Mayo", "Junio",
+                "Julio", "Agosto", "Septiembre",
+                "Octubre", "Noviembre", "Diciembre"
+            ];
+
+            let jornada = null;
+            let desde = null;
+            let hasta = null;
+            let titulo = "Histórico general";
+
+            let anterior = null;
+            let tituloAnterior = "";
+
+            if (
+                !["semanal", "mensual", "anual", "historico"]
+                    .includes(periodo) ||
+                !Number.isInteger(anio) ||
+                anio < 2000 ||
+                anio > 2100
+            ) {
+                return res.status(400).json({
+                    ok: false,
+                    error: "Periodo no válido."
+                });
+            }
+
+            // DETERMINAR PERIODO
+
+            if (periodo === "semanal") {
+
+                jornada = Number(req.query.jornada);
+
+                if (
+                    !Number.isSafeInteger(jornada) ||
+                    jornada <= 0 ||
+                    jornada > 2147483647
+                ) {
+                    return res.status(400).json({
+                        ok: false,
+                        error: "Semana no válida."
+                    });
+                }
+
+                titulo = "Semana " + jornada;
+
+                const consulta = await pool.query(`
+                    SELECT MAX(jornada) AS jornada
+                    FROM partidos
+                    WHERE jornada < $1
+                `, [jornada]);
+
+                const previa = Number(
+                    consulta.rows[0].jornada
+                );
+
+                if (previa > 0) {
+
+                    anterior =
+                        await obtenerResumenFinanciero(previa);
+
+                    tituloAnterior = "Semana " + previa;
+                }
+
+            } else if (periodo === "mensual") {
+
+                if (
+                    !Number.isInteger(mes) ||
+                    mes < 1 ||
+                    mes > 12
+                ) {
+                    return res.status(400).json({
+                        ok: false,
+                        error: "Mes no válido."
+                    });
+                }
+
+                const inicio = moment.tz({
+                    year: anio,
+                    month: mes - 1,
+                    date: 1
+                }, zona);
+
+                desde = inicio.format("YYYY-MM-DD");
+
+                hasta = inicio.clone()
+                    .add(1, "month")
+                    .format("YYYY-MM-DD");
+
+                titulo = mesesPDF[mes - 1] + " " + anio;
+
+                const previo = inicio.clone()
+                    .subtract(1, "month");
+
+                if (previo.year() >= 2000) {
+
+                    anterior = await obtenerResumenFinanciero(
+                        null,
+                        previo.format("YYYY-MM-DD"),
+                        desde
+                    );
+
+                    tituloAnterior =
+                        mesesPDF[previo.month()] +
+                        " " + previo.year();
+                }
+
+            } else if (periodo === "anual") {
+
+                desde = `${anio}-01-01`;
+                hasta = `${anio + 1}-01-01`;
+
+                titulo = "Año " + anio;
+
+                if (anio > 2000) {
+
+                    anterior = await obtenerResumenFinanciero(
+                        null,
+                        `${anio - 1}-01-01`,
+                        desde
+                    );
+
+                    tituloAnterior = "Año " + (anio - 1);
+                }
+            }
+
+            const r = await obtenerResumenFinanciero(
+                jornada,
+                desde,
+                hasta
+            );
+
+            // ==========================================
+            // DISEÑO DEL PDF
+            // ==========================================
+
+            const doc = new PDFDocument({
+                size: "A4",
+                layout: "portrait",
+                margin: 35,
+                info: {
+                    Title: "Reporte financiero - " + titulo,
+                    Author: "Quinielas El Inge"
+                }
+            });
+
+            const partes = [];
+
+            const archivoPDF = new Promise((resolve, reject) => {
+
+                doc.on("data", parte => partes.push(parte));
+
+                doc.on("end", () => {
+                    resolve(Buffer.concat(partes));
+                });
+
+                doc.on("error", reject);
+            });
+
+            const AZUL = "#111C32";
+            const DORADO = "#E7BF65";
+            const VERDE = "#15803D";
+            const ROJO = "#DC2626";
+            const GRIS = "#64748B";
+            const CLARO = "#F1F5F9";
+
+            const ancho = doc.page.width;
+
+            const monedaPDF = valor =>
+                new Intl.NumberFormat("es-MX", {
+                    style: "currency",
+                    currency: "MXN"
+                }).format(Number(valor) || 0);
+
+            const numeroPDF = valor =>
+                new Intl.NumberFormat("es-MX")
+                    .format(Number(valor) || 0);
+
+            // ENCABEZADO
+
+            doc.rect(0, 0, ancho, 120)
+                .fill(AZUL);
+
+            doc.rect(0, 120, ancho, 4)
+                .fill(DORADO);
+
+            doc.font("Helvetica-Bold")
+                .fontSize(22)
+                .fillColor(DORADO)
+                .text(
+                    "QUINIELAS EL INGE",
+                    35, 24,
+                    { width: ancho - 150 }
+                );
+
+            doc.fontSize(13)
+                .fillColor("#FFFFFF")
+                .text("REPORTE FINANCIERO", 35, 53);
+
+            doc.font("Helvetica")
+                .fontSize(12)
+                .text(titulo, 35, 75);
+
+            doc.fontSize(9)
+                .fillColor("#CBD5E1")
+                .text(
+                    "Generado: " +
+                    ahora.format("DD/MM/YYYY HH:mm"),
+                    35, 95
+                );
+
+            // LOGO OFICIAL
+
+            try {
+
+                doc.image(
+                    path.join(
+                        __dirname,
+                        "public",
+                        "quinielasinge.png"
+                    ),
+                    ancho - 115,
+                    20,
+                    {
+                        fit: [80, 80],
+                        align: "center",
+                        valign: "center"
+                    }
+                );
+
+            } catch (error) {
+
+                console.warn(
+                    "No se pudo cargar el logo financiero:",
+                    error.message
+                );
+            }
+
+            // ==========================================
+            // TARJETAS PRINCIPALES
+            // ==========================================
+
+            function tarjeta(x, y, nombre, valor, color) {
+
+                const w = (ancho - 82) / 2;
+
+                doc.roundedRect(x, y, w, 65, 7)
+                    .fill(CLARO);
+
+                doc.rect(x, y + 7, 4, 51)
+                    .fill(color);
+
+                doc.font("Helvetica-Bold")
+                    .fontSize(9)
+                    .fillColor(GRIS)
+                    .text(
+                        nombre.toUpperCase(),
+                        x + 14,
+                        y + 13,
+                        { width: w - 28 }
+                    );
+
+                doc.fontSize(20)
+                    .fillColor(color)
+                    .text(
+                        valor,
+                        x + 14,
+                        y + 32,
+                        { width: w - 28 }
+                    );
+            }
+
+            const segundaColumna =
+                35 + (ancho - 82) / 2 + 12;
+
+            tarjeta(
+                35, 145,
+                "Recaudación prevista",
+                monedaPDF(r.recaudacion_prevista),
+                AZUL
+            );
+
+            tarjeta(
+                segundaColumna, 145,
+                "Ingresos confirmados",
+                monedaPDF(r.ingresos_recibidos),
+                VERDE
+            );
+
+            tarjeta(
+                35, 222,
+                "Ingresos pendientes",
+                monedaPDF(r.ingresos_pendientes),
+                "#B45309"
+            );
+
+            tarjeta(
+                segundaColumna, 222,
+                "Comisión generada",
+                monedaPDF(r.comision_generada),
+                VERDE
+            );
+
+            // ==========================================
+            // TABLAS FINANCIERAS
+            // ==========================================
+
+            let y = 307;
+
+            function encabezadoSeccion(texto) {
+
+                doc.roundedRect(
+                    35, y, ancho - 70, 25, 4
+                ).fill(AZUL);
+
+                doc.font("Helvetica-Bold")
+                    .fontSize(10)
+                    .fillColor(DORADO)
+                    .text(texto, 45, y + 8);
+
+                y += 30;
+            }
+
+            function fila(nombre, valor, indice) {
+
+                if (indice % 2 === 0) {
+
+                    doc.rect(
+                        35, y, ancho - 70, 19
+                    ).fill(CLARO);
+                }
+
+                doc.font("Helvetica")
+                    .fontSize(10)
+                    .fillColor(AZUL)
+                    .text(nombre, 45, y + 5, {
+                        width: ancho - 230
+                    });
+
+                doc.font("Helvetica-Bold")
+                    .text(
+                        valor,
+                        ancho - 180,
+                        y + 5,
+                        {
+                            width: 135,
+                            align: "right"
+                        }
+                    );
+
+                y += 19;
+            }
+
+            encabezadoSeccion("DESGLOSE ECONÓMICO");
+
+            [
+                ["Importe original", r.importe_original],
+                ["Comisión prevista", r.comision_prevista],
+                ["Comisión pendiente", r.comision_pendiente],
+                ["Bolsa de premios prevista", r.bolsa_prevista],
+                ["Fondo de premios recaudado", r.fondo_premios_recaudado],
+                ["Descuentos otorgados", r.descuentos_otorgados]
+
+            ].forEach(([nombre, valor], i) => {
+
+                fila(nombre, monedaPDF(valor), i);
+            });
+
+            y += 10;
+
+            encabezadoSeccion("VENTAS Y PROMOCIONES");
+
+            [
+                ["Total de compras", r.total_compras],
+                ["Quinielas registradas", r.total_quinielas],
+                ["Quinielas pagadas", r.quinielas_pagadas],
+                ["Quinielas pendientes", r.quinielas_pendientes],
+                ["Compras normales", r.compras_normales],
+                ["Compras promocionales", r.compras_promocionales],
+                ["Quinielas promocionales", r.quinielas_promocionales]
+
+            ].forEach(([nombre, valor], i) => {
+
+                fila(nombre, numeroPDF(valor), i);
+            });
+
+            y += 12;
+
+            doc.font("Helvetica")
+                .fontSize(9)
+                .fillColor(GRIS)
+                .text(
+                    "Compras inconsistentes excluidas: " +
+                    numeroPDF(r.compras_inconsistentes),
+                    35, y,
+                    { width: ancho - 70 }
+                );
+
+            doc.fontSize(9)
+                .text(
+                    "Importes en MXN. Estado actual de pago de las compras del periodo. No incluye premios entregados ni Liguilla.",
+                    35, y + 18,
+                    { width: ancho - 70 }
+                );
+
+            // ==========================================
+            // PÁGINA 2: COMPARATIVAS Y COBRANZA
+            // ==========================================
+
+            doc.addPage();
+
+            doc.rect(0, 0, ancho, 80)
+                .fill(AZUL);
+
+            doc.font("Helvetica-Bold")
+                .fontSize(20)
+                .fillColor(DORADO)
+                .text("ANÁLISIS FINANCIERO", 35, 20);
+
+            doc.font("Helvetica")
+                .fontSize(12)
+                .fillColor("#FFFFFF")
+                .text(titulo, 35, 48);
+
+            y = 100;
+
+            encabezadoSeccion("ESTADO DE COBRANZA");
+
+            const porcentaje =
+                r.recaudacion_prevista > 0
+                    ? r.ingresos_recibidos /
+                        r.recaudacion_prevista
+                    : 0;
+
+            const anchoBarra = ancho - 70;
+
+            doc.roundedRect(
+                35, y, anchoBarra, 22, 5
+            ).fill("#FDE68A");
+
+            const proporcion = Math.max(
+                0, Math.min(1, porcentaje)
+            );
+
+            if (proporcion > 0) {
+
+                doc.rect(
+                    35, y,
+                    anchoBarra * proporcion,
+                    22
+                ).fill(VERDE);
+            }
+
+            doc.font("Helvetica-Bold")
+                .fontSize(12)
+                .fillColor(VERDE)
+                .text(
+                    r.recaudacion_prevista > 0
+                        ? (porcentaje * 100).toFixed(2) +
+                            "% de cobranza confirmada"
+                        : "Sin importe previsto",
+                    35, y + 35
+                );
+
+            y += 70;
+
+            encabezadoSeccion("DISTRIBUCIÓN DE INGRESOS");
+
+            fila(
+                "Comisión generada",
+                monedaPDF(r.comision_generada),
+                0
+            );
+
+            fila(
+                "Fondo de premios recaudado",
+                monedaPDF(r.fondo_premios_recaudado),
+                1
+            );
+
+            fila(
+                "Total de ingresos confirmados",
+                monedaPDF(r.ingresos_recibidos),
+                2
+            );
+
+            y += 20;
+
+            encabezadoSeccion("COMPARATIVA DE CRECIMIENTO");
+
+            if (anterior) {
+
+                doc.font("Helvetica")
+                    .fontSize(10)
+                    .fillColor(GRIS)
+                    .text(
+                        titulo + " vs. " + tituloAnterior,
+                        35, y
+                    );
+
+                y += 25;
+
+                const indicadores = [
+
+                    ["Recaudación prevista",
+                        "recaudacion_prevista", true],
+
+                    ["Ingresos confirmados",
+                        "ingresos_recibidos", true],
+
+                    ["Comisión generada",
+                        "comision_generada", true],
+
+                    ["Quinielas registradas",
+                        "total_quinielas", false]
+
+                ];
+
+                indicadores.forEach(
+                    ([nombre, clave, dinero]) => {
+
+                        const actual = Number(r[clave]) || 0;
+
+                        const previo =
+                            Number(anterior[clave]) || 0;
+
+                        const cambio = previo > 0
+                            ? (actual - previo) / previo * 100
+                            : actual === 0 ? 0 : null;
+
+                        const formato = dinero
+                            ? monedaPDF
+                            : numeroPDF;
+
+                        doc.roundedRect(
+                            35, y, ancho - 70, 65, 6
+                        ).fill(CLARO);
+
+                        doc.font("Helvetica-Bold")
+                            .fontSize(11)
+                            .fillColor(AZUL)
+                            .text(nombre, 45, y + 10);
+
+                        doc.fontSize(16)
+                            .text(
+                                formato(actual),
+                                45, y + 28
+                            );
+
+                        doc.font("Helvetica")
+                            .fontSize(9)
+                            .fillColor(GRIS)
+                            .text(
+                                "Anterior: " + formato(previo),
+                                45, y + 48
+                            );
+
+                        doc.font("Helvetica-Bold")
+                            .fontSize(12)
+                            .fillColor(
+                                cambio > 0 ? VERDE :
+                                cambio < 0 ? ROJO : GRIS
+                            )
+                            .text(
+                                cambio === null
+                                    ? "Sin base porcentual"
+                                    : (cambio > 0 ? "+" : "") +
+                                        cambio.toFixed(2) + "%",
+                                ancho - 195,
+                                y + 29,
+                                {
+                                    width: 145,
+                                    align: "right"
+                                }
+                            );
+
+                        y += 75;
+                    }
+                );
+
+                doc.font("Helvetica")
+                    .fontSize(9)
+                    .fillColor(GRIS)
+                    .text(
+                        "Compras excluidas: periodo actual " +
+                        r.compras_inconsistentes +
+                        "; periodo anterior " +
+                        anterior.compras_inconsistentes + ".",
+                        35, y,
+                        { width: ancho - 70 }
+                    );
+
+                y += 25;
+
+            } else {
+
+                doc.font("Helvetica")
+                    .fontSize(11)
+                    .fillColor(GRIS)
+                    .text(
+                        "No existe un periodo anterior comparable.",
+                        35, y
+                    );
+
+                y += 30;
+            }
+
+            doc.font("Helvetica")
+                .fontSize(9)
+                .fillColor(GRIS)
+                .text(
+                    "Los periodos en curso pueden estar incompletos. Las variaciones no representan necesariamente ganancias o pérdidas definitivas.",
+                    35, y,
+                    { width: ancho - 70 }
+                );
+
+            // ==========================================
+            // FINALIZAR Y DESCARGAR
+            // ==========================================
+
+            doc.end();
+
+            const archivo = await archivoPDF;
+
+            const nombreArchivo =
+                "Finanzas_El_Inge_" +
+                titulo.replace(/[^a-zA-Z0-9]+/g, "_") +
+                "_" + ahora.format("YYYY-MM-DD") +
+                ".pdf";
+
+            res.setHeader(
+                "Content-Type",
+                "application/pdf"
+            );
+
+            res.setHeader(
+                "Content-Disposition",
+                `attachment; filename="${nombreArchivo}"`
+            );
+
+            return res.send(archivo);
+
+        } catch (error) {
+
+            console.error(
+                "Error exportando PDF financiero:",
+                error
+            );
+
+            return res.status(500).json({
+                ok: false,
+                error: "No se pudo generar el reporte PDF."
+            });
+        }
+    }
+);
+
+// ==========================================
 // 💰 MOTOR DE CÁLCULOS FINANCIEROS
 // QUINIELAS EL INGE
 // ==========================================
