@@ -1702,8 +1702,39 @@ async function cargarComparativaFinanciera(
         const anterior = datos.resumen;
 
         $("tituloComparativa").textContent =
-            titulo + " vs. " + tituloAnterior +
-            " · Totales registrados por periodo.";
+    titulo + " vs. " + tituloAnterior +
+    " · Totales registrados por periodo.";
+
+// Identificar periodos todavía en curso.
+
+const fechaMexico = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Mexico_City",
+    year: "numeric",
+    month: "numeric"
+}).formatToParts(new Date());
+
+const anioActual = Number(
+    fechaMexico.find(p => p.type === "year").value
+);
+
+const mesActual = Number(
+    fechaMexico.find(p => p.type === "month").value
+);
+
+const periodoEnCurso =
+    (periodo === "mensual" &&
+        anio === anioActual &&
+        mes === mesActual) ||
+    (periodo === "anual" &&
+        anio === anioActual);
+
+if (periodoEnCurso) {
+
+    $("tituloComparativa").textContent +=
+        " ⚠️ Periodo en curso: resultados parciales, " +
+        "sujetos a cambios hasta el cierre.";
+
+}
 
         const indicadores = [
 
@@ -1935,13 +1966,18 @@ async function exportarFinanzasPNG() {
             ">
 
                 <img
-                    src="/quinielasinge.png"
-                    style="
-                        width:120px;
-                        height:120px;
-                        object-fit:contain;
-                    "
-                >
+    src="/quinielasinge.png"
+    style="
+        width:140px;
+        height:140px;
+        object-fit:contain;
+        background:#ffffff;
+        border-radius:18px;
+        padding:12px;
+        box-sizing:border-box;
+        flex-shrink:0;
+    "
+>
 
                 <div>
                     <div style="
@@ -2008,17 +2044,27 @@ async function exportarFinanzasPNG() {
 
         originales.forEach((original, i) => {
 
-            const copia = copias[i];
+    const copia = copias[i];
 
-            copia.width = original.width;
-            copia.height = original.height;
+    copia.width = original.width;
+    copia.height = original.height;
 
-            copia.style.width = "100%";
-            copia.style.height = "280px";
+    copia.style.cssText = `
+        display: block;
+        width: 100%;
+        height: auto;
+        max-width: 100%;
+        margin: 0 auto;
+    `;
 
-            copia.getContext("2d").drawImage(original, 0, 0);
+    const ctx = copia.getContext("2d");
 
-        });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    ctx.drawImage(original, 0, 0);
+
+});
 
         // Convertir las gráficas circulares a canvas
         // para asegurar su compatibilidad con html2canvas.
