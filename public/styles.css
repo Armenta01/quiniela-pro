@@ -6909,3 +6909,21 @@ body {
 .top4-card.top4 .top4-posicion {
     color: #60a5fa;
 }
+
+/* ICONOS DORADOS - QUINIELAS EL INGE */
+
+/* Todos los trofeos */
+#contenido svg.lucide-trophy {
+    color: #f5c451;
+}
+
+/* Horarios y ligas de los partidos */
+#partidos .hora svg,
+#partidos .liga svg {
+    color: #f5c451;
+}
+
+/* Iconos de nombre y WhatsApp */
+.usuario-campo > svg {
+    color: #f5c451;
+}
