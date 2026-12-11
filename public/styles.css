@@ -7154,3 +7154,23 @@ body {
     }
 
 }
+
+/* REDES SOCIALES CON DESPLAZAMIENTO */
+
+#contenido {
+    position: relative;
+}
+
+#contenido #socialFloat {
+    position: absolute;
+    top: 25px;
+    transform: none;
+}
+
+@media (max-width: 600px) {
+
+    #contenido #socialFloat {
+        top: 15px;
+    }
+
+}
