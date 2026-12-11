@@ -859,6 +859,192 @@ backdrop-filter: blur(6px) !important;
 
 }
 
+/* ==========================================
+   FILTROS RÁPIDOS DE COBRANZA
+   ========================================== */
+
+.contenedorBusqueda {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+#buscar {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: #151c2c;
+    border: 1px solid #485569;
+    border-radius: 40px;
+    padding: 16px 20px;
+    font-size: 17px;
+}
+
+.filtrosCobranza {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 0 0 20px;
+}
+
+.filtroCobranza {
+    background: transparent;
+    color: #aeb5c1;
+    border: none;
+    border-radius: 30px;
+    padding: 10px 22px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.filtroCobranza:hover {
+    background: #202838;
+    color: #ffffff;
+}
+
+.filtroCobranza.activo {
+    background: #25282c;
+    color: #ffffff;
+}
+
+@media (max-width: 768px) {
+
+    #buscar {
+        font-size: 14px;
+        padding: 14px 16px;
+    }
+
+    .filtrosCobranza {
+        gap: 3px;
+    }
+
+    .filtroCobranza {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 4px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+}
+
+/* ==========================================
+   SEMÁFORO INTELIGENTE DE COBRANZA
+========================================== */
+
+/* Pendiente de 24 a 48 horas */
+tr.filaPendiente.filaAtrasada {
+    background: #fff0df !important;
+    border-left: 8px solid #ea580c !important;
+}
+
+.estado.pendiente.estadoAtrasado {
+    background: #ea580c !important;
+    color: #ffffff !important;
+}
+
+/* Pendiente de 48 horas o más */
+tr.filaPendiente.filaUrgente {
+    background: #fff0f0 !important;
+    border-left: 8px solid #dc2626 !important;
+}
+
+.estado.pendiente.estadoUrgente {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+}
+
+/* Tiempo transcurrido debajo del estado */
+.tiempoCobranza {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    color: #64748b;
+}
+
+.filaAtrasada .tiempoCobranza {
+    color: #c2410c;
+}
+
+.filaUrgente .tiempoCobranza {
+    color: #b91c1c;
+}
+
+/* ==========================================
+   BOTÓN WHATSAPP DE COBRANZA
+========================================== */
+
+.estadoCobranzaContenedor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.estadoCobranzaContenedor .estado {
+    width: auto;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.btnWhatsAppCobranza {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 50%;
+    background: #25d366;
+    color: #ffffff;
+    cursor: pointer;
+    transition: .2s;
+    box-sizing: border-box;
+}
+
+.btnWhatsAppCobranza:hover {
+    background: #128c7e;
+    transform: scale(1.08);
+}
+
+.btnWhatsAppCobranza svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+@media (max-width: 768px) {
+
+    .estadoCobranzaContenedor {
+        gap: 3px;
+    }
+
+    .estadoCobranzaContenedor .estado {
+        padding: 4px 2px;
+        font-size: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .btnWhatsAppCobranza {
+        width: 20px;
+        height: 20px;
+    }
+
+    .btnWhatsAppCobranza svg {
+        width: 14px;
+        height: 14px;
+    }
+
+}
 
 </style>
 
@@ -911,6 +1097,36 @@ backdrop-filter: blur(6px) !important;
         id="buscar"
         placeholder="🔍 Buscar participante o teléfono..."
     >
+
+</div>
+
+<!-- FILTROS RÁPIDOS DE COBRANZA -->
+
+<div class="filtrosCobranza">
+
+    <button type="button"
+        class="filtroCobranza activo"
+        data-filtro="todos">
+        Todos
+    </button>
+
+    <button type="button"
+        class="filtroCobranza"
+        data-filtro="pagado">
+        Pagados
+    </button>
+
+    <button type="button"
+        class="filtroCobranza"
+        data-filtro="pendiente">
+        Pendientes
+    </button>
+
+   <button type="button"
+    class="filtroCobranza"
+    data-filtro="urgente">
+    Urgentes
+</button>
 
 </div>
 

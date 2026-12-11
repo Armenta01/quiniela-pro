@@ -1,6 +1,7 @@
 const jornadaSelect = document.getElementById("jornadaSelect");
 const tabla = document.getElementById("tablaQuinielas");
 const buscador = document.getElementById("buscar");
+let filtroCobranzaActual = "todos";
 
 const modal = document.getElementById("modalEstado");
 const modalTitulo = document.getElementById("modalTitulo");
@@ -49,6 +50,152 @@ async function cargarJornadas() {
 
 }
 
+// ==========================================
+// CALCULAR PRIORIDAD DE COBRANZA
+// ==========================================
+
+function obtenerPrioridadCobranza(fechaEnvio) {
+
+    const fecha = new Date(fechaEnvio);
+
+    if (!fechaEnvio || !Number.isFinite(fecha.getTime())) {
+        return {
+            nivel: "normal",
+            etiqueta: "Pendiente",
+            tiempo: "Fecha no disponible"
+        };
+    }
+
+    const horas = Math.max(
+        0,
+        (Date.now() - fecha.getTime()) / 3600000
+    );
+
+    const dias = Math.floor(horas / 24);
+    const horasRestantes = Math.floor(horas % 24);
+
+    let tiempo;
+
+    if (horas < 1) {
+
+        tiempo = "Hace menos de 1 hora";
+
+    } else if (horas < 24) {
+
+        tiempo = `Hace ${Math.floor(horas)} h`;
+
+    } else {
+
+        tiempo = `Hace ${dias} d y ${horasRestantes} h`;
+
+    }
+
+    if (horas >= 48) {
+
+        return {
+            nivel: "urgente",
+            etiqueta: "Urgente",
+            tiempo
+        };
+
+    }
+
+    if (horas >= 24) {
+
+        return {
+            nivel: "atrasado",
+            etiqueta: "Por cobrar",
+            tiempo
+        };
+
+    }
+
+    return {
+        nivel: "normal",
+        etiqueta: "Pendiente",
+        tiempo
+    };
+
+}
+
+// ==========================================
+// RECORDATORIO DE COBRANZA POR WHATSAPP
+// ==========================================
+
+function enviarRecordatorioCobranza(q, jornada) {
+
+    let telefono = String(q.telefono || "")
+        .replace(/\D/g, "");
+
+    // Convertir números mexicanos a formato internacional.
+    if (telefono.length === 10) {
+
+        telefono = "52" + telefono;
+
+    } else if (
+        telefono.length === 13 &&
+        telefono.startsWith("521")
+    ) {
+
+        telefono = "52" + telefono.slice(3);
+
+    }
+
+    if (
+        telefono.length < 11 ||
+        telefono.length > 15
+    ) {
+
+        alert("El número de WhatsApp no es válido.");
+        return;
+
+    }
+
+    const cantidad = q.compra_id != null
+        ? Number(q.cantidad_compra)
+        : 1;
+
+    const importe = q.compra_id != null
+        ? Number(q.precio_final_compra)
+        : 50;
+
+    if (
+        !Number.isFinite(importe) ||
+        importe < 0 ||
+        !Number.isInteger(cantidad) ||
+        cantidad < 1
+    ) {
+
+        alert("No se pudo verificar el importe de la compra.");
+        return;
+
+    }
+
+    const importeFormateado = importe.toLocaleString("es-MX", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+    });
+
+    const mensaje =
+        `⚽ *QUINIELAS EL INGE*\n\n` +
+        `¡Hola, ${q.nombre}! 👋\n\n` +
+        `Te recordamos que tienes un pago pendiente ` +
+        `correspondiente a tus quinielas.\n\n` +
+        `📋 *Jornada:* ${jornada}\n` +
+        `🎟️ *Quinielas:* ${cantidad}\n` +
+        `💰 *Importe pendiente:* $${importeFormateado} MXN\n\n` +
+        `*Si ya realizaste tu pago, puedes enviarnos* ` +
+        `*tu comprobante para verificarlo*.\n\n` +
+        `¡Muchas gracias por participar y mucha suerte! 🍀\n\n` +
+        `🌐 https://quinielasinge.com`;
+
+    const enlace =
+        `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+
+    window.open(enlace, "_blank", "noopener,noreferrer");
+
+}
+
 // ===============================
 // CARGAR QUINIELAS
 // ===============================
@@ -75,6 +222,7 @@ const costoQuiniela = 50;
 
 // Evitar sumar varias veces una misma compra.
 const comprasContabilizadas = new Set();
+const recordatoriosMostrados = new Set();
 
 let totalRecaudado = 0;
 
@@ -140,12 +288,15 @@ document.getElementById("totalRecaudado").textContent =
 
             const fila = document.createElement("tr");
             
+            fila.dataset.fechaEnvio = q.fecha_envio || "";
 
             const fecha = new Date(q.fecha_envio);
 
             const estado = q.estado_pago.trim().toLowerCase();
 
-            if (estado === "pagado") {
+      const prioridad = obtenerPrioridadCobranza(q.fecha_envio);
+
+if (estado === "pagado") {
 
     fila.classList.add("filaPagado");
 
@@ -153,7 +304,19 @@ document.getElementById("totalRecaudado").textContent =
 
     fila.classList.add("filaPendiente");
 
-}
+    if (prioridad.nivel === "atrasado") {
+
+        fila.classList.add("filaAtrasada");
+
+    }
+
+    if (prioridad.nivel === "urgente") {
+
+        fila.classList.add("filaUrgente");
+
+    }
+
+}      
 
 
 const importeCompra = q.compra_id != null
@@ -173,6 +336,43 @@ const detalleImporte = q.compra_id != null
 
     const esPromocion = q.es_promocion === true;
 
+    // ==========================================
+// CONTROL DE RECORDATORIOS POR COMPRA
+// ==========================================
+
+const claveRecordatorio = q.compra_id != null
+    ? `compra-${q.compra_id}`
+    : `envio-${q.envio_id}`;
+
+const quinielasRecordatorio = q.compra_id != null
+    ? data.quinielas.filter(item =>
+        String(item.compra_id) === String(q.compra_id)
+    )
+    : [q];
+
+const compraPendienteCompleta =
+    quinielasRecordatorio.length === (
+        q.compra_id != null
+            ? Number(q.cantidad_compra)
+            : 1
+    ) &&
+    quinielasRecordatorio.every(item =>
+        String(item.estado_pago || "")
+            .trim()
+            .toLowerCase() === "pendiente"
+    );
+
+const mostrarWhatsApp =
+    estado === "pendiente" &&
+    compraPendienteCompleta &&
+    !recordatoriosMostrados.has(claveRecordatorio);
+
+if (mostrarWhatsApp) {
+
+    recordatoriosMostrados.add(claveRecordatorio);
+
+}
+
 const cantidadEliminar = esPromocion
     ? Number(q.cantidad_compra)
     : 1;
@@ -191,12 +391,55 @@ const importeEliminar = esPromocion
 
     <td>${detalleImporte}</td>
 
-    <td>
-        <span class="estado ${estado}">
-           ${q.estado_pago}
-        </span>
-    </td>
+   <td>
 
+    <div class="estadoCobranzaContenedor">
+
+        <span class="estado ${estado}
+            ${estado !== "pagado" && prioridad.nivel === "atrasado"
+                ? "estadoAtrasado"
+                : ""}
+            ${estado !== "pagado" && prioridad.nivel === "urgente"
+                ? "estadoUrgente"
+                : ""}">
+
+            ${estado === "pagado"
+                ? "Pagado"
+                : prioridad.etiqueta}
+
+        </span>
+
+        ${mostrarWhatsApp ? `
+
+            <button
+                type="button"
+                class="btnWhatsAppCobranza"
+                title="Enviar recordatorio por WhatsApp"
+                aria-label="Enviar recordatorio por WhatsApp"
+            >
+
+                <svg viewBox="0 0 24 24"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <path d="M17.472 14.382c-.297-.149-.88-.436-1.017-.485-.136-.05-.235-.075-.334.074-.099.149-.384.485-.471.584-.087.099-.173.112-.322.037-.149-.074-.628-.231-1.196-.738-.442-.394-.741-.881-.828-1.03-.087-.149-.009-.229.065-.303.067-.067.149-.173.223-.26.075-.087.1-.149.149-.248.05-.099.025-.186-.012-.26-.037-.075-.334-.805-.458-1.103-.12-.29-.243-.25-.334-.255-.087-.004-.186-.005-.285-.005s-.26.037-.396.186c-.136.149-.52.508-.52 1.24s.533 1.439.607 1.538c.074.099 1.049 1.601 2.541 2.245.355.153.632.244.848.312.356.113.68.097.936.059.285-.043.88-.36 1.004-.707.124-.347.124-.644.087-.707-.037-.062-.136-.099-.285-.173z"/>
+
+                    <path d="M12.04 2a9.95 9.95 0 0 0-8.62 14.92L2 22l5.23-1.37A9.96 9.96 0 1 0 12.04 2zm0 18.22a8.25 8.25 0 0 1-4.2-1.15l-.3-.18-3.1.81.83-3.02-.2-.31a8.28 8.28 0 1 1 6.97 3.85z"/>
+
+                </svg>
+
+            </button>
+
+        ` : ""}
+
+    </div>
+
+    ${estado !== "pagado"
+        ? `<span class="tiempoCobranza">
+                ${prioridad.tiempo}
+           </span>`
+        : ""}
+
+</td>
 
 <td>
 
@@ -232,6 +475,22 @@ const importeEliminar = esPromocion
 `;
 
             tabla.appendChild(fila);
+
+
+            // Activar recordatorio de cobranza.
+const botonWhatsApp = fila.querySelector(
+    ".btnWhatsAppCobranza"
+);
+
+if (botonWhatsApp) {
+
+    botonWhatsApp.addEventListener("click", () => {
+
+        enviarRecordatorioCobranza(q, jornada);
+
+    });
+
+}
 
             const boton = fila.querySelector(".btnEstado");
 
@@ -486,6 +745,8 @@ return;
 
         });
 
+        aplicarFiltrosCobranza();
+
     }catch(error){
 
         console.error(error);
@@ -502,25 +763,144 @@ jornadaSelect.addEventListener("change",()=>{
 
 });
 
-buscador.addEventListener("keyup",()=>{
+// ==========================================
+// ACTUALIZAR SEMÁFORO AUTOMÁTICAMENTE
+// ==========================================
 
-    const texto = buscador.value.toLowerCase();
+function actualizarSemaforoCobranza() {
+
+    const filas = tabla.querySelectorAll("tr.filaPendiente");
+
+    filas.forEach(fila => {
+
+        const prioridad = obtenerPrioridadCobranza(
+            fila.dataset.fechaEnvio
+        );
+
+        const etiqueta = fila.querySelector(".estado");
+        const tiempo = fila.querySelector(".tiempoCobranza");
+
+        // Limpiar colores anteriores.
+        fila.classList.remove(
+            "filaAtrasada",
+            "filaUrgente"
+        );
+
+        if (etiqueta) {
+
+            etiqueta.classList.remove(
+                "estadoAtrasado",
+                "estadoUrgente"
+            );
+
+            etiqueta.textContent = prioridad.etiqueta;
+
+        }
+
+        // Aplicar la prioridad actual.
+        if (prioridad.nivel === "atrasado") {
+
+            fila.classList.add("filaAtrasada");
+
+            etiqueta?.classList.add("estadoAtrasado");
+
+        } else if (prioridad.nivel === "urgente") {
+
+            fila.classList.add("filaUrgente");
+
+            etiqueta?.classList.add("estadoUrgente");
+
+        }
+
+        // Actualizar el tiempo transcurrido.
+        if (tiempo) {
+
+            tiempo.textContent = prioridad.tiempo;
+
+        }
+
+    });
+
+    aplicarFiltrosCobranza();
+
+}
+
+// ==========================================
+// FILTROS RÁPIDOS DE COBRANZA
+// ==========================================
+
+function aplicarFiltrosCobranza() {
+
+    const texto = buscador.value.trim().toLowerCase();
 
     const filas = tabla.querySelectorAll("tr");
 
-    filas.forEach(fila=>{
+    filas.forEach(fila => {
 
-        const contenido = fila.innerText.toLowerCase();
+        const nombre = (fila.cells[0]?.textContent || "")
+            .toLowerCase();
+
+        const telefono = (fila.cells[1]?.textContent || "")
+            .toLowerCase();
+
+        const coincideBusqueda =
+            nombre.includes(texto) ||
+            telefono.includes(texto);
+
+        const esPagado =
+            fila.classList.contains("filaPagado");
+
+        const esPendiente =
+            fila.classList.contains("filaPendiente");
+
+        let coincideEstado = true;
+
+        if (filtroCobranzaActual === "pagado") {
+
+    coincideEstado = esPagado;
+
+} else if (filtroCobranzaActual === "pendiente") {
+
+    coincideEstado = esPendiente;
+
+} else if (filtroCobranzaActual === "urgente") {
+
+    coincideEstado =
+        esPendiente &&
+        fila.classList.contains("filaUrgente");
+
+}
 
         fila.style.display =
-            contenido.includes(texto)
+            coincideBusqueda && coincideEstado
                 ? ""
                 : "none";
 
     });
 
-});
+}
 
+buscador.addEventListener("input", aplicarFiltrosCobranza);
+
+document.querySelectorAll(".filtroCobranza")
+    .forEach(boton => {
+
+        boton.addEventListener("click", () => {
+
+            filtroCobranzaActual = boton.dataset.filtro;
+
+            document.querySelectorAll(".filtroCobranza")
+                .forEach(item => {
+                    item.classList.remove("activo");
+                });
+
+            boton.classList.add("activo");
+
+            aplicarFiltrosCobranza();
+
+        });
+
+    });
 
 btnCancelar.addEventListener("click", () => {
 
@@ -565,3 +945,6 @@ btnConfirmar.addEventListener("click", async () => {
 });
 
 cargarJornadas();
+
+// Actualizar prioridades cada minuto.
+setInterval(actualizarSemaforoCobranza, 60000);
