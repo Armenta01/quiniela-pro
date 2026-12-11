@@ -5198,32 +5198,20 @@ app.get('/liguilla/grupo/1', async (req, res) => {
 });
 
 
-// 🔒 BLOQUEO
-async function jornadaBloqueada(jornada) {
+// ==========================================
+// 🔒 BLOQUEO CENTRALIZADO DE JORNADAS
+// ==========================================
 
-  const result = await pool.query(
-    `SELECT MIN(fecha) as fecha 
-    FROM partidos 
-    WHERE jornada = $1`,
-    [jornada]
-  );
+async function jornadaBloqueada(jornada, db = pool) {
 
-  if (!result.rows[0].fecha) return false;
+    const estado =
+        await obtenerEstadoCierreJornada(
+            jornada,
+            db
+        );
 
- const fechaPartido = moment.tz(
-  result.rows[0].fecha,
-  "YYYY-MM-DD HH:mm:ss",
-  "America/Mexico_City"
-);
+    return estado.bloqueada;
 
- const limite = fechaPartido
-  .clone()
-  .subtract(2, 'hours');
-
-  const ahora = moment.tz("America/Mexico_City");
-
-  const bloqueada = ahora.valueOf() >= limite.valueOf();
-  return bloqueada;
 }
 
 async function obtenerCampeon(jornada) {
@@ -5465,16 +5453,30 @@ for (const p of pronosticos) {
   idsUsados.add(partidoId);
 }
 
-    if (await jornadaBloqueada(jornada)) {
-      return res.status(403).json({ error: "Jornada cerrada" });
-    }
-
-
 client = await pool.connect();
+
 await client.query("BEGIN");
 
+// 🔒 Sincronizar registro con el control de cierre
 
-      
+await client.query(`
+    SELECT pg_advisory_xact_lock(
+        72601,
+        $1::INTEGER
+    )
+`, [Number(jornada)]);
+
+// Verificar el estado real de la semana
+
+if (await jornadaBloqueada(jornada, client)) {
+
+    await client.query("ROLLBACK");
+
+    return res.status(403).json({
+        error: "Jornada cerrada"
+    });
+
+}      
    
 const usuarioResult = await client.query(
   `INSERT INTO users (nombre, telefono)
@@ -5734,16 +5736,31 @@ app.post("/guardar-multiples", async (req, res) => {
   let client;
 
   try {
-    if (await jornadaBloqueada(jornadaNumero)) {
-      return res.status(403).json({
-        ok: false,
-        error: "La jornada ya está cerrada."
-      });
-    }
-
     client = await pool.connect();
 
-    await client.query("BEGIN");
+await client.query("BEGIN");
+
+// 🔒 Sincronizar compra con el control de cierre
+
+await client.query(`
+    SELECT pg_advisory_xact_lock(
+        72601,
+        $1::INTEGER
+    )
+`, [jornadaNumero]);
+
+// Verificar el estado real de la semana
+
+if (await jornadaBloqueada(jornadaNumero, client)) {
+
+    await client.query("ROLLBACK");
+
+    return res.status(403).json({
+        ok: false,
+        error: "La jornada ya está cerrada."
+    });
+
+}
 
     const partidosResult = await client.query(
       `SELECT id FROM partidos
@@ -7184,8 +7201,10 @@ return Object.values(tabla)
 }
 
 
-app.get("/tabla-imagen", async (req, res) => {
+app.get("/tabla-imagen", verificarAdmin, async (req, res) => {
 
+    res.set("Cache-Control", "no-store");
+    
     const jornada = req.query.jornada || 1;
 
     try {
@@ -7282,12 +7301,63 @@ app.get("/tabla-imagen", async (req, res) => {
 
 });
 
+// ==========================================
+// 🔒 TABLA PÚBLICA DE RESULTADOS
+// ==========================================
 
 app.get('/tabla', async (req, res) => {
-  const { jornada } = req.query;
-  const tabla = await fetchTabla(jornada);
-  res.json(tabla);
+
+    res.set("Cache-Control", "no-store");
+
+    try {
+
+        const jornada = Number(req.query.jornada);
+
+        if (
+            !Number.isInteger(jornada) ||
+            jornada <= 0 ||
+            jornada > 2147483647
+        ) {
+
+            return res.status(400).json({
+                error: "Jornada inválida."
+            });
+
+        }
+
+        const estado =
+            await obtenerEstadoCierreJornada(jornada);
+
+        const esAdmin =
+            req.session?.esAdmin === true;
+
+        // Ocultar pronósticos mientras esté abierta
+
+        if (!estado.bloqueada && !esAdmin) {
+
+            return res.json([]);
+
+        }
+
+        const tabla = await fetchTabla(jornada);
+
+        return res.json(tabla);
+
+    } catch (error) {
+
+        console.error(
+            "❌ Error consultando tabla:",
+            error
+        );
+
+        return res.status(500).json({
+            error: "No se pudo consultar la tabla."
+        });
+
+    }
+
 });
+
 
 app.get('/admin/participantes', async (req, res) => {
 
@@ -7965,11 +8035,59 @@ app.get('/admin/estado-edicion', async (req, res) => {
 
 });
 
-// 🏆 TOP 4
+// ==========================================
+// 🏆 TOP 4 - CONTROL DE CIERRE
+// ==========================================
+
 app.get('/top4', async (req, res) => {
-  const { jornada } = req.query;
-  const tabla = await fetchTabla(jornada);
-  res.json(tabla.slice(0, 4));
+
+    res.set("Cache-Control", "no-store");
+
+    try {
+
+        const jornada = Number(req.query.jornada);
+
+        if (
+            !Number.isInteger(jornada) ||
+            jornada <= 0 ||
+            jornada > 2147483647
+        ) {
+
+            return res.status(400).json({
+                error: "Jornada inválida."
+            });
+
+        }
+
+        const estado =
+            await obtenerEstadoCierreJornada(jornada);
+
+        const esAdmin =
+            req.session?.esAdmin === true;
+
+        if (!estado.bloqueada && !esAdmin) {
+
+            return res.json([]);
+
+        }
+
+        const tabla = await fetchTabla(jornada);
+
+        return res.json(tabla.slice(0, 4));
+
+    } catch (error) {
+
+        console.error(
+            "❌ Error consultando TOP 4:",
+            error
+        );
+
+        return res.status(500).json({
+            error: "No se pudo consultar el TOP 4."
+        });
+
+    }
+
 });
 
 app.get('/campeon', async (req, res) => {
@@ -8322,33 +8440,41 @@ const detallesResultado = await pool.query(`
 
 const detallesPorQuiniela = new Map();
 
-const ahoraMexico = moment.tz("America/Mexico_City");
+// 🔐 Consultar el estado real de cada semana
+
+const estadosCierrePorJornada = new Map();
 
 for (const partido of detallesResultado.rows) {
 
+    const jornadaNumero = Number(partido.jornada);
+
+    if (!estadosCierrePorJornada.has(jornadaNumero)) {
+
+        const estadoCierre =
+            await obtenerEstadoCierreJornada(
+                jornadaNumero
+            );
+
+        estadosCierrePorJornada.set(
+            jornadaNumero,
+            estadoCierre
+        );
+
+    }
+
     const clave = JSON.stringify([
-        Number(partido.jornada),
+        jornadaNumero,
         partido.envio_id
     ]);
 
     if (!detallesPorQuiniela.has(clave)) {
 
-        const primerPartido = partido.primer_partido
-            ? moment.tz(
-                partido.primer_partido,
-                "YYYY-MM-DD HH:mm:ss",
-                "America/Mexico_City"
-            )
-            : null;
+        const estadoCierre =
+            estadosCierrePorJornada.get(
+                jornadaNumero
+            );
 
-        const cerrada = Boolean(
-            primerPartido &&
-            primerPartido.isValid() &&
-            ahoraMexico.valueOf() >= primerPartido
-                .clone()
-                .subtract(2, "hours")
-                .valueOf()
-        );
+        const cerrada = estadoCierre.bloqueada;
 
         detallesPorQuiniela.set(clave, {
             cerrada,
@@ -8534,60 +8660,548 @@ const quiniela = {
   }
 );
 
-
-// 🔥 LÍMITE
-app.get('/limite', async (req, res) => {
-
-  // ==========================================
-// 🔒 SEGURIDAD DE MIS QUINIELAS
+// ==========================================
+// 🔐 BASE DE DATOS CONTROL DE CIERRE
 // ==========================================
 
-  try {
-    const { jornada } = req.query;
+async function prepararControlCierreJornadas() {
 
-    const r = await pool.query(`
-      SELECT fecha 
-      FROM partidos 
-      WHERE jornada = $1
-      ORDER BY fecha ASC
-      LIMIT 1
-    `, [jornada]);
+    await pool.query(`
 
-    if (r.rows.length === 0) {
-      return res.json({ bloqueada: false });
+        CREATE TABLE IF NOT EXISTS control_cierre_jornadas (
+
+            jornada INTEGER PRIMARY KEY,
+
+            modo VARCHAR(15) NOT NULL
+                DEFAULT 'automatico',
+
+            fecha_cierre_manual TIMESTAMPTZ,
+
+            actualizado_en TIMESTAMPTZ NOT NULL
+                DEFAULT NOW(),
+
+            CHECK (
+                modo IN (
+                    'automatico',
+                    'abierta',
+                    'cerrada'
+                )
+            )
+
+        );
+
+    `);
+
+    console.log(
+        "🔐 Control de cierre de jornadas preparado."
+    );
+
+}
+
+// ==========================================
+// 🔐 ESTADO CENTRAL DE APERTURA Y CIERRE
+// ==========================================
+
+async function obtenerEstadoCierreJornada(
+    jornada,
+    db = pool
+) {
+
+    const numeroJornada = Number(jornada);
+
+    if (
+        !Number.isInteger(numeroJornada) ||
+        numeroJornada <= 0
+    ) {
+
+        throw new Error("Jornada inválida.");
+
     }
 
-    // 🔥 FECHA DEL PARTIDO EN MÉXICO
-    const fechaPartido = moment.tz(
-  r.rows[0].fecha,
-  "YYYY-MM-DD HH:mm:ss",
-  "America/Mexico_City"
+    const resultado = await db.query(`
+
+        SELECT
+
+            (
+                SELECT MIN(fecha)
+                FROM partidos
+                WHERE jornada = $1
+            ) AS primer_partido,
+
+            COALESCE(
+                c.modo,
+                'automatico'
+            ) AS modo,
+
+            c.fecha_cierre_manual,
+
+            c.actualizado_en
+
+        FROM (SELECT $1::INTEGER AS jornada) j
+
+        LEFT JOIN control_cierre_jornadas c
+            ON c.jornada = j.jornada
+
+    `, [numeroJornada]);
+
+    const datos = resultado.rows[0];
+
+    const ahora = moment.tz(
+        "America/Mexico_City"
+    );
+
+    const modo = datos.modo;
+
+    let primerPartido = null;
+    let limiteAutomatico = null;
+    let limiteEfectivo = null;
+
+    let bloqueada = false;
+    let partidoIniciado = false;
+
+    if (datos.primer_partido) {
+
+        primerPartido = moment.tz(
+            datos.primer_partido,
+            "YYYY-MM-DD HH:mm:ss",
+            "America/Mexico_City"
+        );
+
+        if (!primerPartido.isValid()) {
+
+            throw new Error(
+                "Fecha del primer partido inválida."
+            );
+
+        }
+
+        limiteAutomatico =
+            primerPartido.clone().subtract(2, "hours");
+
+        partidoIniciado =
+            ahora.valueOf() >= primerPartido.valueOf();
+
+    }
+
+    // ==========================================
+    // 🔒 CIERRE MANUAL
+    // ==========================================
+
+    if (modo === "cerrada") {
+
+        bloqueada = true;
+
+        limiteEfectivo = datos.fecha_cierre_manual
+            ? moment(datos.fecha_cierre_manual)
+                .tz("America/Mexico_City")
+            : null;
+
+    }
+
+    // ==========================================
+    // 🔓 APERTURA MANUAL
+    // ==========================================
+
+    else if (modo === "abierta") {
+
+        limiteEfectivo = primerPartido;
+
+        bloqueada = partidoIniciado;
+
+    }
+
+    // ==========================================
+    // ⏰ CIERRE AUTOMÁTICO
+    // ==========================================
+
+    else {
+
+        limiteEfectivo = limiteAutomatico;
+
+        bloqueada = limiteAutomatico
+            ? ahora.valueOf() >= limiteAutomatico.valueOf()
+            : false;
+
+    }
+
+    return {
+
+        jornada: numeroJornada,
+
+        modo,
+
+        bloqueada,
+
+        estado: bloqueada
+            ? "cerrada"
+            : "abierta",
+
+        tiene_partidos: Boolean(primerPartido),
+
+        partido_iniciado: partidoIniciado,
+
+        puede_abrir:
+            Boolean(primerPartido) && !partidoIniciado,
+
+        primer_partido: primerPartido
+            ? primerPartido.format()
+            : null,
+
+        limite_automatico: limiteAutomatico
+            ? limiteAutomatico.format()
+            : null,
+
+        limite: limiteEfectivo
+            ? limiteEfectivo.format()
+            : null,
+
+        actualizado_en: datos.actualizado_en,
+
+        ahora: ahora.format()
+
+    };
+
+}
+
+// ==========================================
+// 🔐 ADMIN - CONSULTAR CONTROL DE CIERRE
+// ==========================================
+
+app.get(
+    "/admin/control-cierre",
+    verificarAdmin,
+    async (req, res) => {
+
+        res.set("Cache-Control", "no-store");
+
+        try {
+
+            const jornada = Number(req.query.jornada);
+
+            if (
+                !Number.isSafeInteger(jornada) ||
+                jornada <= 0 ||
+                jornada > 2147483647
+            ) {
+
+                return res.status(400).json({
+                    ok: false,
+                    error: "Selecciona una semana válida."
+                });
+
+            }
+
+            const estado =
+                await obtenerEstadoCierreJornada(jornada);
+
+            return res.json({
+                ok: true,
+                ...estado
+            });
+
+        } catch (error) {
+
+            console.error(
+                "❌ Error consultando control de cierre:",
+                error
+            );
+
+            return res.status(500).json({
+                ok: false,
+                error: "No se pudo consultar la jornada."
+            });
+
+        }
+
+    }
 );
 
-// 🔒 Cierre 3 horas antes del primer partido
-const limite = fechaPartido
-  .clone()
-  .subtract(2, 'hours');
+// ==========================================
+// 🔐 ADMIN - MODIFICAR CONTROL DE CIERRE
+// ==========================================
 
-  
+app.post(
+    "/admin/control-cierre",
+    verificarAdmin,
+    async (req, res) => {
 
-    // 🔥 HORA ACTUAL MÉXICO
-    const ahora = moment.tz("America/Mexico_City");
+        res.set("Cache-Control", "no-store");
 
-    // 🔥 COMPARACIÓN REAL
-    const bloqueada = ahora.valueOf() >= limite.valueOf();
+        // 🔒 Validar origen de la solicitud
 
-    res.json({
-      bloqueada,
-      limite: limite.format(),
-      ahora: ahora.format()
-    });
+        const origen = req.get("Origin");
 
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'error limite' });
-  }
+        if (
+            !origen ||
+            origen !== `${req.protocol}://${req.get("host")}`
+        ) {
+
+            return res.status(403).json({
+                ok: false,
+                error: "Origen no autorizado."
+            });
+
+        }
+
+        const jornada = Number(req.body?.jornada);
+        const modo = req.body?.modo;
+
+        // Validar jornada
+
+        if (
+            !Number.isSafeInteger(jornada) ||
+            jornada <= 0 ||
+            jornada > 2147483647
+        ) {
+
+            return res.status(400).json({
+                ok: false,
+                error: "Semana inválida."
+            });
+
+        }
+
+        // Validar modo de cierre
+
+        if (
+            !["automatico", "abierta", "cerrada"]
+                .includes(modo)
+        ) {
+
+            return res.status(400).json({
+                ok: false,
+                error: "Modo de cierre inválido."
+            });
+
+        }
+
+        let client;
+
+        try {
+
+            client = await pool.connect();
+
+            await client.query("BEGIN");
+
+            // 🔒 Evitar modificaciones simultáneas
+
+            await client.query(`
+                SELECT pg_advisory_xact_lock(
+                    72601,
+                    $1::INTEGER
+                )
+            `, [jornada]);
+
+            const estadoActual =
+                await obtenerEstadoCierreJornada(
+                    jornada,
+                    client
+                );
+
+            // Validar que existan partidos
+
+            if (!estadoActual.tiene_partidos) {
+
+                await client.query("ROLLBACK");
+
+                return res.status(409).json({
+                    ok: false,
+                    error: "Esta semana no tiene partidos registrados."
+                });
+
+            }
+
+            // 🔒 Impedir apertura después del primer partido
+
+            if (
+                modo === "abierta" &&
+                !estadoActual.puede_abrir
+            ) {
+
+                await client.query("ROLLBACK");
+
+                return res.status(409).json({
+                    ok: false,
+                    error: "El primer partido ya comenzó. No se puede reabrir esta semana."
+                });
+
+            }
+
+            // Evitar reiniciar la fecha de cierre
+            // al presionar nuevamente el mismo botón
+
+            if (estadoActual.modo === modo) {
+
+                await client.query("COMMIT");
+
+                return res.json({
+                    ok: true,
+                    mensaje: "La semana ya tiene esta configuración.",
+                    ...estadoActual
+                });
+
+            }
+
+            // Guardar configuración de la semana
+
+            await client.query(`
+
+                INSERT INTO control_cierre_jornadas (
+
+                    jornada,
+                    modo,
+                    fecha_cierre_manual,
+                    actualizado_en
+
+                )
+
+                VALUES (
+
+                    $1,
+                    $2,
+
+                    CASE
+                        WHEN $2 = 'cerrada'
+                        THEN NOW()
+                        ELSE NULL
+                    END,
+
+                    NOW()
+
+                )
+
+                ON CONFLICT (jornada)
+
+                DO UPDATE SET
+
+                    modo = EXCLUDED.modo,
+
+                    fecha_cierre_manual =
+                        EXCLUDED.fecha_cierre_manual,
+
+                    actualizado_en = NOW()
+
+            `, [jornada, modo]);
+
+            const nuevoEstado =
+                await obtenerEstadoCierreJornada(
+                    jornada,
+                    client
+                );
+
+            await client.query("COMMIT");
+
+            const mensajes = {
+
+                abierta:
+                    "Semana abierta manualmente.",
+
+                cerrada:
+                    "Semana cerrada manualmente.",
+
+                automatico:
+                    "Cierre automático restablecido."
+
+            };
+
+            console.log(
+                `🔐 Semana ${jornada}: ${modo}`
+            );
+
+            return res.json({
+
+                ok: true,
+
+                mensaje: mensajes[modo],
+
+                ...nuevoEstado
+
+            });
+
+        } catch (error) {
+
+            if (client) {
+
+                try {
+
+                    await client.query("ROLLBACK");
+
+                } catch (rollbackError) {
+
+                    console.error(
+                        "Error al revertir cierre:",
+                        rollbackError
+                    );
+
+                }
+
+            }
+
+            console.error(
+                "❌ Error modificando control de cierre:",
+                error
+            );
+
+            return res.status(500).json({
+
+                ok: false,
+
+                error: "No se pudo modificar el estado de la semana."
+
+            });
+
+        } finally {
+
+            if (client) client.release();
+
+        }
+
+    }
+);
+
+// ==========================================
+// 🔥 LÍMITE DE APERTURA Y CIERRE
+// ==========================================
+
+app.get('/limite', async (req, res) => {
+
+    try {
+
+        const jornada = Number(req.query.jornada);
+
+        if (
+            !Number.isInteger(jornada) ||
+            jornada <= 0
+        ) {
+
+            return res.status(400).json({
+                error: "Jornada inválida."
+            });
+
+        }
+
+        const estado =
+            await obtenerEstadoCierreJornada(jornada);
+
+        res.set("Cache-Control", "no-store");
+
+        return res.json(estado);
+
+    } catch (error) {
+
+        console.error(
+            "❌ Error al consultar el cierre:",
+            error
+        );
+
+        return res.status(500).json({
+            error: "No se pudo consultar el cierre."
+        });
+
+    }
+
 });
+
 
 app.post('/reset', async (req, res) => {
 
@@ -10298,6 +10912,7 @@ async function iniciarServidor() {
 
     await prepararComprasAdmin();
     await initDB();
+    await prepararControlCierreJornadas();
 
     app.listen(PORT, () => {
       console.log(`🔥 SERVIDOR PRO corriendo en ${PORT}`);

@@ -1010,54 +1010,102 @@ async function cargarTop4() {
 
 }
 
-// 🔒 BLOQUEO
-async function checkBloqueo() {
+// ==========================================
+// 🔒 CONTROL DE APERTURA Y CIERRE
+// ==========================================
 
-  const r = await fetch(`/limite?jornada=${jornadaActual}`);
-  const d = await r.json();
+async function checkBloqueo(datos = null) {
 
-  const estado = document.getElementById("estadoQuiniela");
+    const jornadaConsultada = String(jornadaActual);
 
-  if (d.bloqueada) {
+    let d = datos;
 
-    quinielaCerrada = true;
+    if (!d) {
 
-    estado.innerText = "🔒 Quiniela cerrada";
-    estado.className = "estado closed";
+        const r = await fetch(
+            `/limite?jornada=${encodeURIComponent(jornadaConsultada)}`,
+            {
+                cache: "no-store"
+            }
+        );
+
+        if (!r.ok) {
+
+            throw new Error(
+                "No se pudo consultar el estado de la semana."
+            );
+
+        }
+
+        d = await r.json();
+
+    }
+
+    // Evitar aplicar información de otra semana
+
+    if (
+        String(jornadaActual) !== jornadaConsultada ||
+        String(d.jornada) !== jornadaConsultada
+    ) {
+
+        return;
+
+    }
+
+    if (typeof d.bloqueada !== "boolean") {
+
+        throw new Error("Estado de jornada inválido.");
+
+    }
+
+    quinielaCerrada = d.bloqueada;
+
+    const estado = document.getElementById("estadoQuiniela");
+
+    if (estado) {
+
+        estado.innerText = quinielaCerrada
+            ? "🔒 Quiniela cerrada"
+            : "🟢 Quiniela abierta";
+
+        estado.className = quinielaCerrada
+            ? "estado closed"
+            : "estado open";
+
+    }
+
+    const bloqueado =
+        quinielaCerrada ||
+        enviandoQuiniela ||
+        enviandoMultiples;
+
+    // 🔥 Campos de marcadores
 
     document.querySelectorAll(".score input").forEach(i => {
-      i.disabled = true;
+
+        i.disabled = bloqueado;
+
     });
 
-    document.getElementById("btnGuardar").disabled = true;
+    // 🔥 Botones de registro
 
-  } else {
+    const botones = [
+        "btnGuardar",
+        "btnAgregarQuiniela",
+        "btnGuardarMultiples"
+    ];
 
-    quinielaCerrada = false;
+    botones.forEach(id => {
 
-    estado.innerText = "🟢 Quiniela abierta";
-    estado.className = "estado open";
+        const boton = document.getElementById(id);
 
-    document.querySelectorAll(".score input").forEach(i => {
-      i.disabled = false;
+        if (boton) {
+
+            boton.disabled = bloqueado;
+
+        }
+
     });
-
-    document.getElementById("btnGuardar").disabled = false;
-
-  }
-
-  // 🔥 BLOQUEO DE QUINIELAS MÚLTIPLES
-
-  const btnAgregar = document.getElementById("btnAgregarQuiniela");
-  const btnMultiples = document.getElementById("btnGuardarMultiples");
-
-  if (btnAgregar) {
-    btnAgregar.disabled = quinielaCerrada;
-  }
-
-  if (btnMultiples) {
-    btnMultiples.disabled = quinielaCerrada;
-  }
 
 }
 
@@ -1133,57 +1181,136 @@ function generarAleatorio() {
   });
 
 }
+
+// ==========================================
+// ⏰ CONTADOR Y CONTROL DE CIERRE EN TIEMPO REAL
+// ==========================================
+
+let consultandoContador = false;
+
 async function actualizarContador() {
 
     const info = document.getElementById("infoQuiniela");
 
-    if (!info) return;
+    if (!info || consultandoContador) return;
+
+    consultandoContador = true;
+
+    const jornadaConsultada = String(jornadaActual);
 
     try {
 
-        const r = await fetch(`/limite?jornada=${jornadaActual}`);
+        const r = await fetch(
+            `/limite?jornada=${encodeURIComponent(jornadaConsultada)}`,
+            {
+                cache: "no-store"
+            }
+        );
 
         if (!r.ok) {
+
             throw new Error("Error obteniendo límite");
+
         }
 
         const d = await r.json();
 
-       
-      // Jornada cerrada
-      if (d.bloqueada) {
-      info.style.display = "none";
+        // Evitar respuestas de otra semana
 
-      if (!quinielaCerrada) {
-        await checkBloqueo();
-      }
+        if (
+            String(jornadaActual) !== jornadaConsultada ||
+            String(d.jornada) !== jornadaConsultada
+        ) {
 
-      return;
-      }
+            return;
 
+        }
+
+        const estadoAnterior = quinielaCerrada;
+
+        // 🔒 Actualizar apertura o cierre
+
+        await checkBloqueo(d);
+
+        // Actualizar información si cambió el estado
+
+        if (estadoAnterior !== quinielaCerrada) {
+
+            if (!quinielaCerrada) {
+
+                const tabla = document.getElementById("tabla");
+
+                if (tabla) tabla.innerHTML = "";
+
+                const popup = document.getElementById("popupRanking");
+
+                if (popup) popup.style.display = "none";
+
+            }
+
+            cargarTop4().catch(console.error);
+
+            cargarBolsa(jornadaConsultada).catch(console.error);
+
+        }
+
+        // 🔒 Jornada cerrada
+
+        if (quinielaCerrada) {
+
+            info.style.display = "none";
+
+            return;
+
+        }
+
+        // Sin fecha de cierre disponible
+
+        if (!d.limite) {
+
+            info.style.display = "none";
+
+            return;
+
+        }
+
+        const limite = new Date(d.limite);
+
+        if (!Number.isFinite(limite.getTime())) {
+
+            info.style.display = "none";
+
+            return;
+
+        }
+
+        // 🟢 Jornada abierta
 
         info.style.display = "block";
 
-        const limite = new Date(d.limite);
         const ahora = new Date();
 
-        const diff = limite - ahora;
+        const diff = Math.max(
+            0,
+            limite.getTime() - ahora.getTime()
+        );
 
-        const dias = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+        const dias = Math.floor(
+            diff / 86400000
+        );
 
-        const horas = Math.max(0, Math.floor(
-            (diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
-        ));
+        const horas = Math.floor(
+            (diff % 86400000) / 3600000
+        );
 
-        const minutos = Math.max(0, Math.floor(
-            (diff % (1000 * 60 * 60)) / (1000 * 60)
-        ));
+        const minutos = Math.floor(
+            (diff % 3600000) / 60000
+        );
 
-        const segundos = Math.max(0, Math.floor(
-            (diff % (1000 * 60)) / 1000
-        ));
+        const segundos = Math.floor(
+            (diff % 60000) / 1000
+        );
 
-        // Actualizar SOLO los números
         document.getElementById("dias").textContent =
             dias.toString().padStart(2, "0");
 
@@ -1198,11 +1325,19 @@ async function actualizarContador() {
 
     } catch (err) {
 
-        console.error(err);
+        console.error(
+            "Error actualizando contador:",
+            err
+        );
+
+    } finally {
+
+        consultandoContador = false;
 
     }
 
 }
+
 
 async function mostrarRankingPopup() {
 

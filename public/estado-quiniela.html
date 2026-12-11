@@ -1164,6 +1164,255 @@ tr.filaPendiente.filaSinCierre {
     color: #64748b !important;
 }
 
+/* ==========================================
+   RESUMEN GENERAL DE COBRANZA
+   ========================================== */
+
+.resumenCobranza {
+    width: 100%;
+    max-width: 850px;
+    margin: 30px auto 15px;
+    padding: 25px;
+    background: linear-gradient(145deg, #17263b, #121b31);
+    border: 1px solid #34445d;
+    border-radius: 20px;
+    box-sizing: border-box;
+    box-shadow: 0 8px 25px rgba(0,0,0,.25);
+}
+
+.resumenCobranzaTitulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #facc15;
+    margin: 0 0 8px;
+}
+
+.resumenCobranzaSemana {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.resumenCobranzaFila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #34445d;
+    font-size: 16px;
+}
+
+.resumenCobranzaFila span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.resumenCobranzaFila strong {
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.puntoCobranza {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    min-width: 11px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.cobranzaVerde {
+    color: #4ade80 !important;
+}
+
+.cobranzaAzul {
+    color: #60a5fa !important;
+}
+
+.cobranzaAmarillo {
+    color: #facc15 !important;
+}
+
+.cobranzaNaranja {
+    color: #fb923c !important;
+}
+
+.cobranzaRojo {
+    color: #f87171 !important;
+}
+
+.cobranzaMorado {
+    color: #c084fc !important;
+}
+
+.cobranzaGris {
+    color: #94a3b8 !important;
+}
+
+/* BARRA DE AVANCE */
+
+.avanceCobranza {
+    margin-top: 22px;
+}
+
+.avanceCobranzaEncabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: #cbd5e1;
+}
+
+.avanceCobranzaEncabezado strong {
+    color: #4ade80;
+    font-size: 18px;
+}
+
+.barraAvanceCobranza {
+    width: 100%;
+    height: 12px;
+    background: #334155;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.barraAvanceCobranzaRelleno {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #16a34a, #4ade80);
+    border-radius: 20px;
+    transition: width .5s ease;
+}
+
+/* IMPORTES DE COBRANZA */
+
+.importesCobranza {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.importeCobranzaCard {
+    background: #101b2e;
+    border: 1px solid #34445d;
+    border-radius: 14px;
+    padding: 18px 10px;
+    text-align: center;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.importeCobranzaCard span {
+    display: block;
+    font-size: 14px;
+    color: #cbd5e1;
+    margin-bottom: 10px;
+}
+
+.importeCobranzaCard strong {
+    display: block;
+    font-size: 28px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.totalEsperadoCobranza {
+    margin-top: 20px;
+    padding: 20px 10px;
+    background: #101b2e;
+    border: 1px solid #75612d;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.totalEsperadoCobranza span {
+    display: block;
+    font-size: 14px;
+    color: #cbd5e1;
+    margin-bottom: 10px;
+}
+
+.totalEsperadoCobranza strong {
+    display: block;
+    font-size: 34px;
+    font-weight: 800;
+    color: #facc15;
+    overflow-wrap: anywhere;
+}
+
+.notaResumenCobranza {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.5;
+    margin: 15px 0 0;
+}
+
+/* ==========================================
+   RESUMEN DE COBRANZA EN CELULARES
+   ========================================== */
+
+@media (max-width: 768px) {
+
+    .resumenCobranza {
+        width: 100%;
+        max-width: 100%;
+        padding: 16px 12px;
+        margin-top: 22px;
+        border-radius: 15px;
+    }
+
+    .resumenCobranzaTitulo {
+        font-size: 18px;
+    }
+
+    .resumenCobranzaSemana {
+        font-size: 12px;
+    }
+
+    .resumenCobranzaFila {
+        font-size: 13px;
+        padding: 12px 0;
+    }
+
+    .resumenCobranzaFila strong {
+        font-size: 16px;
+    }
+
+    .importesCobranza {
+        gap: 8px;
+    }
+
+    .importeCobranzaCard {
+        padding: 15px 5px;
+    }
+
+    .importeCobranzaCard span {
+        font-size: 11px;
+    }
+
+    .importeCobranzaCard strong {
+        font-size: 21px;
+    }
+
+    .totalEsperadoCobranza strong {
+        font-size: 28px;
+    }
+
+    .avanceCobranzaEncabezado {
+        font-size: 12px;
+    }
+
+}
+
 </style>
 
 </head>
@@ -1274,6 +1523,170 @@ tr.filaPendiente.filaSinCierre {
 </tbody>
 
 </table>
+
+<!-- ==========================================
+     RESUMEN GENERAL DE COBRANZA
+     ========================================== -->
+
+<section class="resumenCobranza" id="resumenCobranza">
+
+    <h2 class="resumenCobranzaTitulo">
+        🔔 RESUMEN DE COBRANZA
+    </h2>
+
+    <div class="resumenCobranzaSemana"
+         id="resumenCobranzaSemana">
+        Consultando semana...
+    </div>
+
+    <!-- PAGOS CONFIRMADOS -->
+
+    <div class="resumenCobranzaFila">
+        <span class="cobranzaVerde">
+            <i class="puntoCobranza"></i>
+            Pagos confirmados
+        </span>
+
+        <strong id="cobranzaConfirmados">0</strong>
+    </div>
+
+    <!-- PENDIENTES ANTICIPADOS -->
+
+    <div class="resumenCobranzaFila">
+        <span class="cobranzaAzul">
+            <i class="puntoCobranza"></i>
+            Pendientes anticipados
+        </span>
+
+        <strong id="cobranzaAnticipados">0</strong>
+    </div>
+
+    <!-- PAGOS PENDIENTES -->
+
+    <div class="resumenCobranzaFila">
+        <span class="cobranzaAmarillo">
+            <i class="puntoCobranza"></i>
+            Pagos pendientes
+        </span>
+
+        <strong id="cobranzaPendientes">0</strong>
+    </div>
+
+    <!-- PAGOS POR COBRAR -->
+
+    <div class="resumenCobranzaFila">
+        <span class="cobranzaNaranja">
+            <i class="puntoCobranza"></i>
+            Pagos por cobrar
+        </span>
+
+        <strong id="cobranzaPorCobrar">0</strong>
+    </div>
+
+    <!-- PAGOS URGENTES -->
+
+    <div class="resumenCobranzaFila">
+        <span class="cobranzaRojo">
+            <i class="puntoCobranza"></i>
+            Pagos urgentes
+        </span>
+
+        <strong id="cobranzaUrgentes">0</strong>
+    </div>
+
+    <!-- PAGOS VENCIDOS -->
+
+    <div class="resumenCobranzaFila">
+        <span class="cobranzaMorado">
+            <i class="puntoCobranza"></i>
+            Pagos vencidos
+        </span>
+
+        <strong id="cobranzaVencidos">0</strong>
+    </div>
+
+    <!-- SIN FECHA DE CIERRE -->
+
+    <div class="resumenCobranzaFila"
+         id="filaCobranzaSinCierre"
+         style="display:none;">
+
+        <span class="cobranzaGris">
+            <i class="puntoCobranza"></i>
+            Sin fecha de cierre
+        </span>
+
+        <strong id="cobranzaSinCierre">0</strong>
+    </div>
+
+    <!-- PORCENTAJE DE AVANCE -->
+
+    <div class="avanceCobranza">
+
+        <div class="avanceCobranzaEncabezado">
+
+            <span>Avance de cobranza por registros</span>
+
+            <strong id="porcentajeCobranza">0%</strong>
+
+        </div>
+
+        <div class="barraAvanceCobranza">
+
+            <div class="barraAvanceCobranzaRelleno"
+                 id="barraAvanceCobranza">
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- IMPORTES -->
+
+    <div class="importesCobranza">
+
+        <div class="importeCobranzaCard">
+
+            <span>Total cobrado</span>
+
+            <strong class="cobranzaVerde"
+                    id="importeCobrado">
+                $0
+            </strong>
+
+        </div>
+
+        <div class="importeCobranzaCard">
+
+            <span>Falta por cobrar</span>
+
+            <strong class="cobranzaRojo"
+                    id="importePendiente">
+                $0
+            </strong>
+
+        </div>
+
+    </div>
+
+    <!-- RECAUDACIÓN TOTAL ESPERADA -->
+
+    <div class="totalEsperadoCobranza">
+
+        <span>Recaudación total esperada</span>
+
+        <strong id="importeTotalEsperado">
+            $0 MXN
+        </strong>
+
+    </div>
+
+    <p class="notaResumenCobranza">
+        Resumen general de la semana seleccionada.
+        Los importes consideran las promociones aplicadas.
+    </p>
+
+</section>
 
 <!-- ========================= -->
 <!-- MODAL CONFIRMAR PAGO -->

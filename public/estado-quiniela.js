@@ -351,6 +351,257 @@ function aplicarColorCobranza(fila, prioridad) {
 
 }
 
+// ==========================================
+// RESUMEN GENERAL DE COBRANZA
+// ==========================================
+
+let datosResumenCobranza = [];
+let jornadaResumenCobranza = null;
+
+function actualizarResumenCobranza() {
+
+    if (
+        jornadaResumenCobranza === null ||
+        String(jornadaResumenCobranza) !==
+        String(jornadaSelect.value)
+    ) return;
+
+    const cantidades = {
+        pagado: 0,
+        anticipado: 0,
+        normal: 0,
+        atrasado: 0,
+        urgente: 0,
+        vencido: 0,
+        sinCierre: 0
+    };
+
+    let totalCobrado = 0;
+    let totalPendiente = 0;
+    let comprasPorRevisar = 0;
+
+    const compras = new Map();
+
+    const prioridad = obtenerPrioridadCobranza(
+        fechaCierreCobranza
+    );
+
+    const obtenerEstado = q =>
+        String(q.estado_pago || "")
+            .trim()
+            .toLowerCase();
+
+    datosResumenCobranza.forEach(q => {
+
+        const estado = obtenerEstado(q);
+
+        // Contabilizar registros según su estado.
+
+        if (estado === "pagado") {
+
+            cantidades.pagado++;
+
+        } else {
+
+            cantidades[prioridad.nivel]++;
+
+        }
+
+        // Quinielas anteriores sin compra vinculada.
+
+        if (q.compra_id == null) {
+
+            if (estado === "pagado") {
+
+                totalCobrado += 50;
+
+            } else {
+
+                totalPendiente += 50;
+
+            }
+
+            return;
+
+        }
+
+        // Agrupar quinielas de una misma compra.
+
+        const compraId = String(q.compra_id);
+
+        if (!compras.has(compraId)) {
+
+            compras.set(compraId, []);
+
+        }
+
+        compras.get(compraId).push(q);
+
+    });
+
+    // Contabilizar cada compra una sola vez.
+
+    compras.forEach(quinielas => {
+
+        const primera = quinielas[0];
+
+        const importe = Number(
+            primera.precio_final_compra
+        );
+
+        const cantidad = Number(
+            primera.cantidad_compra
+        );
+
+        const compraValida =
+            primera.precio_final_compra != null &&
+            Number.isFinite(importe) &&
+            importe >= 0 &&
+            Number.isInteger(cantidad) &&
+            cantidad > 0 &&
+            quinielas.length === cantidad &&
+            quinielas.every(q =>
+                q.precio_final_compra != null &&
+                Number(q.precio_final_compra) === importe &&
+                Number(q.cantidad_compra) === cantidad
+            );
+
+        if (!compraValida) {
+
+            comprasPorRevisar++;
+            return;
+
+        }
+
+        const todosPagados = quinielas.every(
+            q => obtenerEstado(q) === "pagado"
+        );
+
+        const todosPendientes = quinielas.every(
+            q => obtenerEstado(q) === "pendiente"
+        );
+
+        if (todosPagados) {
+
+            totalCobrado += importe;
+
+        } else if (todosPendientes) {
+
+            totalPendiente += importe;
+
+        } else {
+
+            comprasPorRevisar++;
+
+        }
+
+    });
+
+    // Calcular avance de cobranza.
+
+    const totalRegistros = datosResumenCobranza.length;
+
+    const porcentaje = totalRegistros > 0
+        ? (cantidades.pagado / totalRegistros) * 100
+        : 0;
+
+    const totalEsperado =
+        totalCobrado + totalPendiente;
+
+    // Formato de moneda mexicana.
+
+    const formatoMoneda = importe =>
+        "$" + importe.toLocaleString("es-MX", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });
+
+    // Actualizar información del resumen.
+
+    document.getElementById(
+        "resumenCobranzaSemana"
+    ).textContent = `Semana ${jornadaResumenCobranza}`;
+
+    document.getElementById(
+        "cobranzaConfirmados"
+    ).textContent = cantidades.pagado;
+
+    document.getElementById(
+        "cobranzaAnticipados"
+    ).textContent = cantidades.anticipado;
+
+    document.getElementById(
+        "cobranzaPendientes"
+    ).textContent = cantidades.normal;
+
+    document.getElementById(
+        "cobranzaPorCobrar"
+    ).textContent = cantidades.atrasado;
+
+    document.getElementById(
+        "cobranzaUrgentes"
+    ).textContent = cantidades.urgente;
+
+    document.getElementById(
+        "cobranzaVencidos"
+    ).textContent = cantidades.vencido;
+
+    document.getElementById(
+        "cobranzaSinCierre"
+    ).textContent = cantidades.sinCierre;
+
+    document.getElementById(
+        "filaCobranzaSinCierre"
+    ).style.display =
+        cantidades.sinCierre > 0 ? "flex" : "none";
+
+    // Actualizar barra de progreso.
+
+    document.getElementById(
+        "porcentajeCobranza"
+    ).textContent = `${porcentaje.toFixed(1)}%`;
+
+    document.getElementById(
+        "barraAvanceCobranza"
+    ).style.width = `${porcentaje}%`;
+
+    // Actualizar importes.
+
+    document.getElementById(
+        "importeCobrado"
+    ).textContent = formatoMoneda(totalCobrado);
+
+    document.getElementById(
+        "importePendiente"
+    ).textContent = formatoMoneda(totalPendiente);
+
+    document.getElementById(
+        "importeTotalEsperado"
+    ).textContent =
+        `${formatoMoneda(totalEsperado)} MXN`;
+
+    // Advertir si existen compras inconsistentes.
+
+    const nota = document.querySelector(
+        "#resumenCobranza .notaResumenCobranza"
+    );
+
+    if (nota) {
+
+        nota.textContent = comprasPorRevisar > 0
+
+            ? `⚠️ Importes parciales: ${comprasPorRevisar} compra(s) requieren revisión y no se incluyen en los importes.`
+
+            : "Resumen general de la semana seleccionada. Los importes consideran las promociones aplicadas.";
+
+        nota.style.color = comprasPorRevisar > 0
+            ? "#facc15"
+            : "#94a3b8";
+
+    }
+
+}
+
 // ===============================
 // CARGAR QUINIELAS
 // ===============================
@@ -380,7 +631,13 @@ if (String(jornadaSelect.value) !== String(jornada)) {
 
 fechaCierreCobranza = cierre;
 
-        tabla.innerHTML = "";
+// Actualizar resumen general de cobranza.
+datosResumenCobranza = data.quinielas;
+jornadaResumenCobranza = jornada;
+
+actualizarResumenCobranza();
+
+tabla.innerHTML = "";
 
         const total = data.quinielas.length;
 
@@ -934,25 +1191,71 @@ jornadaSelect.addEventListener("change",()=>{
 // ACTUALIZAR SEMÁFORO AUTOMÁTICAMENTE
 // ==========================================
 
-function actualizarSemaforoCobranza() {
 
-    const filas = tabla.querySelectorAll(
-        "tr.filaPendiente"
-    );
+let actualizandoSemaforo = false;
 
-    filas.forEach(fila => {
+async function actualizarSemaforoCobranza() {
 
-        const prioridad = obtenerPrioridadCobranza(
-            fila.dataset.fechaCierre
+    if (actualizandoSemaforo) return;
+
+    const jornada = jornadaSelect.value;
+
+    if (
+        !jornada ||
+        String(jornadaResumenCobranza) !== String(jornada)
+    ) return;
+
+    actualizandoSemaforo = true;
+
+    try {
+
+        const cierreActual =
+            await obtenerCierreCobranza(jornada);
+
+        // Evitar actualizar una jornada diferente.
+        if (
+            String(jornadaSelect.value) !== String(jornada) ||
+            String(jornadaResumenCobranza) !== String(jornada)
+        ) return;
+
+        fechaCierreCobranza = cierreActual;
+
+        const filas = tabla.querySelectorAll(
+            "tr.filaPendiente"
         );
 
-        aplicarColorCobranza(fila, prioridad);
+        filas.forEach(fila => {
 
-    });
+            fila.dataset.fechaCierre =
+                fechaCierreCobranza || "";
 
-    aplicarFiltrosCobranza();
+            const prioridad = obtenerPrioridadCobranza(
+                fechaCierreCobranza
+            );
+
+            aplicarColorCobranza(fila, prioridad);
+
+        });
+
+        aplicarFiltrosCobranza();
+
+        actualizarResumenCobranza();
+
+    } catch (error) {
+
+        console.error(
+            "Error actualizando cobranza:",
+            error
+        );
+
+    } finally {
+
+        actualizandoSemaforo = false;
+
+    }
 
 }
+
 // ==========================================
 // FILTROS RÁPIDOS DE COBRANZA
 // ==========================================

@@ -201,6 +201,167 @@ if (sessionStorage.getItem("admin") !== "true") {
   }
 }
 
+/* ==========================================
+   VENTANA DE CONTROL DE CIERRE
+========================================== */
+
+#modalControlCierre {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, .75);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+#modalControlCierre .contenidoControlCierre {
+    position: relative;
+    background: #172338;
+    border: 1px solid #405477;
+    border-radius: 22px;
+    padding: 24px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    color: #ffffff;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    animation: aparecerDemoLiguilla .2s ease;
+}
+
+#modalControlCierre h2 {
+    font-size: 22px;
+    margin: 10px 0 22px;
+    padding-right: 20px;
+}
+
+#modalControlCierre .cerrarVentanaCierre {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 32px !important;
+    height: 32px;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #94a3b8 !important;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+#modalControlCierre .estadoControlCierre {
+    background: #101827;
+    border: 1px solid #344767;
+    border-radius: 15px;
+    padding: 20px 12px;
+    margin: 18px 0;
+}
+
+#modalControlCierre .tituloEstadoCierre {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 10px 0;
+}
+
+#modalControlCierre .detalleControlCierre {
+    font-size: 13px;
+    color: #aebbd0;
+    line-height: 1.6;
+}
+
+#modalControlCierre .accionesControlCierre {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#modalControlCierre .accionesControlCierre button {
+    width: 100% !important;
+    box-sizing: border-box;
+    margin: 0 !important;
+    padding: 14px 10px !important;
+    border-radius: 12px;
+    color: #ffffff !important;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#btnAbrirSemana {
+    background: linear-gradient(
+        135deg, #22c55e, #15803d
+    ) !important;
+    border: 1px solid #4ade80 !important;
+}
+
+#btnCerrarSemana {
+    background: linear-gradient(
+        135deg, #ef4444, #b91c1c
+    ) !important;
+    border: 1px solid #f87171 !important;
+}
+
+#btnAutomaticoSemana {
+    background: linear-gradient(
+        135deg, #2563eb, #1d4ed8
+    ) !important;
+    border: 1px solid #60a5fa !important;
+}
+
+#modalControlCierre button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+
+    #modalControlCierre .contenidoControlCierre {
+        padding: 20px 15px;
+    }
+
+    #modalControlCierre h2 {
+        font-size: 19px;
+    }
+
+}
+
+/* 🔐 CONTROL DE APERTURA Y CIERRE */
+
+button.btn-control-cierre,
+button.btn-control-cierre:hover,
+button.btn-control-cierre:focus,
+button.btn-control-cierre:active {
+
+    background: linear-gradient(
+        135deg, #e11d48, #9f1239
+    ) !important;
+
+    color: #ffffff !important;
+    border: 1px solid #fb7185 !important;
+
+}
+
+button.btn-control-cierre {
+
+    transition: filter .2s ease, transform .2s ease;
+
+}
+
+button.btn-control-cierre:hover {
+
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+
+}
+
 /* 📊 PANEL FINANCIERO */
 
 button.btn-finanzas-admin,
@@ -380,6 +541,15 @@ button.btn-liguilla-admin:hover {
     🔓 Captura Admin
 </button>
 
+<!-- 🔐 CONTROL DE APERTURA Y CIERRE -->
+
+<button
+    type="button"
+    class="btn-verde btn-control-cierre"
+    onclick="abrirControlCierre()">
+    🔐 Control de apertura y cierre
+</button>
+
 <button
   class="btn-verde"
   onclick="window.location.href='participantes.html?jornada=' + document.getElementById('jornada').value">
@@ -447,6 +617,99 @@ button.btn-liguilla-admin:hover {
   </div>
 
   <div class="msg" id="msg"></div>
+
+</div>
+
+<!-- ==========================================
+     🔐 MODAL CONTROL DE CIERRE
+=========================================== -->
+
+<div id="modalControlCierre"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="tituloModalControlCierre">
+
+    <div class="contenidoControlCierre">
+
+        <button
+            type="button"
+            class="cerrarVentanaCierre"
+            aria-label="Cerrar ventana"
+            onclick="cerrarControlCierre()">
+            &times;
+        </button>
+
+        <h2 id="tituloModalControlCierre">
+            🔐 Control de jornada
+        </h2>
+
+        <select id="jornadaControlCierre"
+                aria-label="Seleccionar semana"
+                onchange="consultarControlCierre()">
+        </select>
+
+        <div class="estadoControlCierre">
+
+            <div class="detalleControlCierre">
+                ESTADO ACTUAL
+            </div>
+
+            <div
+                id="estadoActualCierre"
+                class="tituloEstadoCierre">
+                ⏳ Consultando...
+            </div>
+
+            <div
+                id="modoActualCierre"
+                class="detalleControlCierre">
+                Consultando configuración
+            </div>
+
+            <div
+                id="fechaActualCierre"
+                class="detalleControlCierre">
+            </div>
+
+        </div>
+
+        <div class="accionesControlCierre">
+
+            <button
+                type="button"
+                id="btnAbrirSemana"
+                onclick="cambiarControlCierre('abierta')"
+                disabled>
+                🔓 Abrir semana
+            </button>
+
+            <button
+                type="button"
+                id="btnCerrarSemana"
+                onclick="cambiarControlCierre('cerrada')"
+                disabled>
+                🔒 Cerrar semana
+            </button>
+
+            <button
+                type="button"
+                id="btnAutomaticoSemana"
+                onclick="cambiarControlCierre('automatico')"
+                disabled>
+                🔄 Restablecer cierre automático
+            </button>
+
+        </div>
+
+        <p class="detalleControlCierre"
+           style="margin-top:18px;">
+
+            El cierre automático se realiza
+            2 horas antes del primer partido.
+
+        </p>
+
+    </div>
 
 </div>
 
@@ -590,6 +853,374 @@ button.btn-liguilla-admin:hover {
 <script>
 
 let editandoId = null;
+
+// ==========================================
+// 🔐 CONTROL DE APERTURA Y CIERRE
+// ==========================================
+
+function abrirControlCierre() {
+
+    const selectorPrincipal =
+        document.getElementById("jornada");
+
+    const selectorModal =
+        document.getElementById("jornadaControlCierre");
+
+    const modal =
+        document.getElementById("modalControlCierre");
+
+    selectorModal.innerHTML = "";
+
+    Array.from(selectorPrincipal.options).forEach(opcion => {
+
+        selectorModal.appendChild(
+            opcion.cloneNode(true)
+        );
+
+    });
+
+    selectorModal.value = selectorPrincipal.value;
+
+    modal.style.display = "flex";
+
+    consultarControlCierre();
+
+}
+
+function cerrarControlCierre() {
+
+    document.getElementById(
+        "modalControlCierre"
+    ).style.display = "none";
+
+}
+
+async function consultarControlCierre() {
+
+    const jornada = document.getElementById(
+        "jornadaControlCierre"
+    ).value;
+
+    const estado = document.getElementById(
+        "estadoActualCierre"
+    );
+
+    const modo = document.getElementById(
+        "modoActualCierre"
+    );
+
+    const fecha = document.getElementById(
+        "fechaActualCierre"
+    );
+
+    const btnAbrir = document.getElementById(
+        "btnAbrirSemana"
+    );
+
+    const btnCerrar = document.getElementById(
+        "btnCerrarSemana"
+    );
+
+    const btnAutomatico = document.getElementById(
+        "btnAutomaticoSemana"
+    );
+
+    estado.textContent = "⏳ Consultando...";
+    estado.style.color = "#ffffff";
+
+    modo.textContent = "Consultando configuración";
+    fecha.textContent = "";
+
+    btnAbrir.disabled = true;
+    btnCerrar.disabled = true;
+    btnAutomatico.disabled = true;
+
+    try {
+
+        const respuesta = await fetch(
+            `/admin/control-cierre?jornada=${encodeURIComponent(jornada)}`,
+            {
+                cache: "no-store"
+            }
+        );
+
+        const data = await respuesta.json();
+
+        // Evitar mostrar información de otra semana
+
+        if (
+            document.getElementById(
+                "jornadaControlCierre"
+            ).value !== jornada
+        ) {
+            return;
+        }
+
+        if (!respuesta.ok || !data.ok) {
+
+            throw new Error(
+                data.error || "Error consultando jornada."
+            );
+
+        }
+
+        // Mostrar estado actual
+
+        if (!data.tiene_partidos) {
+
+            estado.textContent = "⚪ SIN PARTIDOS";
+            estado.style.color = "#94a3b8";
+
+        } else if (data.bloqueada) {
+
+            estado.textContent = "🔒 CERRADA";
+            estado.style.color = "#f87171";
+
+        } else {
+
+            estado.textContent = "🔓 ABIERTA";
+            estado.style.color = "#4ade80";
+
+        }
+
+        // Mostrar modo de funcionamiento
+
+        const nombresModo = {
+
+            automatico: "⏰ Cierre automático",
+
+            abierta: "🔓 Apertura manual",
+
+            cerrada: "🔒 Cierre manual"
+
+        };
+
+        modo.textContent =
+            nombresModo[data.modo] || "Modo desconocido";
+
+        // Mostrar fecha de cierre
+
+        if (data.limite) {
+
+            const fechaFormateada =
+                new Date(data.limite).toLocaleString(
+                    "es-MX",
+                    {
+                        timeZone: "America/Mexico_City",
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long",
+                        hour: "numeric",
+                        minute: "2-digit",
+                        hour12: true
+                    }
+                );
+
+            fecha.textContent = data.bloqueada
+                ? `Cerró: ${fechaFormateada}`
+                : `Cierre previsto: ${fechaFormateada}`;
+
+        } else {
+
+            fecha.textContent =
+                "Sin fecha de cierre disponible.";
+
+        }
+
+        // Habilitar acciones disponibles
+
+        btnAbrir.disabled =
+            !data.puede_abrir ||
+            !data.bloqueada;
+
+        btnCerrar.disabled =
+            !data.tiene_partidos ||
+            data.bloqueada;
+
+        btnAutomatico.disabled =
+            !data.tiene_partidos ||
+            data.modo === "automatico";
+
+    } catch (error) {
+
+        if (
+            document.getElementById(
+                "jornadaControlCierre"
+            ).value !== jornada
+        ) {
+            return;
+        }
+
+        estado.textContent = "⚠️ ERROR";
+        estado.style.color = "#f87171";
+
+        modo.textContent = error.message;
+
+        fecha.textContent = "";
+
+    }
+
+}
+
+// ==========================================
+// 🔐 MODIFICAR APERTURA Y CIERRE DE SEMANA
+// ==========================================
+
+let controlCierreEnProceso = false;
+
+async function cambiarControlCierre(modo) {
+
+    if (controlCierreEnProceso) return;
+
+    const selector = document.getElementById(
+        "jornadaControlCierre"
+    );
+
+    const jornada = selector.value;
+
+    const mensajes = {
+
+        abierta:
+            `¿Deseas abrir manualmente la Semana ${jornada}?\n\nLas inscripciones podrán continuar hasta el inicio del primer partido.\n\nAdvertencia: algunos participantes podrían haber consultado los pronósticos antes de la reapertura.`,
+
+        cerrada:
+            `¿Deseas cerrar inmediatamente la Semana ${jornada}?\n\nSe bloqueará el registro de nuevas quinielas.`,
+
+        automatico:
+            `¿Deseas restablecer el cierre automático de la Semana ${jornada}?\n\nLa semana cerrará 2 horas antes del primer partido. Si ese horario ya pasó, quedará cerrada inmediatamente.`
+
+    };
+
+    if (!mensajes[modo]) return;
+
+    if (!confirm(mensajes[modo])) return;
+
+    controlCierreEnProceso = true;
+
+    const botones = [
+
+        document.getElementById("btnAbrirSemana"),
+
+        document.getElementById("btnCerrarSemana"),
+
+        document.getElementById("btnAutomaticoSemana")
+
+    ];
+
+    botones.forEach(boton => {
+
+        boton.disabled = true;
+
+    });
+
+    selector.disabled = true;
+
+    try {
+
+        const respuesta = await fetch(
+            "/admin/control-cierre",
+            {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type": "application/json"
+
+                },
+
+                body: JSON.stringify({
+
+                    jornada: Number(jornada),
+
+                    modo: modo
+
+                })
+
+            }
+        );
+
+        const data = await respuesta.json();
+
+        if (!respuesta.ok || !data.ok) {
+
+            throw new Error(
+                data.error ||
+                "No se pudo modificar la semana."
+            );
+
+        }
+
+        alert(
+            `✅ ${data.mensaje}`
+        );
+
+        // Actualizar el dashboard principal
+        // si corresponde a la semana modificada.
+
+        if (
+            document.getElementById("jornada").value
+            === jornada
+        ) {
+
+            await cargarDashboard();
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Error modificando cierre:",
+            error
+        );
+
+        alert(
+            `⚠️ ${error.message}`
+        );
+
+    } finally {
+
+        try {
+
+            await consultarControlCierre();
+
+        } finally {
+
+            selector.disabled = false;
+
+            controlCierreEnProceso = false;
+
+        }
+
+    }
+
+}
+
+// CERRAR VENTANA AL PRESIONAR FUERA
+
+document.getElementById(
+    "modalControlCierre"
+).addEventListener("click", function(evento) {
+
+    if (evento.target === this) {
+
+        cerrarControlCierre();
+
+    }
+
+});
+
+// CERRAR VENTANA CON LA TECLA ESC
+
+document.addEventListener("keydown", function(evento) {
+
+    if (evento.key === "Escape") {
+
+        cerrarControlCierre();
+
+    }
+
+});
 
 // =====================================================
 // 🔓 CAPTURA ADMINISTRATIVA
@@ -2536,11 +3167,30 @@ async function cargarDashboard() {
   const bolsa =
     await bolsaRes.json();
 
-  const limiteRes =
-    await fetch(`/limite?jornada=${jornada}`);
+const limiteRes = await fetch(
+    `/limite?jornada=${encodeURIComponent(jornada)}`,
+    {
+        cache: "no-store"
+    }
+);
 
-  const limite =
-    await limiteRes.json();
+if (!limiteRes.ok) {
+
+    throw new Error(
+        "No se pudo consultar el estado de la semana."
+    );
+
+}
+
+const limite = await limiteRes.json();
+
+if (
+    document.getElementById("jornada").value !== jornada
+) {
+
+    return;
+
+}
 
   document.getElementById(
   "dashboardAdmin"
