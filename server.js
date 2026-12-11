@@ -7204,7 +7204,7 @@ return Object.values(tabla)
 app.get("/tabla-imagen", verificarAdmin, async (req, res) => {
 
     res.set("Cache-Control", "no-store");
-    
+
     const jornada = req.query.jornada || 1;
 
     try {
@@ -9203,14 +9203,18 @@ app.get('/limite', async (req, res) => {
 });
 
 
-app.post('/reset', async (req, res) => {
+app.post('/reset', verificarAdmin, async (req, res) => {
 
   const { password } = req.body;
 
   // 🔐 contraseña segura (cámbiala tú)
   const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
-  if (password !== ADMIN_PASSWORD) {
+  if (
+    !ADMIN_PASSWORD ||
+    typeof password !== "string" ||
+    password !== ADMIN_PASSWORD
+) {
     return res.status(403).json({ error: "Contraseña incorrecta" });
   }
 

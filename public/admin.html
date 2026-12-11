@@ -3,7 +3,9 @@
 <head>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" type="image/png" href="/logo.png">
-  <script>
+  <!-- ICONOS PROFESIONALES LUCIDE -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
   
 if (sessionStorage.getItem("admin") !== "true") {
   window.location.href = "login.html";
@@ -403,6 +405,1377 @@ button.btn-liguilla-admin:hover {
     transform: translateY(-2px);
 }
 
+/* ==========================================
+   NUEVO ENCABEZADO ADMINISTRATIVO
+========================================== */
+
+.admin-header-nuevo {
+    width: calc(100% - 30px);
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+    box-sizing: border-box;
+    background: linear-gradient(
+        135deg, #17263e, #101a2e
+    );
+    border: 1px solid #30415e;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.20);
+}
+
+.admin-header-principal {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.admin-header-logo {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.admin-header-identidad {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.admin-header-titulo {
+    margin: 0;
+    color: #f5c451;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    line-height: 1.3;
+}
+
+.admin-header-descripcion {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+button.admin-header-salir {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px !important;
+    height: 46px;
+    min-width: 46px;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: rgba(239,68,68,.10) !important;
+    color: #fb7185 !important;
+    border: 1px solid rgba(239,68,68,.30) !important;
+    border-radius: 12px;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+button.admin-header-salir:hover {
+    background: rgba(239,68,68,.22) !important;
+    transform: translateY(-2px);
+}
+
+.admin-header-salir svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.8;
+}
+
+.admin-header-inferior {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #30415e;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.admin-header-inferior svg {
+    width: 17px;
+    height: 17px;
+    color: #4ade80;
+}
+
+/* ADAPTACIÓN PARA CELULARES */
+
+@media (max-width: 600px) {
+
+    .admin-header-nuevo {
+        width: calc(100% - 20px);
+        margin: 10px auto 18px;
+        padding: 14px;
+        border-radius: 16px;
+    }
+
+    .admin-header-principal {
+        gap: 10px;
+    }
+
+    .admin-header-logo {
+        width: 48px;
+        height: 48px;
+    }
+
+    .admin-header-titulo {
+        font-size: 16px;
+        letter-spacing: 0;
+    }
+
+    .admin-header-descripcion {
+        font-size: 11px;
+    }
+
+    button.admin-header-salir {
+        width: 40px !important;
+        height: 40px;
+        min-width: 40px;
+    }
+
+}
+
+
+/* ==========================================
+   DASHBOARD ADMINISTRATIVO PROFESIONAL
+========================================== */
+
+#dashboardAdmin {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto 24px;
+    padding: 20px;
+    box-sizing: border-box;
+    background: #101a2e;
+    border: 1px solid #30415e;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.18);
+}
+
+.dashboard-nuevo-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.dashboard-nuevo-etiqueta {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.dashboard-nuevo-semana {
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: 800;
+    margin-top: 5px;
+}
+
+.dashboard-nuevo-estado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dashboard-nuevo-estado svg {
+    width: 16px;
+    height: 16px;
+}
+
+.dashboard-semana-abierta {
+    background: rgba(34,197,94,.12);
+    color: #4ade80;
+    border: 1px solid rgba(34,197,94,.25);
+}
+
+.dashboard-semana-cerrada {
+    background: rgba(239,68,68,.12);
+    color: #fb7185;
+    border: 1px solid rgba(239,68,68,.25);
+}
+
+.dashboard-semana-sin-partidos {
+    background: rgba(148,163,184,.12);
+    color: #94a3b8;
+    border: 1px solid rgba(148,163,184,.25);
+}
+
+/* TARJETAS DE ESTADÍSTICAS */
+
+.dashboard-nuevo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dashboard-nueva-tarjeta {
+    min-width: 0;
+    padding: 18px;
+    box-sizing: border-box;
+    background: linear-gradient(
+        145deg, #1b2b45, #152238
+    );
+    border: 1px solid #30415e;
+    border-radius: 16px;
+    text-align: left;
+    transition: transform .2s ease,
+                border-color .2s ease;
+}
+
+.dashboard-nueva-tarjeta:hover {
+    transform: translateY(-3px);
+    border-color: #536888;
+}
+
+.dashboard-nuevo-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    background: rgba(255,255,255,.06);
+}
+
+.dashboard-nuevo-icono svg {
+    width: 23px;
+    height: 23px;
+    stroke-width: 1.8;
+}
+
+.dashboard-nuevo-concepto {
+    color: #aebbd0;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.dashboard-nuevo-valor {
+    font-size: clamp(18px, 2.2vw, 27px);
+    font-weight: 800;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-nuevo-nota {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 7px;
+    line-height: 1.4;
+}
+
+/* COLORES DE ESTADÍSTICAS */
+
+.dashboard-color-azul {
+    color: #93c5fd;
+}
+
+.dashboard-color-verde {
+    color: #4ade80;
+}
+
+.dashboard-color-dorado {
+    color: #f5c451;
+}
+
+.dashboard-color-plata {
+    color: #cbd5e1;
+}
+
+/* ADAPTACIÓN A TABLET Y CELULAR */
+
+@media (max-width: 850px) {
+
+    .dashboard-nuevo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    #dashboardAdmin {
+        padding: 14px;
+        border-radius: 16px;
+    }
+
+    .dashboard-nuevo-grid {
+        gap: 10px;
+    }
+
+    .dashboard-nueva-tarjeta {
+        padding: 13px;
+        border-radius: 13px;
+    }
+
+    .dashboard-nuevo-semana {
+        font-size: 21px;
+    }
+
+    .dashboard-nuevo-estado {
+        padding: 7px 10px;
+        font-size: 11px;
+    }
+
+    .dashboard-nuevo-icono {
+        width: 35px;
+        height: 35px;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-nuevo-icono svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .dashboard-nuevo-concepto {
+        font-size: 11px;
+    }
+
+    .dashboard-nuevo-valor {
+        font-size: 21px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dashboard-nueva-tarjeta {
+        transition: none;
+    }
+
+    .dashboard-nueva-tarjeta:hover {
+        transform: none;
+    }
+
+}
+
+/* ==========================================
+   MENÚ ADMINISTRATIVO POR CATEGORÍAS
+========================================== */
+
+.admin-menu-modulos {
+    width: 100%;
+    max-width: 1200px;
+    margin: 24px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    box-sizing: border-box;
+}
+
+.admin-modulo {
+    min-width: 0;
+    width: 100%;
+}
+
+.admin-modulo-titulo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 13px;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: left;
+}
+
+.admin-modulo-titulo svg {
+    width: 17px;
+    height: 17px;
+}
+
+.admin-modulo-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(150px, 1fr)
+    );
+    gap: 12px;
+}
+
+/* BOTONES DE LOS MÓDULOS */
+
+.admin-menu-modulos button.admin-accion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100% !important;
+    min-width: 0;
+    min-height: 110px;
+    margin: 0 !important;
+    padding: 18px 12px !important;
+    box-sizing: border-box;
+    background: linear-gradient(
+        145deg, #1b2b45, #152238
+    ) !important;
+    border: 1px solid #30415e !important;
+    border-radius: 16px;
+    color: #e2e8f0 !important;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: transform .2s ease,
+                border-color .2s ease,
+                filter .2s ease;
+}
+
+.admin-menu-modulos button.admin-accion:hover {
+    transform: translateY(-3px);
+    border-color: #64748b !important;
+    filter: brightness(1.12);
+}
+
+.admin-menu-modulos button.admin-accion:active {
+    transform: scale(.97);
+}
+
+.admin-menu-modulos button:focus-visible {
+    outline: 2px solid #f5c451;
+    outline-offset: 3px;
+}
+
+.admin-accion svg {
+    width: 28px;
+    height: 28px;
+    stroke-width: 1.8;
+    flex-shrink: 0;
+}
+
+/* COLORES DE LOS ICONOS */
+
+.admin-icono-azul svg {
+    color: #93c5fd;
+}
+
+.admin-icono-verde svg {
+    color: #4ade80;
+}
+
+.admin-icono-dorado svg {
+    color: #f5c451;
+}
+
+.admin-icono-morado svg {
+    color: #c084fc;
+}
+
+.admin-icono-rojo svg {
+    color: #fb7185;
+}
+
+/* CONTROL DE APERTURA Y CIERRE DESTACADO */
+
+.admin-menu-modulos button.admin-accion-cierre {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 18px !important;
+    box-sizing: border-box;
+    background: linear-gradient(
+        135deg, #382033, #241c30
+    ) !important;
+    border: 1px solid #71354a !important;
+    border-radius: 16px;
+    color: #ffffff !important;
+    text-align: left;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: filter .2s ease;
+}
+
+.admin-accion-cierre:hover {
+    filter: brightness(1.15);
+}
+
+.admin-accion-cierre svg {
+    width: 27px;
+    height: 27px;
+    color: #fb7185;
+    flex-shrink: 0;
+}
+
+.admin-accion-cierre-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-accion-cierre-texto strong {
+    display: block;
+    font-size: 15px;
+    color: #ffffff;
+}
+
+.admin-accion-cierre-texto small {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    color: #b8a7ba;
+    font-weight: 400;
+}
+
+/* ADAPTACIÓN PARA CELULARES */
+
+@media (max-width: 600px) {
+
+    .admin-menu-modulos {
+        gap: 22px;
+        margin: 20px auto;
+    }
+
+    .admin-modulo-grid {
+        grid-template-columns: repeat(
+            2, minmax(0, 1fr)
+        );
+        gap: 10px;
+    }
+
+    .admin-menu-modulos button.admin-accion {
+        min-height: 100px;
+        padding: 15px 8px !important;
+        font-size: 12px;
+        border-radius: 13px;
+    }
+
+    .admin-accion svg {
+        width: 25px;
+        height: 25px;
+    }
+
+    .admin-modulo-titulo {
+        font-size: 11px;
+        letter-spacing: .6px;
+    }
+
+    .admin-menu-modulos button.admin-accion-cierre {
+        padding: 14px !important;
+        gap: 10px;
+    }
+
+    .admin-accion-cierre-texto strong {
+        font-size: 13px;
+    }
+
+    .admin-accion-cierre-texto small {
+        font-size: 11px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .admin-menu-modulos button {
+        transition: none !important;
+    }
+
+    .admin-menu-modulos button:hover,
+    .admin-menu-modulos button:active {
+        transform: none !important;
+    }
+
+}
+
+/* ==========================================
+   SELECTOR PRINCIPAL DE SEMANAS
+========================================== */
+
+.admin-selector-semana {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto 20px;
+    padding: 18px;
+    box-sizing: border-box;
+    background: linear-gradient(
+        135deg, #1b2b45, #152238
+    );
+    border: 1px solid #30415e;
+    border-radius: 16px;
+}
+
+.admin-selector-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: rgba(245,196,81,.10);
+    color: #f5c451;
+}
+
+.admin-selector-icono svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 1.8;
+}
+
+.admin-selector-texto {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.admin-selector-texto label {
+    display: block;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.admin-selector-texto small {
+    display: block;
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.admin-selector-semana #jornada {
+    width: 180px !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 12px !important;
+    box-sizing: border-box;
+    background: #0f192c;
+    color: #f5c451;
+    border: 1px solid #52627a;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admin-selector-semana #jornada:focus {
+    outline: none;
+    border-color: #f5c451;
+    box-shadow: 0 0 0 3px rgba(245,196,81,.12);
+}
+
+@media (max-width: 600px) {
+
+    .admin-selector-semana {
+        flex-wrap: wrap;
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .admin-selector-icono {
+        width: 38px;
+        height: 38px;
+    }
+
+    .admin-selector-texto label {
+        font-size: 13px;
+    }
+
+    .admin-selector-texto small {
+        font-size: 11px;
+    }
+
+    .admin-selector-semana #jornada {
+        width: 100% !important;
+    }
+
+}
+
+/* ==========================================
+   MODAL CREAR Y EDITAR PARTIDOS
+========================================== */
+
+#modalPartido {
+    width: calc(100% - 24px);
+    max-width: 650px;
+    max-height: 90dvh;
+    margin: auto;
+    padding: 0;
+    box-sizing: border-box;
+    background: #152238;
+    color: #e2e8f0;
+    border: 1px solid #40516b;
+    border-radius: 22px;
+    box-shadow: 0 25px 80px rgba(0,0,0,.50);
+    overflow-y: auto;
+}
+
+#modalPartido::backdrop {
+    background: rgba(4,10,23,.80);
+    backdrop-filter: blur(5px);
+}
+
+#modalPartido[open] {
+    animation: aparecerModalPartido .2s ease;
+}
+
+@keyframes aparecerModalPartido {
+
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+}
+
+.modal-partido-contenido {
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+/* ENCABEZADO */
+
+.modal-partido-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #30415e;
+}
+
+.modal-partido-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    background: rgba(245,196,81,.10);
+    color: #f5c451;
+    border-radius: 13px;
+}
+
+.modal-partido-icono svg {
+    width: 26px;
+    height: 26px;
+}
+
+.modal-partido-identidad {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.modal-partido-identidad h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.modal-partido-identidad small {
+    display: block;
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+#modalPartido button.modal-partido-cerrar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px !important;
+    height: 36px;
+    min-width: 36px;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #26354b !important;
+    color: #cbd5e1 !important;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: none !important;
+    cursor: pointer;
+}
+
+/* SEMANA SELECCIONADA */
+
+.modal-partido-semana {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px;
+    margin-bottom: 20px;
+    background: rgba(245,196,81,.07);
+    border: 1px solid rgba(245,196,81,.20);
+    border-radius: 10px;
+    color: #f5c451;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.modal-partido-semana svg {
+    width: 19px;
+    height: 19px;
+}
+
+/* CAMPOS DEL FORMULARIO */
+
+.modal-partido-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        2, minmax(0, 1fr)
+    );
+    gap: 16px;
+}
+
+.modal-partido-campo {
+    min-width: 0;
+    text-align: left;
+}
+
+.modal-partido-campo label {
+    display: block;
+    margin-bottom: 8px;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#modalPartido input {
+    width: 100% !important;
+    min-width: 0;
+    height: 45px;
+    margin: 0 !important;
+    padding: 11px !important;
+    box-sizing: border-box;
+    background: #0f192c !important;
+    color: #ffffff !important;
+    border: 1px solid #40516b;
+    border-radius: 10px;
+    font-size: 16px;
+    color-scheme: dark;
+}
+
+#modalPartido input::placeholder {
+    color: #64748b;
+}
+
+#modalPartido input:focus {
+    outline: none;
+    border-color: #f5c451;
+    box-shadow: 0 0 0 3px rgba(245,196,81,.10);
+}
+
+/* BOTONES INFERIORES */
+
+.modal-partido-acciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #30415e;
+}
+
+#modalPartido .modal-partido-acciones button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100% !important;
+    min-height: 46px;
+    margin: 0 !important;
+    padding: 12px !important;
+    box-sizing: border-box;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: none !important;
+    cursor: pointer;
+}
+
+#modalPartido .modal-partido-cancelar {
+    background: #26354b !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #40516b;
+}
+
+#modalPartido .modal-partido-guardar {
+    background: linear-gradient(
+        135deg, #ffe08a, #e7bf65
+    ) !important;
+    color: #111c32 !important;
+    border: 1px solid #f5c451;
+}
+
+.modal-partido-acciones svg {
+    width: 19px;
+    height: 19px;
+}
+
+/* ADAPTACIÓN PARA CELULARES */
+
+@media (max-width: 600px) {
+
+    #modalPartido {
+        border-radius: 16px;
+    }
+
+    .modal-partido-contenido {
+        padding: 17px;
+    }
+
+    .modal-partido-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .modal-partido-identidad h2 {
+        font-size: 18px;
+    }
+
+    .modal-partido-icono {
+        width: 40px;
+        height: 40px;
+    }
+
+    .modal-partido-campo label {
+        font-size: 12px;
+    }
+
+    .modal-partido-acciones {
+        gap: 8px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #modalPartido[open] {
+        animation: none;
+    }
+
+}
+
+/* ==========================================
+   CONFIGURACIÓN Y ZONA DE PELIGRO
+========================================== */
+
+.admin-zona-peligro {
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(127,29,29,.10);
+    border: 1px solid rgba(248,113,113,.30);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.admin-zona-peligro summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    cursor: pointer;
+    list-style: none;
+    text-align: left;
+    user-select: none;
+}
+
+.admin-zona-peligro summary::-webkit-details-marker {
+    display: none;
+}
+
+.admin-zona-peligro summary:focus-visible {
+    outline: 2px solid #fb7185;
+    outline-offset: -3px;
+}
+
+.admin-peligro-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    background: rgba(239,68,68,.12);
+    color: #fb7185;
+    border-radius: 12px;
+}
+
+.admin-peligro-icono svg {
+    width: 25px;
+    height: 25px;
+}
+
+.admin-peligro-identidad {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-peligro-identidad strong {
+    display: block;
+    color: #fb7185;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.admin-peligro-identidad small {
+    display: block;
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.admin-peligro-flecha {
+    width: 20px;
+    height: 20px;
+    color: #fb7185;
+    flex-shrink: 0;
+    transition: transform .2s ease;
+}
+
+.admin-zona-peligro[open] .admin-peligro-flecha {
+    transform: rotate(180deg);
+}
+
+.admin-peligro-contenido {
+    padding: 20px;
+    border-top: 1px solid rgba(248,113,113,.20);
+    text-align: left;
+}
+
+.admin-peligro-contenido h3 {
+    margin: 0 0 10px;
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.admin-peligro-contenido p {
+    margin: 0 0 18px;
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.admin-peligro-advertencia {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 12px;
+    background: rgba(239,68,68,.08);
+    border: 1px solid rgba(239,68,68,.20);
+    border-radius: 10px;
+    color: #fca5a5;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.admin-peligro-advertencia svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.admin-zona-peligro button.admin-btn-reset {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100% !important;
+    min-height: 46px;
+    margin: 0 !important;
+    padding: 14px !important;
+    box-sizing: border-box;
+    background: linear-gradient(
+        135deg, #991b1b, #7f1d1d
+    ) !important;
+    border: 1px solid #ef4444 !important;
+    border-radius: 11px;
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: filter .2s ease;
+}
+
+.admin-btn-reset:hover {
+    filter: brightness(1.20);
+}
+
+.admin-btn-reset svg {
+    width: 20px;
+    height: 20px;
+}
+
+@media (max-width: 600px) {
+
+    .admin-zona-peligro summary {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .admin-peligro-icono {
+        width: 38px;
+        height: 38px;
+    }
+
+    .admin-peligro-identidad strong {
+        font-size: 13px;
+    }
+
+    .admin-peligro-identidad small {
+        font-size: 11px;
+    }
+
+    .admin-peligro-contenido {
+        padding: 15px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .admin-peligro-flecha,
+    .admin-btn-reset {
+        transition: none;
+    }
+
+}
+
+.modal-partido-error {
+    display: none;
+    padding: 12px;
+    margin-top: 16px;
+    background: rgba(239,68,68,.10);
+    border: 1px solid rgba(239,68,68,.30);
+    border-radius: 10px;
+    color: #fca5a5;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+/* PROTECCIÓN DURANTE EL GUARDADO */
+
+#modalPartido button:disabled {
+    opacity: .55;
+    cursor: not-allowed !important;
+    pointer-events: none;
+}
+
+#modalPartido input:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+#modalPartido .modal-partido-guardar.guardando svg {
+    animation: girarGuardadoPartido 1s linear infinite;
+}
+
+@keyframes girarGuardadoPartido {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #modalPartido .modal-partido-guardar.guardando svg {
+        animation: none;
+    }
+}
+
+/* ESTADOS DE CARGA DEL DASHBOARD */
+
+.dashboard-cargando,
+.dashboard-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 180px;
+    padding: 25px 15px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.dashboard-cargando {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.dashboard-cargando svg {
+    width: 32px;
+    height: 32px;
+    color: #f5c451;
+    animation: girarGuardadoPartido 1s linear infinite;
+}
+
+.dashboard-error > svg {
+    width: 38px;
+    height: 38px;
+    color: #fb7185;
+}
+
+.dashboard-error strong {
+    color: #e2e8f0;
+    font-size: 16px;
+}
+
+.dashboard-error span {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.dashboard-error button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: auto !important;
+    padding: 11px 20px !important;
+    margin: 5px 0 0 !important;
+    background: #26354b !important;
+    color: #f5c451 !important;
+    border: 1px solid #40516b !important;
+    border-radius: 10px;
+    box-shadow: none !important;
+    cursor: pointer;
+}
+
+.dashboard-error button:hover {
+    background: #344767 !important;
+}
+
+.dashboard-error button svg {
+    width: 17px;
+    height: 17px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dashboard-cargando svg {
+        animation: none;
+    }
+
+}
+
+/* ==========================================
+   AJUSTES FINALES DEL ADMINISTRADOR
+========================================== */
+
+.admin-container {
+    width: calc(100% - 30px);
+    max-width: 1200px;
+    margin: 0 auto 30px;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.admin-container > .card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+#dashboardAdmin {
+    display: block;
+    min-width: 0;
+}
+
+.admin-menu-modulos {
+    margin-top: 0;
+}
+
+.admin-modulo-grid > * {
+    min-width: 0;
+}
+
+/* AJUSTES PARA CELULARES */
+
+@media (max-width: 600px) {
+
+    .admin-container {
+        width: calc(100% - 20px);
+        padding: 0;
+    }
+
+    .admin-container > .card {
+        padding: 12px !important;
+        border-radius: 16px;
+    }
+
+    .dashboard-nuevo-encabezado {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .dashboard-nuevo-valor {
+        font-size: clamp(16px, 5vw, 21px);
+    }
+
+    .admin-modulo-grid {
+        gap: 10px;
+    }
+
+    .admin-menu-modulos button {
+        touch-action: manipulation;
+    }
+
+    #modalPartido {
+        max-height: 90dvh;
+    }
+
+}
+
+/* CELULARES DE PANTALLA PEQUEÑA */
+
+@media (max-width: 360px) {
+
+    .admin-header-titulo {
+        font-size: 14px;
+    }
+
+    .dashboard-nueva-tarjeta {
+        padding: 10px;
+    }
+
+    .dashboard-nuevo-valor {
+        font-size: 17px;
+    }
+
+    .modal-partido-acciones {
+        grid-template-columns: 1fr;
+    }
+
+}
 
 </style>
 
@@ -412,41 +1785,75 @@ button.btn-liguilla-admin:hover {
 
 <body>
 
-<div class="admin-header">
+<!-- NUEVO ENCABEZADO ADMINISTRATIVO -->
 
-    <img
-        src="/logo2.png"
-        class="admin-logo"
-        onerror="this.src='/logo.png'"
-        alt="Quinielas El Inge"
-    >
+<header class="admin-header-nuevo">
 
-    <div class="admin-subtitulo">
-        ⚙️ Centro de Control
+    <div class="admin-header-principal">
+
+        <img
+            src="/logo2.png"
+            class="admin-header-logo"
+            onerror="this.onerror=null; this.src='/logo.png';"
+            alt="Quinielas El Inge"
+        >
+
+        <div class="admin-header-identidad">
+
+            <h1 class="admin-header-titulo">
+                QUINIELAS EL INGE
+            </h1>
+
+            <div class="admin-header-descripcion">
+                Centro de control administrativo
+            </div>
+
+        </div>
+
+        <button
+            type="button"
+            class="admin-header-salir"
+            onclick="logout()"
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión">
+
+            <i data-lucide="log-out"></i>
+
+        </button>
+
     </div>
 
-</div>
+    <div class="admin-header-inferior">
+
+        <i data-lucide="shield-check"></i>
+
+        <span>Panel de administración</span>
+
+    </div>
+
+</header>
 
 <div class="admin-container">
 
+    <!-- SELECTOR PRINCIPAL DE SEMANAS -->
 
-<div id="dashboardAdmin" class="dashboard-admin">
-  ⏳ Cargando...
-</div>
+<div class="admin-selector-semana">
 
-<div class="card">
+    <div class="admin-selector-icono">
+        <i data-lucide="calendar-range"></i>
+    </div>
 
-  <div class="form-row">
+    <div class="admin-selector-texto">
 
-    <input type="text" id="local" placeholder="Equipo local">
-    <input type="text" id="visitante" placeholder="Equipo visitante">
+        <label for="jornada">
+            Semana de trabajo
+        </label>
 
-   <input type="datetime-local" id="fecha">
+        <small>
+            Selecciona la semana que deseas administrar
+        </small>
 
-    <input type="text" id="liga" placeholder="Ej: Liga MX J13">
-
-    <input type="text" id="logo_local" placeholder="URL logo local">
-    <input type="text" id="logo_visitante" placeholder="URL logo visitante">
+    </div>
 
     <select id="jornada" onchange="cargarDashboard()">
   <option value="1">Semana 1</option>
@@ -511,108 +1918,359 @@ button.btn-liguilla-admin:hover {
   <option value="60">Semana 60</option>
 </select>
 
-<button class="btn-verde" onclick="abrirPartidos()">
-     Ver Jornada
-</button>
+</div>
 
-<button class="btn-verde" onclick="crearPartido()">Crear Partido</button>
 
-<button class="btn-verde" onclick="descargarExcelAdmin()">
-📥 Descargar Excel
-</button>
+<div id="dashboardAdmin" class="dashboard-admin">
+  ⏳ Cargando...
+</div>
 
-<button class="btn-verde" onclick="descargarImagenTabla()">
-📷 Descargar Imagen
-</button>
+<div class="card">
 
-<button
-    class="btn-descargar-pdf"
-    onclick="descargarPDFAdmin()">
-    📄 Descargar PDF
-</button>
+<!-- ==========================================
+     NUEVO MENÚ ADMINISTRATIVO
+=========================================== -->
 
-<button onclick="location.href='/editar-quiniela.html'">
-    📝 Editar Quiniela
-</button>
+<div class="admin-menu-modulos">
 
-<button
-    class="btn-verde"
-    onclick="window.location.href='captura-admin.html?jornada=' + document.getElementById('jornada').value">
-    🔓 Captura Admin
-</button>
+    <!-- CONTROL DE APERTURA Y CIERRE -->
 
-<!-- 🔐 CONTROL DE APERTURA Y CIERRE -->
+    <button
+        type="button"
+        class="admin-accion-cierre"
+        onclick="abrirControlCierre()">
 
-<button
+        <i data-lucide="lock-keyhole"></i>
+
+        <div class="admin-accion-cierre-texto">
+
+            <strong>Control de apertura y cierre</strong>
+
+            <small>
+                Administrar disponibilidad de la semana
+            </small>
+
+        </div>
+
+        <i data-lucide="chevron-right"></i>
+
+    </button>
+
+
+    <!-- GESTIÓN DEPORTIVA -->
+
+    <section class="admin-modulo">
+
+        <h2 class="admin-modulo-titulo">
+
+            <i data-lucide="calendar-days"></i>
+
+            GESTIÓN DEPORTIVA
+
+        </h2>
+
+        <div class="admin-modulo-grid">
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-azul"
+                onclick="abrirPartidos()">
+
+                <i data-lucide="calendar-days"></i>
+
+                <span>Ver Jornada</span>
+
+            </button>
+
+            <button
     type="button"
-    class="btn-verde btn-control-cierre"
-    onclick="abrirControlCierre()">
-    🔐 Control de apertura y cierre
+    class="admin-accion admin-icono-azul"
+    onclick="abrirModalPartido()">
+
+    <i data-lucide="circle-plus"></i>
+
+    <span>Crear Partido</span>
+
 </button>
 
-<button
-  class="btn-verde"
-  onclick="window.location.href='participantes.html?jornada=' + document.getElementById('jornada').value">
-  👥 Participantes
-</button>
+        </div>
 
-<button
-  class="btn-verde"
-  onclick="window.location.href='estado-quiniela.html'">
-  💳 Control de Pagos
-</button>
-
-<!-- 💰 PANEL FINANCIERO -->
-<button
-  type="button"
-  class="btn-promociones-admin btn-finanzas-admin"
-  onclick="window.location.href='/admin/finanzas'"
-  style="
-    background:linear-gradient(135deg,#ffe08a,#e7bf65,#ce8d16);
-    color:#111c32;
-    border:1px solid #ffe08a;
-  ">
-  📊 Panel Financiero
-</button>
-
-<button
-  class="btn-verde"
-  onclick="window.location.href='recordatorios.html'">
-  📲 Recordatorios
-</button>
+    </section>
 
 
-<button
-  type="button"
-  class="btn-promociones-admin"
-  onclick="abrirPromocionesAdmin()">
-  🎁 Administrar Promociones
-</button>
+    <!-- GESTIÓN DE QUINIELAS -->
+
+    <section class="admin-modulo">
+
+        <h2 class="admin-modulo-titulo">
+
+            <i data-lucide="clipboard-list"></i>
+
+            GESTIÓN DE QUINIELAS
+
+        </h2>
+
+        <div class="admin-modulo-grid">
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-azul"
+                onclick="window.location.href='captura-admin.html?jornada=' + document.getElementById('jornada').value">
+
+                <i data-lucide="clipboard-list"></i>
+
+                <span>Captura Admin</span>
+
+            </button>
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-azul"
+                onclick="location.href='/editar-quiniela.html'">
+
+                <i data-lucide="file-pen"></i>
+
+                <span>Editar Quiniela</span>
+
+            </button>
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-azul"
+                onclick="window.location.href='participantes.html?jornada=' + document.getElementById('jornada').value">
+
+                <i data-lucide="users"></i>
+
+                <span>Participantes</span>
+
+            </button>
+
+        </div>
+
+    </section>
 
 
-<!-- 🏆 ADMINISTRACIÓN DE LIGUILLA -->
-<button
-  type="button"
-  class="btn-promociones-admin btn-liguilla-admin"
-  onclick="window.location.href='/liguilla-admin.html'"
-  style="
-    margin-top:12px;
-    background:linear-gradient(135deg,#193b67,#102344);
-    color:#f5c451;
-    border:1px solid #f5c451;
-  ">
-  🏆 Administrar Liguilla
-</button>
+    <!-- FINANZAS Y COBRANZA -->
+
+    <section class="admin-modulo">
+
+        <h2 class="admin-modulo-titulo">
+
+            <i data-lucide="wallet"></i>
+
+            FINANZAS Y COBRANZA
+
+        </h2>
+
+        <div class="admin-modulo-grid">
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-verde"
+                onclick="window.location.href='estado-quiniela.html'">
+
+                <i data-lucide="credit-card"></i>
+
+                <span>Control de Pagos</span>
+
+            </button>
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-dorado"
+                onclick="window.location.href='/admin/finanzas'">
+
+                <i data-lucide="chart-no-axes-combined"></i>
+
+                <span>Panel Financiero</span>
+
+            </button>
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-verde"
+                onclick="window.location.href='recordatorios.html'">
+
+                <i data-lucide="message-circle"></i>
+
+                <span>Recordatorios</span>
+
+            </button>
+
+        </div>
+
+    </section>
 
 
+    <!-- DINÁMICAS Y PROMOCIONES -->
 
-<button class="btn-rojo" onclick="logout()">
-🚪 Cerrar sesión
-</button>
+    <section class="admin-modulo">
 
-<button class="btn-reset" onclick="resetearTodo()">
-⚠️ Reset Temporada
-</button>
+        <h2 class="admin-modulo-titulo">
+
+            <i data-lucide="gift"></i>
+
+            DINÁMICAS Y PROMOCIONES
+
+        </h2>
+
+        <div class="admin-modulo-grid">
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-dorado"
+                onclick="abrirPromocionesAdmin()">
+
+                <i data-lucide="gift"></i>
+
+                <span>Administrar Promociones</span>
+
+            </button>
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-dorado"
+                onclick="window.location.href='/liguilla-admin.html'">
+
+                <i data-lucide="trophy"></i>
+
+                <span>Administrar Liguilla</span>
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- DESCARGAS Y REPORTES -->
+
+    <section class="admin-modulo">
+
+        <h2 class="admin-modulo-titulo">
+
+            <i data-lucide="folder-down"></i>
+
+            DESCARGAS Y REPORTES
+
+        </h2>
+
+        <div class="admin-modulo-grid">
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-verde"
+                onclick="descargarExcelAdmin()">
+
+                <i data-lucide="file-spreadsheet"></i>
+
+                <span>Descargar Excel</span>
+
+            </button>
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-azul"
+                onclick="descargarImagenTabla()">
+
+                <i data-lucide="image"></i>
+
+                <span>Descargar Imagen</span>
+
+            </button>
+
+            <button
+                type="button"
+                class="admin-accion admin-icono-rojo"
+                onclick="descargarPDFAdmin()">
+
+                <i data-lucide="file-text"></i>
+
+                <span>Descargar PDF</span>
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+   <!-- CONFIGURACIÓN Y SEGURIDAD -->
+
+<section class="admin-modulo">
+
+    <h2 class="admin-modulo-titulo">
+
+        <i data-lucide="shield-check"></i>
+
+        CONFIGURACIÓN Y SEGURIDAD
+
+    </h2>
+
+    <details class="admin-zona-peligro">
+
+        <summary>
+
+            <div class="admin-peligro-icono">
+
+                <i data-lucide="shield-alert"></i>
+
+            </div>
+
+            <div class="admin-peligro-identidad">
+
+                <strong>Zona de peligro</strong>
+
+                <small>
+                    Operaciones administrativas irreversibles
+                </small>
+
+            </div>
+
+            <i
+                data-lucide="chevron-down"
+                class="admin-peligro-flecha">
+            </i>
+
+        </summary>
+
+        <div class="admin-peligro-contenido">
+
+            <h3>Reiniciar temporada</h3>
+
+            <p>
+                Esta operación elimina la información
+                de la temporada.
+            </p>
+
+            <div class="admin-peligro-advertencia">
+
+                <i data-lucide="triangle-alert"></i>
+
+                <span>
+                    Realiza una copia de seguridad antes
+                    de continuar. Esta operación no se
+                    puede deshacer desde el administrador.
+                </span>
+
+            </div>
+
+            <button
+                type="button"
+                class="admin-btn-reset"
+                onclick="resetearTodo()">
+
+                <i data-lucide="trash-2"></i>
+
+                Reiniciar temporada
+
+            </button>
+
+        </div>
+
+    </details>
+
+</section> 
 
   </div>
 
@@ -1678,9 +3336,33 @@ async function guardarCapturaAdmin() {
     }
 }
 
- function logout() {
-  sessionStorage.removeItem("admin");
-  window.location.href = "login.html";
+ async function logout() {
+
+    try {
+
+        const res = await fetch("/admin/logout", {
+            method: "POST"
+        });
+
+        if (!res.ok && res.status !== 401) {
+            throw new Error("Error al cerrar sesión.");
+        }
+
+        sessionStorage.removeItem("admin");
+
+        window.location.replace("/login.html");
+
+    } catch (error) {
+
+        console.error(error);
+
+        mostrarToast(
+            "No se pudo cerrar la sesión. Intenta nuevamente.",
+            "error"
+        );
+
+    }
+
 }
 
   function descargarExcelAdmin() {
@@ -2721,148 +4403,311 @@ if (esIOS) {
 
 }
 
-async function crearPartido() {
+function mostrarErrorModalPartido(mensaje = "") {
 
-  const local = document.getElementById('local').value.trim();
-  const visitante = document.getElementById('visitante').value.trim();
-  const fecha = document.getElementById('fecha').value;
-  const jornada = document.getElementById('jornada').value;
-  const liga = document.getElementById('liga').value.trim();
-  const logo_local = document.getElementById('logo_local').value.trim();
-  const logo_visitante = document.getElementById('logo_visitante').value.trim();
-
-  // Validar campos
-  if (!local || !visitante || !fecha) {
-
-    mostrarToast(
-      "Completa equipo local, visitante y fecha.",
-      "aviso"
+    const error = document.getElementById(
+        "errorModalPartido"
     );
 
-    return;
-  }
+    error.textContent = mensaje;
 
-  try {
+    error.style.display =
+        mensaje ? "block" : "none";
 
-    // ==========================================
-    // EDITAR PARTIDO EXISTENTE
-    // ==========================================
+}
 
-    if (editandoId) {
 
-      const res = await fetch(
-        `/admin/partido/${editandoId}`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            local,
-            visitante,
-            fecha,
-            jornada,
-            liga,
-            logo_local,
-            logo_visitante
-          })
-        }
-      );
+// ==========================================
+// MODAL CREAR Y EDITAR PARTIDOS
+// ==========================================
 
-      const data = await res.json();
+function limpiarCamposModalPartido() {
 
-      if (data.ok) {
+    const campos = [
+        "local",
+        "visitante",
+        "fecha",
+        "liga",
+        "logo_local",
+        "logo_visitante"
+    ];
 
-        mostrarToast(
-          "Partido actualizado correctamente.",
-          "exito"
-        );
+    campos.forEach(id => {
 
-        editandoId = null;
-
-        document.getElementById('local').value = '';
-        document.getElementById('visitante').value = '';
-        document.getElementById('fecha').value = '';
-        document.getElementById('liga').value = '';
-        document.getElementById('logo_local').value = '';
-        document.getElementById('logo_visitante').value = '';
-
-        cargarPartidos();
-
-        return;
-
-      } else {
-
-        mostrarToast(
-          "❌ " + (data.error || "No fue posible actualizar el partido."),
-          "error"
-        );
-
-        return;
-      }
-    }
-
-    // ==========================================
-    // CREAR NUEVO PARTIDO
-    // ==========================================
-
-    const res = await fetch('/admin/partidos', {
-
-      method: 'POST',
-
-      headers: {
-        'Content-Type': 'application/json'
-      },
-
-      body: JSON.stringify({
-        local,
-        visitante,
-        fecha,
-        jornada,
-        liga,
-        logo_local,
-        logo_visitante
-      })
+        document.getElementById(id).value = "";
 
     });
 
-    const data = await res.json();
+}
 
-    if (data.ok) {
+function abrirModalPartido(modo = "crear") {
+    mostrarErrorModalPartido();
 
-      mostrarToast(
-        "Partido guardado correctamente.",
-        "exito"
-      );
+    const modal =
+        document.getElementById("modalPartido");
 
-      document.getElementById('local').value = '';
-      document.getElementById('visitante').value = '';
-      document.getElementById('fecha').value = '';
-      document.getElementById('liga').value = '';
-      document.getElementById('logo_local').value = '';
-      document.getElementById('logo_visitante').value = '';
+    const jornada =
+        document.getElementById("jornada").value;
 
-      cargarPartidos();
+    if (modo === "crear") {
+
+        editandoId = null;
+
+        limpiarCamposModalPartido();
+
+        document.getElementById(
+            "tituloModalPartido"
+        ).textContent = "Crear partido";
+
+        document.getElementById(
+            "subtituloModalPartido"
+        ).textContent = "Registro de encuentro deportivo";
+
+        document.getElementById(
+            "textoGuardarPartido"
+        ).textContent = "Guardar partido";
 
     } else {
 
-      mostrarToast(
-        "❌ " + (data.error || "No fue posible guardar el partido."),
-        "error"
-      );
+        document.getElementById(
+            "tituloModalPartido"
+        ).textContent = "Editar partido";
+
+        document.getElementById(
+            "subtituloModalPartido"
+        ).textContent = "Actualizar encuentro deportivo";
+
+        document.getElementById(
+            "textoGuardarPartido"
+        ).textContent = "Guardar cambios";
 
     }
 
-  } catch (err) {
+    document.getElementById(
+        "semanaModalPartido"
+    ).textContent = "Semana " + jornada;
 
-    console.error(err);
+    if (!modal.open) {
 
-    mostrarToast(
-      "❌ Error de comunicación con el servidor.",
-      "error"
+        modal.showModal();
+
+    }
+
+    if (window.lucide) {
+
+        lucide.createIcons();
+
+    }
+
+}
+
+let guardandoPartido = false;
+
+function establecerGuardadoPartido(activo) {
+
+    guardandoPartido = activo;
+
+    const modal = document.getElementById("modalPartido");
+
+    const boton = modal.querySelector(
+        ".modal-partido-guardar"
     );
 
-  }
+    const texto = document.getElementById(
+        "textoGuardarPartido"
+    );
+
+    modal.querySelectorAll("button, input")
+        .forEach(elemento => {
+            elemento.disabled = activo;
+        });
+
+    boton.classList.toggle("guardando", activo);
+
+    texto.textContent = activo
+        ? "Guardando..."
+        : editandoId
+            ? "Guardar cambios"
+            : "Guardar partido";
+
+    const icono = boton.querySelector("svg, i");
+
+    if (icono) {
+
+        const nuevoIcono = document.createElement("i");
+
+        nuevoIcono.setAttribute(
+            "data-lucide",
+            activo ? "loader-circle" : "save"
+        );
+
+        icono.replaceWith(nuevoIcono);
+
+    }
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+}
+
+function cerrarModalPartido() {
+
+    if (guardandoPartido) return;
+
+    const modal = document.getElementById(
+        "modalPartido"
+    );
+
+    if (modal.open) {
+        modal.close();
+    }
+
+    editandoId = null;
+
+    limpiarCamposModalPartido();
+
+    mostrarErrorModalPartido();
+
+}
+
+async function crearPartido() {
+
+    // EVITAR SOLICITUDES SIMULTÁNEAS
+
+    if (guardandoPartido) return;
+
+    mostrarErrorModalPartido();
+
+    const local = document.getElementById("local").value.trim();
+
+    const visitante = document.getElementById("visitante").value.trim();
+
+    const fecha = document.getElementById("fecha").value;
+
+    const jornada = document.getElementById("jornada").value;
+
+    const liga = document.getElementById("liga").value.trim();
+
+    const logo_local = document.getElementById("logo_local").value.trim();
+
+    const logo_visitante = document.getElementById("logo_visitante").value.trim();
+
+
+    // VALIDAR CAMPOS OBLIGATORIOS
+
+    if (!local || !visitante || !fecha) {
+
+        mostrarErrorModalPartido(
+            "Completa equipo local, visitante y fecha."
+        );
+
+        return;
+
+    }
+
+
+    // IDENTIFICAR SI ES CREACIÓN O EDICIÓN
+
+    const idPartido = editandoId;
+
+    const esEdicion = Boolean(idPartido);
+
+    let guardadoCorrectamente = false;
+
+
+    // BLOQUEAR FORMULARIO
+
+    establecerGuardadoPartido(true);
+
+    try {
+
+        const url = esEdicion
+            ? `/admin/partido/${idPartido}`
+            : "/admin/partidos";
+
+        const metodo = esEdicion
+            ? "PUT"
+            : "POST";
+
+        const res = await fetch(url, {
+
+            method: metodo,
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                local,
+                visitante,
+                fecha,
+                jornada,
+                liga,
+                logo_local,
+                logo_visitante
+
+            })
+
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+
+            mostrarErrorModalPartido(
+
+                data.error || (
+
+                    esEdicion
+                        ? "No fue posible actualizar el partido."
+                        : "No fue posible guardar el partido."
+
+                )
+
+            );
+
+            return;
+
+        }
+
+        guardadoCorrectamente = true;
+
+    } catch (err) {
+
+        console.error(err);
+
+        mostrarErrorModalPartido(
+            "No se pudo confirmar el guardado. Verifica la jornada antes de volver a intentarlo."
+        );
+
+    } finally {
+
+        establecerGuardadoPartido(false);
+
+    }
+
+
+    // ACTUALIZAR ADMINISTRADOR
+
+    if (guardadoCorrectamente) {
+
+        cerrarModalPartido();
+
+        mostrarToast(
+
+            esEdicion
+                ? "Partido actualizado correctamente."
+                : "Partido guardado correctamente.",
+
+            "exito"
+
+        );
+
+        cargarPartidos();
+
+    }
 
 }
 
@@ -2929,40 +4774,13 @@ async function cargarEstadoJornada() {
   }
 }
 
-async function abrirPartidos() {
+function abrirPartidos() {
 
-    try {
+    const jornada = document.getElementById("jornada").value;
 
-        const res = await fetch("/admin/jornadas");
-        const data = await res.json();
+    window.location.href =
+        `/partidos.html?jornada=${encodeURIComponent(jornada)}`;
 
-        if (!data.ok || !data.jornadas || data.jornadas.length === 0) {
-            mostrarToast(
-                "No hay una jornada disponible.",
-                "aviso"
-            );
-            return;
-        }
-
-        // La primera es la jornada más reciente
-        const jornadaActual = data.jornadas[0];
-
-        // Actualizar también el select del admin
-        document.getElementById("jornada").value = jornadaActual;
-
-        // Abrir automáticamente la jornada actual
-        window.location.href =
-            `/partidos.html?jornada=${jornadaActual}`;
-
-    } catch (error) {
-
-        console.error(error);
-
-        mostrarToast(
-            "Error al obtener la jornada actual.",
-            "error"
-        );
-    }
 }
 
 async function cargarPartidos() {
@@ -3117,129 +4935,394 @@ if (!confirmar) return;
 
 function editarPartido(id) {
 
-  const partido = window.partidosAdmin.find(
-    p => p.id == id
-  );
-
-  if (!partido) return;
-
-  editandoId = id;
-
-  document.getElementById("local").value =
-    partido.local || "";
-
-  document.getElementById("visitante").value =
-    partido.visitante || "";
-
-  document.getElementById("fecha").value =
-    partido.fecha.substring(0,16);
-
-  document.getElementById("logo_local").value =
-    partido.logo_local || "";
-
-  document.getElementById("logo_visitante").value =
-    partido.logo_visitante || "";
-
-  document.getElementById("liga").value =
-    partido.liga || "";
-
-    document.getElementById("jornada").value =
-    partido.jornada;
-
-  document.getElementById("msg").innerHTML =
-    "✏️ Editando partido #" + id;
-
-  window.scrollTo({
-    top:0,
-    behavior:"smooth"
-  });
-
-}
-
-async function cargarDashboard() {
-
-  const jornada =
-    document.getElementById("jornada").value;
-
-  const bolsaRes =
-    await fetch(`/bolsa?jornada=${jornada}`);
-
-  const bolsa =
-    await bolsaRes.json();
-
-const limiteRes = await fetch(
-    `/limite?jornada=${encodeURIComponent(jornada)}`,
-    {
-        cache: "no-store"
-    }
-);
-
-if (!limiteRes.ok) {
-
-    throw new Error(
-        "No se pudo consultar el estado de la semana."
+    const partido = window.partidosAdmin.find(
+        p => p.id == id
     );
 
+    if (!partido) return;
+
+    editandoId = id;
+
+    document.getElementById("local").value =
+        partido.local || "";
+
+    document.getElementById("visitante").value =
+        partido.visitante || "";
+
+    document.getElementById("fecha").value =
+        partido.fecha
+            ? partido.fecha.substring(0, 16)
+            : "";
+
+    document.getElementById("logo_local").value =
+        partido.logo_local || "";
+
+    document.getElementById("logo_visitante").value =
+        partido.logo_visitante || "";
+
+    document.getElementById("liga").value =
+        partido.liga || "";
+
+    document.getElementById("jornada").value =
+        partido.jornada;
+
+    abrirModalPartido("editar");
+
 }
 
-const limite = await limiteRes.json();
+let solicitudDashboard = 0;
+async function cargarDashboard() {
 
-if (
-    document.getElementById("jornada").value !== jornada
-) {
+    const jornada =
+        document.getElementById("jornada").value;
 
-    return;
+    const dashboard =
+        document.getElementById("dashboardAdmin");
 
-}
+    const solicitudActual = ++solicitudDashboard;
 
-  document.getElementById(
-  "dashboardAdmin"
-).innerHTML = `
+    dashboard.setAttribute("aria-busy", "true");
 
-  <div class="dashboard-top">
-    ${
-      limite.bloqueada
-      ? `🔒 Semana ${jornada} Cerrada`
-      : `🔓 Semana ${jornada} Abierta`
+    dashboard.innerHTML = `
+        <div class="dashboard-cargando">
+            <i data-lucide="loader-circle"></i>
+            <span>Cargando semana ${jornada}...</span>
+        </div>
+    `;
+
+    try {
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+        const [bolsaRes, limiteRes] = await Promise.all([
+
+            fetch(
+                `/bolsa?jornada=${encodeURIComponent(jornada)}`,
+                { cache: "no-store" }
+            ),
+
+            fetch(
+                `/limite?jornada=${encodeURIComponent(jornada)}`,
+                { cache: "no-store" }
+            )
+
+        ]);
+
+        if (!bolsaRes.ok || !limiteRes.ok) {
+
+            throw new Error(
+                "No se pudo consultar la información de la semana."
+            );
+
+        }
+
+        const [bolsa, limite] = await Promise.all([
+
+            bolsaRes.json(),
+            limiteRes.json()
+
+        ]);
+
+        // IGNORAR RESPUESTAS ANTERIORES
+
+        if (
+            solicitudActual !== solicitudDashboard ||
+            document.getElementById("jornada").value !== jornada
+        ) {
+            return;
+        }
+
+        // VALIDAR INFORMACIÓN DEL SERVIDOR
+
+        const valores = [
+
+            bolsa.participantes,
+            bolsa.recaudado,
+            bolsa.primerLugar,
+            bolsa.segundoLugar
+
+        ];
+
+        if (
+            valores.some(valor =>
+                valor === null ||
+                valor === undefined ||
+                valor === "" ||
+                !Number.isFinite(Number(valor))
+            ) ||
+            typeof limite.bloqueada !== "boolean"
+        ) {
+
+            throw new Error(
+                "El servidor devolvió información incompleta."
+            );
+
+        }
+
+    // ESTADO VISUAL DE LA SEMANA
+
+    let estadoTexto = "Abierta";
+    let estadoIcono = "lock-open";
+    let estadoClase = "dashboard-semana-abierta";
+
+    if (limite.tiene_partidos === false) {
+
+        estadoTexto = "Sin partidos";
+        estadoIcono = "calendar-x";
+        estadoClase = "dashboard-semana-sin-partidos";
+
+    } else if (limite.bloqueada) {
+
+        estadoTexto = "Cerrada";
+        estadoIcono = "lock-keyhole";
+        estadoClase = "dashboard-semana-cerrada";
+
     }
-  </div>
 
-  <div class="dashboard-stats">
+    // FORMATO DE IMPORTES
 
-    <div class="dashboard-item">
-      👥 Participantes
-      <b>${bolsa.participantes}</b>
-    </div>
+    const formatoDinero = valor =>
+        "$" + Number(valor).toLocaleString("es-MX", {
+            maximumFractionDigits: 2
+        });
 
-    <div class="dashboard-item">
-      💰 Recaudado
-      <b>$${bolsa.recaudado}</b>
-    </div>
+    // NUEVO DISEÑO DEL DASHBOARD
 
-    <div class="dashboard-item">
-      🥇 Primer Lugar
-      <b>$${Math.round(bolsa.primerLugar)}</b>
-    </div>
+    document.getElementById("dashboardAdmin").innerHTML = `
 
-    ${
-      bolsa.segundoLugar > 0
-      ? `
-      <div class="dashboard-item">
-        🥈 Segundo Lugar
-        <b>$${Math.round(bolsa.segundoLugar)}</b>
-      </div>
-      `
-      : `
-      <div class="dashboard-item">
-        👥 Premio Único
-        <b>Hasta 750 participantes</b>
-      </div>
-      `
+        <div class="dashboard-nuevo-encabezado">
+
+            <div>
+
+                <div class="dashboard-nuevo-etiqueta">
+                    RESUMEN DE JORNADA
+                </div>
+
+                <div class="dashboard-nuevo-semana">
+                    Semana ${jornada}
+                </div>
+
+            </div>
+
+            <div class="dashboard-nuevo-estado ${estadoClase}">
+
+                <i data-lucide="${estadoIcono}"></i>
+
+                <span>${estadoTexto}</span>
+
+            </div>
+
+        </div>
+
+        <div class="dashboard-nuevo-grid">
+
+            <!-- PARTICIPANTES -->
+
+            <div class="dashboard-nueva-tarjeta">
+
+                <div class="dashboard-nuevo-icono dashboard-color-azul">
+
+                    <i data-lucide="users"></i>
+
+                </div>
+
+                <div class="dashboard-nuevo-concepto">
+                    Participantes
+                </div>
+
+                <div class="dashboard-nuevo-valor dashboard-color-azul">
+
+                    ${Number(bolsa.participantes).toLocaleString("es-MX")}
+
+                </div>
+
+                <div class="dashboard-nuevo-nota">
+                    Semana seleccionada
+                </div>
+
+            </div>
+
+            <!-- RECAUDACIÓN -->
+
+            <div class="dashboard-nueva-tarjeta">
+
+                <div class="dashboard-nuevo-icono dashboard-color-verde">
+
+                    <i data-lucide="wallet"></i>
+
+                </div>
+
+                <div class="dashboard-nuevo-concepto">
+                    Recaudado
+                </div>
+
+                <div class="dashboard-nuevo-valor dashboard-color-verde">
+
+                    ${formatoDinero(bolsa.recaudado)}
+
+                </div>
+
+                <div class="dashboard-nuevo-nota">
+                    Pesos mexicanos
+                </div>
+
+            </div>
+
+            <!-- PRIMER LUGAR -->
+
+            <div class="dashboard-nueva-tarjeta">
+
+                <div class="dashboard-nuevo-icono dashboard-color-dorado">
+
+                    <i data-lucide="trophy"></i>
+
+                </div>
+
+                <div class="dashboard-nuevo-concepto">
+                    Primer lugar
+                </div>
+
+                <div class="dashboard-nuevo-valor dashboard-color-dorado">
+
+                    ${formatoDinero(Math.round(bolsa.primerLugar))}
+
+                </div>
+
+                <div class="dashboard-nuevo-nota">
+                    Premio principal
+                </div>
+
+            </div>
+
+            <!-- SEGUNDO LUGAR O PREMIO ÚNICO -->
+
+            ${
+
+                bolsa.segundoLugar > 0
+
+                ? `
+
+                    <div class="dashboard-nueva-tarjeta">
+
+                        <div class="dashboard-nuevo-icono dashboard-color-plata">
+
+                            <i data-lucide="medal"></i>
+
+                        </div>
+
+                        <div class="dashboard-nuevo-concepto">
+                            Segundo lugar
+                        </div>
+
+                        <div class="dashboard-nuevo-valor dashboard-color-plata">
+
+                            ${formatoDinero(Math.round(bolsa.segundoLugar))}
+
+                        </div>
+
+                        <div class="dashboard-nuevo-nota">
+                            Segundo premio
+                        </div>
+
+                    </div>
+
+                `
+
+                : `
+
+                    <div class="dashboard-nueva-tarjeta">
+
+                        <div class="dashboard-nuevo-icono dashboard-color-dorado">
+
+                            <i data-lucide="award"></i>
+
+                        </div>
+
+                        <div class="dashboard-nuevo-concepto">
+                            Modalidad
+                        </div>
+
+                        <div class="dashboard-nuevo-valor dashboard-color-dorado">
+
+                            Premio único
+
+                        </div>
+
+                        <div class="dashboard-nuevo-nota">
+                            Hasta 750 participantes
+                        </div>
+
+                    </div>
+
+                `
+
+            }
+
+        </div>
+
+    `;
+
+    // ACTUALIZAR ICONOS DINÁMICOS
+
+        if (window.lucide) {
+
+            lucide.createIcons();
+
+        }
+
+    } catch (error) {
+
+        if (
+            solicitudActual !== solicitudDashboard ||
+            document.getElementById("jornada").value !== jornada
+        ) {
+            return;
+        }
+
+        console.error("Error del dashboard:", error);
+
+        dashboard.innerHTML = `
+
+            <div class="dashboard-error">
+
+                <i data-lucide="wifi-off"></i>
+
+                <strong>No se pudo cargar la semana ${jornada}</strong>
+
+                <span>
+                    No fue posible consultar la información.
+                    Intenta nuevamente.
+                </span>
+
+                <button
+                    type="button"
+                    onclick="cargarDashboard()">
+
+                    <i data-lucide="refresh-cw"></i>
+
+                    Reintentar
+
+                </button>
+
+            </div>
+
+        `;
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+    } finally {
+
+        if (solicitudActual === solicitudDashboard) {
+
+            dashboard.setAttribute("aria-busy", "false");
+
+        }
+
     }
-
-  </div>
-
-`;
 
 }
 
@@ -3892,53 +5975,224 @@ function volverPanelAdmin() {
 
 
 
-<!-- ==========================================
-     NOTIFICACIONES PERSONALIZADAS
-========================================== -->
-
-<div id="modalPersonalizado" class="modal-personalizado">
-
-  <div class="modal-box">
-
-    <div id="modalIcono" class="modal-icono">⚠️</div>
-
-    <h2 id="modalTitulo">Título</h2>
-
-    <p id="modalMensaje">Mensaje</p>
-
-    <div class="modal-botones">
-
-      <button type="button"
-              id="btnCancelar"
-              class="btn-modal cancelar">
-        Cancelar
-      </button>
-
-      <button type="button"
-              id="btnAceptar"
-              class="btn-modal aceptar">
-        Aceptar
-      </button>
-
-    </div>
-
-  </div>
-
-</div>
-
-<!-- NOTIFICACIONES TEMPORALES -->
-
-<div id="toast" class="toast">
-
-  <span id="toastIcono">✅</span>
-
-  <span id="toastTexto"></span>
-
-</div>
 
 <!-- ARCHIVOS JAVASCRIPT -->
 
 <script src="promociones-admin.js"></script>
+
+<!-- INICIALIZAR ICONOS DEL ADMINISTRADOR -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        if (window.lucide) {
+
+            lucide.createIcons();
+
+        } else {
+
+            console.warn("No se pudieron cargar los iconos Lucide.");
+
+        }
+
+    });
+</script>
+
+<!-- ==========================================
+     MODAL CREAR Y EDITAR PARTIDOS
+=========================================== -->
+
+<dialog id="modalPartido" aria-labelledby="tituloModalPartido">
+
+    <div class="modal-partido-contenido">
+
+        <!-- ENCABEZADO -->
+
+        <div class="modal-partido-header">
+
+            <div class="modal-partido-icono">
+
+                <i data-lucide="calendar-plus"></i>
+
+            </div>
+
+            <div class="modal-partido-identidad">
+
+                <h2 id="tituloModalPartido">
+                    Crear partido
+                </h2>
+
+                <small id="subtituloModalPartido">
+                    Registro de encuentro deportivo
+                </small>
+
+            </div>
+
+            <button
+                type="button"
+                class="modal-partido-cerrar"
+                onclick="cerrarModalPartido()"
+                aria-label="Cerrar ventana">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- SEMANA SELECCIONADA -->
+
+        <div class="modal-partido-semana">
+
+            <i data-lucide="calendar-range"></i>
+
+            <span id="semanaModalPartido">
+                Semana seleccionada
+            </span>
+
+        </div>
+
+
+        <!-- FORMULARIO -->
+
+        <div class="modal-partido-grid">
+
+            <div class="modal-partido-campo">
+
+                <label for="local">
+                    Equipo local
+                </label>
+
+                <input
+                    type="text"
+                    id="local"
+                    placeholder="Equipo local">
+
+            </div>
+
+
+            <div class="modal-partido-campo">
+
+                <label for="visitante">
+                    Equipo visitante
+                </label>
+
+                <input
+                    type="text"
+                    id="visitante"
+                    placeholder="Equipo visitante">
+
+            </div>
+
+
+            <div class="modal-partido-campo">
+
+                <label for="fecha">
+                    Fecha y hora
+                </label>
+
+                <input
+                    type="datetime-local"
+                    id="fecha">
+
+            </div>
+
+
+            <div class="modal-partido-campo">
+
+                <label for="liga">
+                    Liga o competición
+                </label>
+
+                <input
+                    type="text"
+                    id="liga"
+                    placeholder="Ej: Liga MX J13">
+
+            </div>
+
+
+            <div class="modal-partido-campo">
+
+                <label for="logo_local">
+                    URL del logo local
+                </label>
+
+                <input
+                    type="text"
+                    id="logo_local"
+                    placeholder="https://...">
+
+            </div>
+
+
+            <div class="modal-partido-campo">
+
+                <label for="logo_visitante">
+                    URL del logo visitante
+                </label>
+
+                <input
+                    type="text"
+                    id="logo_visitante"
+                    placeholder="https://...">
+
+            </div>
+
+        </div>
+
+        <div
+    id="errorModalPartido"
+    class="modal-partido-error"
+    role="alert">
+</div>
+
+        <!-- BOTONES INFERIORES -->
+
+        <div class="modal-partido-acciones">
+
+            <button
+                type="button"
+                class="modal-partido-cancelar"
+                onclick="cerrarModalPartido()">
+
+                <i data-lucide="x"></i>
+
+                Cancelar
+
+            </button>
+
+            <button
+                type="button"
+                class="modal-partido-guardar"
+                onclick="crearPartido()">
+
+                <i data-lucide="save"></i>
+
+                <span id="textoGuardarPartido">
+                    Guardar partido
+                </span>
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<script>
+
+    document.getElementById("modalPartido")
+        .addEventListener("cancel", function(event) {
+
+            event.preventDefault();
+
+            cerrarModalPartido();
+
+        });
+
+</script>
 
 </body>
 </html>
