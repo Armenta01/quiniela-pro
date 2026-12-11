@@ -178,18 +178,41 @@
      onclick="toggleMenu()">
 </div>
 
-<div class="top-bar">
+<div class="top-bar top-bar-premium">
 
-    <div class="menu-btn" onclick="toggleMenu()">
+    <button type="button"
+            class="menu-btn"
+            onclick="toggleMenu()"
+            aria-label="Abrir menú">
+
         <i data-lucide="menu"></i>
-    </div>
 
-    <button onclick="irTabla()">
-        <i data-lucide="chart-column" class="icono-inline"></i>
-        Ver Tabla
     </button>
 
-    <select id="jornadaSelect" onchange="cambiarJornada()"></select>
+    <button type="button"
+            class="btn-tabla-premium"
+            onclick="irTabla()">
+
+        <i data-lucide="chart-column"></i>
+
+        <span>Ver Tabla</span>
+
+    </button>
+
+    <div class="selector-semana-premium">
+
+        <i data-lucide="calendar-range"
+           class="icono-calendario-premium"></i>
+
+        <select id="jornadaSelect"
+                onchange="cambiarJornada()"
+                aria-label="Seleccionar semana">
+        </select>
+
+        <i data-lucide="chevron-down"
+           class="flecha-selector-premium"></i>
+
+    </div>
 
 </div>
 

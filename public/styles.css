@@ -6927,3 +6927,149 @@ body {
 .usuario-campo > svg {
     color: #f5c451;
 }
+
+/* ==========================================
+   BARRA PRINCIPAL PREMIUM - EL INGE
+========================================== */
+
+#contenido .top-bar-premium {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) minmax(135px, 1fr);
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 520px;
+    margin: 14px auto;
+    padding: 0 12px;
+    box-sizing: border-box;
+}
+
+/* BOTÓN MENÚ */
+
+#contenido .top-bar-premium .menu-btn {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    margin: 0 !important;
+    padding: 0;
+    background: #1b2b45 !important;
+    border: 1px solid #40516b;
+    border-radius: 12px;
+    color: #f5c451;
+    box-shadow: none;
+}
+
+#contenido .top-bar-premium .menu-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* BOTÓN VER TABLA */
+
+#contenido .btn-tabla-premium {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    margin: 0 !important;
+    padding: 0 8px;
+    background: linear-gradient(
+        135deg, #ffe08a, #f5c451, #dca83e
+    ) !important;
+    border: 1px solid #ffe08a;
+    border-radius: 12px;
+    color: #142038 !important;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(245,196,81,.15);
+    cursor: pointer;
+}
+
+#contenido .btn-tabla-premium svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+
+#contenido .btn-tabla-premium:hover {
+    filter: brightness(1.08);
+}
+
+/* SELECTOR DE SEMANAS */
+
+#contenido .selector-semana-premium {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+#contenido .selector-semana-premium select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 46px;
+    margin: 0 !important;
+    padding: 0 28px 0 32px;
+    background: #1b2b45;
+    border: 1px solid #40516b;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#contenido .selector-semana-premium select option {
+    background: #1b2b45;
+    color: #ffffff;
+}
+
+#contenido .selector-semana-premium svg {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 17px;
+    height: 17px;
+    color: #f5c451;
+    pointer-events: none;
+}
+
+.icono-calendario-premium {
+    left: 10px;
+}
+
+.flecha-selector-premium {
+    right: 8px;
+}
+
+/* AL SELECCIONAR UN CONTROL */
+
+#contenido .top-bar-premium button:focus-visible,
+#contenido .top-bar-premium select:focus-visible {
+    outline: 2px solid #f5c451;
+    outline-offset: 2px;
+}
+
+/* AJUSTE PARA CELULARES PEQUEÑOS */
+
+@media (max-width: 380px) {
+
+    #contenido .top-bar-premium {
+        grid-template-columns: 44px minmax(0, 1fr) minmax(125px, 1fr);
+        gap: 8px;
+        padding: 0 10px;
+    }
+
+    #contenido .btn-tabla-premium,
+    #contenido .selector-semana-premium select {
+        font-size: 12px;
+    }
+
+}
