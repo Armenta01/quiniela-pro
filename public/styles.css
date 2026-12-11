@@ -7075,14 +7075,17 @@ body {
 }
 
 /* ==========================================
-   ANIMACIÓN DE REDES SOCIALES
+   REDES SOCIALES ANIMADAS - EL INGE
 ========================================== */
+
+#socialFloat {
+    transition: opacity .18s ease,
+                visibility .18s ease;
+}
 
 #socialFloat .social-btn {
     animation: flotarRedSocial 2.8s ease-in-out infinite;
 }
-
-/* Movimiento alternado */
 
 #socialFloat .whatsapp {
     animation-delay: 0s;
@@ -7096,6 +7099,8 @@ body {
     animation-delay: .70s;
 }
 
+/* MOVIMIENTO FLOTANTE */
+
 @keyframes flotarRedSocial {
 
     0%, 100% {
@@ -7108,20 +7113,44 @@ body {
 
 }
 
-/* Efecto al pasar el cursor */
+/* EFECTO AL PASAR EL CURSOR */
 
-#socialFloat .social-btn:hover,
-#socialFloat .social-btn:focus-visible {
-    animation: none;
-    transform: scale(1.12);
+@media (hover: hover) {
+
+    #socialFloat .social-btn:hover {
+        animation: none;
+        transform: scale(1.12);
+    }
+
 }
 
-/* Respetar preferencias de movimiento */
+/* TAMAÑO PARA CELULARES */
+
+@media (max-width: 600px) {
+
+    #socialFloat {
+        right: 10px;
+        gap: 9px;
+    }
+
+    #socialFloat .social-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
+    }
+
+}
+
+/* ACCESIBILIDAD */
 
 @media (prefers-reduced-motion: reduce) {
 
     #socialFloat .social-btn {
         animation: none;
+    }
+
+    #socialFloat {
+        transition: none;
     }
 
 }
