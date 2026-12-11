@@ -245,8 +245,9 @@
     id="btnAgregarQuiniela"
     class="btn-agregar-quiniela"
     onclick="agregarQuiniela()">
-    ➕ Agregar quiniela
-  </button>
+    <i data-lucide="circle-plus" class="icono-inline"></i>
+    Agregar quiniela
+</button>
 
   <p class="agregar-ayuda">
     ¿Quieres jugar varias? Agrégalas aquí.
@@ -317,31 +318,45 @@
 </section>
 
 <div class="usuario-box">
-  <input id="usuario"
-         maxlength="15"
-         placeholder="👤 Escribe tu nombre">
+    <div class="usuario-campo">
+
+        <i data-lucide="user-round"></i>
+
+        <input id="usuario"
+               maxlength="15"
+               placeholder="Escribe tu nombre">
+
+    </div>
 </div>
 
 <div class="usuario-box">
-  <input id="telefono"
-         maxlength="10"
-         inputmode="numeric"
-         placeholder="📱 WhatsApp">
+    <div class="usuario-campo">
+
+        <i data-lucide="smartphone"></i>
+
+        <input id="telefono"
+               maxlength="10"
+               inputmode="numeric"
+               placeholder="WhatsApp">
+
+    </div>
 </div>
 
 <button id="btnGuardar"
         class="btn-main"
         onclick="guardarTodo()">
-  Guardar Quiniela
+    <i data-lucide="save" class="icono-inline"></i>
+    Guardar Quiniela
 </button>
 
 <button
-  type="button"
-  id="btnGuardarMultiples"
-  class="btn-guardar-multiples"
-  onclick="guardarMultiples()"
-  hidden>
-  📲 Guardar y enviar todas
+    type="button"
+    id="btnGuardarMultiples"
+    class="btn-guardar-multiples"
+    onclick="guardarMultiples()"
+    hidden>
+    <i data-lucide="send" class="icono-inline"></i>
+    Guardar y enviar todas
 </button>
 
 <div class="acciones-quiniela">

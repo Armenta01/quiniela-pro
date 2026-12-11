@@ -6829,3 +6829,33 @@ body {
     height: 30px;
     stroke-width: 2.5;
 }
+
+/* ICONOS DE LOS CAMPOS DE REGISTRO */
+
+.usuario-campo {
+    position: relative;
+    width: 300px;
+    max-width: 90%;
+}
+
+.usuario-campo > svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+.usuario-campo input {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 42px;
+    padding-right: 42px;
+}
+
+.usuario-campo:focus-within > svg {
+    color: #f5c451;
+}
