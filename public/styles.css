@@ -6859,3 +6859,53 @@ body {
 .usuario-campo:focus-within > svg {
     color: #f5c451;
 }
+
+/* ==========================================
+   ICONOS PROFESIONALES TOP 4
+========================================== */
+
+#top4 h3 svg {
+    width: 26px;
+    height: 26px;
+    color: #facc15;
+}
+
+.top4-posicion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+}
+
+.top4-posicion svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 1.8;
+}
+
+.top4-numero {
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+/* Primer lugar */
+.top4-card.top1 .top4-posicion {
+    color: #facc15;
+}
+
+/* Segundo lugar */
+.top4-card.top2 .top4-posicion {
+    color: #cbd5e1;
+}
+
+/* Tercer lugar */
+.top4-card.top3 .top4-posicion {
+    color: #d97706;
+}
+
+/* Cuarto lugar */
+.top4-card.top4 .top4-posicion {
+    color: #60a5fa;
+}

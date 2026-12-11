@@ -2,6 +2,26 @@ let jornadaActual = 1;
 let quinielaCerrada = false;
 let enviandoQuiniela = false;
 
+function actualizarBotonIcono(boton, nombreIcono, texto) {
+
+    if (!boton) return;
+
+    const icono = document.createElement("i");
+
+    icono.setAttribute("data-lucide", nombreIcono);
+    icono.className = "icono-inline";
+
+    boton.replaceChildren(
+        icono,
+        document.createTextNode(" " + texto)
+    );
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+}
+
 async function obtenerJornadaActual() {
   const res = await fetch('/jornada-actual');
   const data = await res.json();
@@ -80,8 +100,11 @@ async function cambiarJornada() {
   quinielasAgregadas = [];
   editandoQuiniela = null;
 
-  document.getElementById("btnAgregarQuiniela").textContent =
-    "➕ Agregar quiniela";
+  actualizarBotonIcono(
+    document.getElementById("btnAgregarQuiniela"),
+    "circle-plus",
+    "Agregar quiniela"
+);
 
   await mostrarMisQuinielas();
 
@@ -106,34 +129,34 @@ async function cambiarJornada() {
 // 🔥 ESTADO PARTIDO
 function getEstadoPartido(fechaStr) {
 
-  const ahora = new Date();
+    const ahora = new Date();
 
-  // convertir "2026-06-03 12:45" a fecha válida
-  const partidoFecha = new Date(fechaStr.replace(" ", "T"));
+    const partidoFecha = new Date(fechaStr.replace(" ", "T"));
 
-  const diffMin = (ahora - partidoFecha) / 60000;
+    const diffMin = (ahora - partidoFecha) / 60000;
 
-  if (diffMin > 100) {
+    if (diffMin > 100) {
+        return {
+            texto: "FINALIZADO",
+            clase: "finalizado",
+            icono: "lock-keyhole"
+        };
+    }
+
+    if (diffMin >= 0) {
+        return {
+            texto: "EN VIVO",
+            clase: "envivo",
+            icono: "radio"
+        };
+    }
+
     return {
-      texto: "FINALIZADO",
-      clase: "finalizado",
-      icono: "🔒"
+        texto: "PRÓXIMO",
+        clase: "futuro",
+        icono: "calendar-days"
     };
-  }
 
-  if (diffMin >= 0) {
-    return {
-      texto: "EN VIVO",
-      clase: "envivo",
-      icono: "🔴"
-    };
-  }
-
-  return {
-    texto: "PRÓXIMO",
-    clase: "futuro",
-    icono: "📅"
-  };
 }
 // ==========================================
 // 🎨 COLORES DINÁMICOS POR EQUIPO
@@ -291,9 +314,10 @@ cont.innerHTML += `
       "
     >
 
-      <div class="estado ${estado.clase}">
-        ${estado.icono} ${estado.texto}
-      </div>
+     <div class="estado ${estado.clase}">
+        <i data-lucide="${estado.icono}" class="icono-inline"></i>
+        ${estado.texto}
+    </div>
 
       <div class="match">
 
@@ -356,11 +380,13 @@ cont.innerHTML += `
       <div class="meta">
 
         <div class="hora">
-          ⏰ ${fechaFormateada} · ${horaFormateada}
+          <i data-lucide="clock" class="icono-inline"></i>
+            ${fechaFormateada} · ${horaFormateada}
         </div>
 
         <div class="liga">
-          🏆 ${p.liga || "Liga MX"}
+          <i data-lucide="trophy" class="icono-inline"></i>
+          ${p.liga || "Liga MX"}
         </div>
 
       </div>
@@ -368,7 +394,12 @@ cont.innerHTML += `
     </div>
 `;
 
-  });
+   });
+
+  if (window.lucide) {
+      lucide.createIcons();
+  }
+
 }
 
 async function verTablaCompleta(jornada) {
@@ -714,7 +745,7 @@ enviandoQuiniela = true;
 
 if (btn) {
     btn.disabled = true;
-    btn.textContent = "📲 Abriendo WhatsApp...";
+   actualizarBotonIcono(btn, "smartphone", "Abriendo WhatsApp..."); 
 }
 
     const res = await fetch('/guardar', {
@@ -736,7 +767,7 @@ if (btn) {
 
 if (btn) {
     btn.disabled = false;
-    btn.textContent = "Guardar Quiniela";
+    actualizarBotonIcono(btn, "save", "Guardar Quiniela");
 }
 
     mostrarMensaje(
@@ -850,7 +881,7 @@ setTimeout(() => {
 
 if (btn) {
     btn.disabled = false;
-    btn.textContent = "Guardar Quiniela";
+    actualizarBotonIcono(btn, "save", "Guardar Quiniela");
 }
 
 }, 3000);
@@ -862,7 +893,7 @@ if (btn) {
 
 if (btn) {
     btn.disabled = false;
-    btn.textContent = "Guardar Quiniela";
+    actualizarBotonIcono(btn, "save", "Guardar Quiniela");
 }
 
     console.error(err);
@@ -932,58 +963,39 @@ async function cargarTop4() {
     const data = await res.json();
 
     const cont = document.getElementById("top4");
-
     if (!cont) return;
 
     cont.innerHTML = `
-        <h3>🏆 TOP 4</h3>
+        <h3>
+            <i data-lucide="trophy"></i>
+            TOP 4
+        </h3>
     `;
 
     data.forEach((u, i) => {
 
         const posicion = i + 1;
 
-        const clases = [
-            "top1",
-            "top2",
-            "top3",
-            "top4"
-        ];
+        const clases = ["top1", "top2", "top3", "top4"];
 
         const clasePosicion = clases[i] || "top4";
-
-        const medallas = [
-            "🥇",
-            "🥈",
-            "🥉",
-            "🏅"
-        ];
-
-        const medal = medallas[i] || "🏅";
 
         let detallesHTML = "";
 
         if (Array.isArray(u.detalles)) {
 
-            detallesHTML = u.detalles.map(d => {
-
-                return `
-                    <span
-                        class="top4-dot ${d}"
-                        title="${d}">
-                    </span>
-                `;
-
-            }).join("");
+            detallesHTML = u.detalles.map(d => `
+                <span class="top4-dot ${d}" title="${d}"></span>
+            `).join("");
 
         }
 
         cont.innerHTML += `
-
             <div class="top4-card ${clasePosicion}">
 
-                <div class="top4-posicion">
-                    ${medal}
+                <div class="top4-posicion" title="Lugar ${posicion}">
+                    <i data-lucide="medal"></i>
+                    <span class="top4-numero">${posicion}°</span>
                 </div>
 
                 <div class="top4-info">
@@ -1003,10 +1015,13 @@ async function cargarTop4() {
                 </div>
 
             </div>
-
         `;
 
     });
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
 
 }
 
@@ -1062,17 +1077,26 @@ async function checkBloqueo(datos = null) {
 
     const estado = document.getElementById("estadoQuiniela");
 
-    if (estado) {
+    const claseEstado = quinielaCerrada
+    ? "estado closed"
+    : "estado open";
 
-        estado.innerText = quinielaCerrada
-            ? "🔒 Quiniela cerrada"
-            : "🟢 Quiniela abierta";
+if (estado && (
+    estado.className !== claseEstado ||
+    !estado.firstElementChild
+)) {
 
-        estado.className = quinielaCerrada
-            ? "estado closed"
-            : "estado open";
+    estado.className = claseEstado;
 
+    estado.innerHTML = quinielaCerrada
+        ? '<i data-lucide="lock-keyhole" class="icono-inline"></i> Quiniela cerrada'
+        : '<i data-lucide="lock-open" class="icono-inline"></i> Quiniela abierta';
+
+    if (window.lucide) {
+        lucide.createIcons();
     }
+
+}
 
     const bloqueado =
         quinielaCerrada ||
@@ -1429,168 +1453,171 @@ async function mostrarRankingPopup() {
 
 async function cargarBolsa(jornada) {
 
-  const res = await fetch(`/bolsa?jornada=${jornada}`);
-  const bolsa = await res.json();
+    const res = await fetch(`/bolsa?jornada=${jornada}`);
+    const bolsa = await res.json();
 
-  const r = await fetch(`/limite?jornada=${jornada}`);
-  const limite = await r.json();
+    const r = await fetch(`/limite?jornada=${jornada}`);
+    const limite = await r.json();
 
-  const jornadaCerrada = limite.bloqueada;
+    const jornadaCerrada = limite.bloqueada;
 
-  // ===========================
-  // SI YA TERMINÓ LA JORNADA
-  // ===========================
-  if (bolsa.jornadaTerminada && bolsa.campeones.length > 0) {
-    const nombres = bolsa.campeones
-  .map(c => `<div class="nombre-campeon">👑 ${c.nombre}</div>`)
-  .join("<br>");
+    const icono = nombre =>
+        `<i data-lucide="${nombre}" class="icono-inline"></i>`;
 
-const titulo =
-    bolsa.campeones.length === 1
-        ? `🏆 CAMPEÓN SEMANA ${jornada}`
-        : `🏆 CAMPEONES SEMANA ${jornada}`;
+    // JORNADA TERMINADA
 
-let premios = "";
+    if (bolsa.jornadaTerminada && bolsa.campeones.length > 0) {
 
-if (bolsa.segundoLugar === 0) {
+        const nombres = bolsa.campeones
+            .map(c => `
+                <div class="nombre-campeon">
+                    ${icono("crown")} ${c.nombre}
+                </div>
+            `)
+            .join("<br>");
 
-    premios = `
-        💰 <strong>Premio ganado</strong>
+        const titulo = bolsa.campeones.length === 1
+            ? `${icono("trophy")} CAMPEÓN SEMANA ${jornada}`
+            : `${icono("trophy")} CAMPEONES SEMANA ${jornada}`;
 
-        <br>
+        let premios = "";
 
-        <span class="premio-campeon">
-            $${Math.round(bolsa.primerLugar)} MXN
-        </span>
-    `;
+        if (bolsa.segundoLugar === 0) {
 
-} else {
+            premios = `
+                ${icono("wallet")} <strong>Premio ganado</strong>
+                <br>
+                <span class="premio-campeon">
+                    $${Math.round(bolsa.primerLugar)} MXN
+                </span>
+            `;
 
-    premios = `
-        🥇 1er Lugar:
-        <strong>$${Math.round(bolsa.primerLugar)} MXN</strong>
+        } else {
 
-        <br>
+            premios = `
+                ${icono("medal")} 1er Lugar:
+                <strong>$${Math.round(bolsa.primerLugar)} MXN</strong>
+                <br>
+                ${icono("medal")} 2do Lugar:
+                <strong>$${Math.round(bolsa.segundoLugar)} MXN</strong>
+            `;
 
-        🥈 2do Lugar:
-        <strong>$${Math.round(bolsa.segundoLugar)} MXN</strong>
-    `;
+        }
 
-}
+        const mensaje = bolsa.campeones.length === 1
+            ? `${icono("party-popper")} ¡Muchas felicidades al campeón!`
+            : `${icono("party-popper")} ¡Muchas felicidades a los campeones!`;
 
-const mensaje =
-    bolsa.campeones.length === 1
-        ? "🎉 ¡Muchas felicidades al campeón!"
-        : "🎉 ¡Muchas felicidades a los campeones!";
+        document.getElementById("bolsaInfo").innerHTML = `
+            <div class="bolsa-box">
 
-document.getElementById("bolsaInfo").innerHTML = `
-<div class="bolsa-box">
+                <div class="bolsa-titulo">
+                    ${titulo}
+                </div>
 
-    <div class="bolsa-titulo">
-        ${titulo}
-    </div>
+                <div class="premios">
+                    ${premios}
+                    ${mensaje}
+                    <br>
+                    ${nombres}
+                </div>
 
-    <div class="premios">
-
-        ${premios}
-
-
-        ${mensaje}
-
-        <br>
-
-        ${nombres}
-
-    </div>
-
-</div>
-`;
-
-  }
-
-  // ===========================
-  // JORNADA ABIERTA
-  // ===========================
-  else {
-
-    let contenido = "";
-
-// 🔒 Jornada cerrada (partidos en curso)
-if (jornadaCerrada) {
-
-  contenido = `
-      <div class="mensaje-juego">
-
-     <strong>¡MUCHA SUERTE A TODOS LOS PARTICIPANTES!</strong>
-
-    <br>
-
-    🏆 Los resultados y la tabla de posiciones
-    se actualizarán conforme finalicen los partidos.
-
-</div>
-  `;
-
-}
-
-// 🟢 Jornada abierta
-else if (bolsa.bolsaPremios < 2500) {
-
-      contenido = `
-       <br>
-        🔥 <span class="bolsa-creciendo">
-      <strong>¡Bolsa acumulada en crecimiento!</strong>
-          </span>
-          <br><br>
-
-          👑 <strong>¡El próximo campeón puede ser tú!</strong>
-          <br>
-          🏆 No dejes pasar la oportunidad de competir y ganar.
-         
-      `;
-
-    } else if (bolsa.segundoLugar === 0) {
-
-      contenido = `
-        🥇 1er Lugar:
-        <strong>$${Math.round(bolsa.primerLugar)} MXN</strong>
-
-        <br><br>
-
-        👤 Premio único
-        <br>
-        (Hasta 750 participantes)
-      `;
+            </div>
+        `;
 
     } else {
 
-      contenido = `
-        🥇 1er Lugar:
-        <strong>$${Math.round(bolsa.primerLugar)} MXN</strong>
+        let contenido = "";
 
-        <br><br>
+        // JORNADA CERRADA
 
-        🥈 2do Lugar:
-        <strong>$${Math.round(bolsa.segundoLugar)} MXN</strong>
-      `;
+        if (jornadaCerrada) {
+
+            contenido = `
+                <div class="mensaje-juego">
+
+                    <strong>¡MUCHA SUERTE A TODOS LOS PARTICIPANTES!</strong>
+
+                    <br>
+
+                    ${icono("trophy")} Los resultados y la tabla de posiciones
+                    se actualizarán conforme finalicen los partidos.
+
+                </div>
+            `;
+
+        } else if (bolsa.bolsaPremios < 2500) {
+
+            contenido = `
+                <br>
+
+                ${icono("trending-up")}
+                <span class="bolsa-creciendo">
+                    <strong>¡Bolsa acumulada en crecimiento!</strong>
+                </span>
+
+                <br><br>
+
+                ${icono("crown")}
+                <strong>¡El próximo campeón puede ser tú!</strong>
+
+                <br>
+
+                ${icono("trophy")}
+                No dejes pasar la oportunidad de competir y ganar.
+            `;
+
+        } else if (bolsa.segundoLugar === 0) {
+
+            contenido = `
+                ${icono("medal")} 1er Lugar:
+                <strong>$${Math.round(bolsa.primerLugar)} MXN</strong>
+
+                <br><br>
+
+                ${icono("user-round")} Premio único
+
+                <br>
+                (Hasta 750 participantes)
+            `;
+
+        } else {
+
+            contenido = `
+                ${icono("medal")} 1er Lugar:
+                <strong>$${Math.round(bolsa.primerLugar)} MXN</strong>
+
+                <br><br>
+
+                ${icono("medal")} 2do Lugar:
+                <strong>$${Math.round(bolsa.segundoLugar)} MXN</strong>
+            `;
+
+        }
+
+        document.getElementById("bolsaInfo").innerHTML = `
+            <div class="bolsa-box">
+
+                <div class="bolsa-titulo">
+
+                    ${jornadaCerrada
+                        ? `${icono("calendar-days")} SEMANA ${jornada} EN JUEGO`
+                        : `${icono("trophy")} PREMIOS SEMANA ${jornada}`}
+
+                </div>
+
+                <div class="premios">
+                    ${contenido}
+                </div>
+
+            </div>
+        `;
 
     }
 
-    document.getElementById("bolsaInfo").innerHTML = `
-      <div class="bolsa-box">
-
-        <div class="bolsa-titulo">
-          ${jornadaCerrada ? `⚽ SEMANA ${jornada} EN JUEGO` : `🏆 PREMIOS SEMANA ${jornada}`}
-        </div>
-
-        <div class="premios">
-          ${contenido}
-        </div>
-
-      </div>
-    `;
-
-  }
+    if (window.lucide) {
+        lucide.createIcons();
+    }
 
 }
 
@@ -2055,8 +2082,11 @@ async function agregarQuiniela() {
     limpiarCamposPartidos();
     await mostrarMisQuinielas(partidos);
 
-    document.getElementById("btnAgregarQuiniela").textContent =
-      "➕ Agregar quiniela";
+    actualizarBotonIcono(
+    document.getElementById("btnAgregarQuiniela"),
+    "circle-plus",
+    "Agregar quiniela"
+);
 
   } catch (error) {
     mostrarErrorQuiniela(error.message);
@@ -2078,8 +2108,11 @@ async function editarQuiniela(indice) {
   restaurarMarcadores(quinielasAgregadas[indice]);
   editandoQuiniela = indice;
 
-  document.getElementById("btnAgregarQuiniela").textContent =
-    "💾 Actualizar quiniela";
+  actualizarBotonIcono(
+    document.getElementById("btnAgregarQuiniela"),
+    "save",
+    "Actualizar quiniela"
+);
 
   document.getElementById("partidos")
     .scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2106,10 +2139,11 @@ async function eliminarQuiniela(indice) {
     editandoQuiniela--;
   }
 
-  document.getElementById("btnAgregarQuiniela").textContent =
-    editandoQuiniela === null
-      ? "➕ Agregar quiniela"
-      : "💾 Actualizar quiniela";
+  actualizarBotonIcono(
+    document.getElementById("btnAgregarQuiniela"),
+    editandoQuiniela === null ? "circle-plus" : "save",
+    editandoQuiniela === null ? "Agregar quiniela" : "Actualizar quiniela"
+);
 
   await mostrarMisQuinielas();
   mostrarToast("Quiniela eliminada", "🗑️");
@@ -2155,7 +2189,11 @@ if (precioElemento) {
   // 🎁 Consultar promoción disponible
   await actualizarPromocionDisponible(cantidad);
 
-  boton.textContent = `📲 Guardar y enviar ${cantidad} quiniela${cantidad === 1 ? "" : "s"}`;
+  actualizarBotonIcono(
+    boton,
+    "send",
+    `Guardar y enviar ${cantidad} quiniela${cantidad === 1 ? "" : "s"}`
+);
 
   if (!cantidad) {
     lista.innerHTML = "";
@@ -2384,7 +2422,7 @@ const todas = quinielasAgregadas.map(q =>
 
     enviandoMultiples = true;
     boton.disabled = true;
-    boton.textContent = "⏳ Guardando quinielas...";
+    actualizarBotonIcono(boton, "loader-circle", "Guardando quinielas...");
 
     const res = await fetch("/guardar-multiples", {
       method: "POST",
@@ -2441,8 +2479,11 @@ const todas = quinielasAgregadas.map(q =>
     limpiarCamposPartidos();
     await mostrarMisQuinielas(partidos);
 
-    document.getElementById("btnAgregarQuiniela").textContent =
-      "➕ Agregar quiniela";
+    actualizarBotonIcono(
+    document.getElementById("btnAgregarQuiniela"),
+    "circle-plus",
+    "Agregar quiniela"
+);
 
     mostrarToast("¡Quinielas registradas! Abriendo WhatsApp", "✅");
 
@@ -2477,7 +2518,7 @@ const todas = quinielasAgregadas.map(q =>
     enviandoMultiples = false;
     boton.disabled = quinielaCerrada;
     if (!quinielaCerrada && quinielasAgregadas.length) {
-      boton.textContent = "📲 Guardar y enviar todas";
+    actualizarBotonIcono(boton, "send", "Guardar y enviar todas");  
     }
   }
 }
