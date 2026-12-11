@@ -7073,3 +7073,55 @@ body {
     }
 
 }
+
+/* ==========================================
+   ANIMACIÓN DE REDES SOCIALES
+========================================== */
+
+#socialFloat .social-btn {
+    animation: flotarRedSocial 2.8s ease-in-out infinite;
+}
+
+/* Movimiento alternado */
+
+#socialFloat .whatsapp {
+    animation-delay: 0s;
+}
+
+#socialFloat .facebook {
+    animation-delay: .35s;
+}
+
+#socialFloat .instagram {
+    animation-delay: .70s;
+}
+
+@keyframes flotarRedSocial {
+
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+
+    50% {
+        transform: translateY(-5px) scale(1.05);
+    }
+
+}
+
+/* Efecto al pasar el cursor */
+
+#socialFloat .social-btn:hover,
+#socialFloat .social-btn:focus-visible {
+    animation: none;
+    transform: scale(1.12);
+}
+
+/* Respetar preferencias de movimiento */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #socialFloat .social-btn {
+        animation: none;
+    }
+
+}
