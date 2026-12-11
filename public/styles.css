@@ -6812,3 +6812,20 @@ body {
     vertical-align: middle;
     color: #ffd700;
 }
+
+/* ICONOS GENERALES DE QUINIELAS */
+
+.icono-inline {
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.2em;
+    margin-right: 4px;
+    stroke-width: 2;
+    flex-shrink: 0;
+}
+
+.menu-btn svg {
+    width: 30px;
+    height: 30px;
+    stroke-width: 2.5;
+}

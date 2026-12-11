@@ -180,15 +180,16 @@
 
 <div class="top-bar">
 
-  <div class="menu-btn" onclick="toggleMenu()">
-    ☰
-  </div>
+    <div class="menu-btn" onclick="toggleMenu()">
+        <i data-lucide="menu"></i>
+    </div>
 
-  <button onclick="irTabla()">
-    📊 Ver Tabla
-  </button>
+    <button onclick="irTabla()">
+        <i data-lucide="chart-column" class="icono-inline"></i>
+        Ver Tabla
+    </button>
 
-  <select id="jornadaSelect" onchange="cambiarJornada()"></select>
+    <select id="jornadaSelect" onchange="cambiarJornada()"></select>
 
 </div>
 
@@ -345,18 +346,19 @@
 
 <div class="acciones-quiniela">
 
-  <button class="btn-limpiar"
-          onclick="limpiarPronosticos()">
-    🗑️ Limpiar
-  </button>
+    <button class="btn-limpiar"
+            onclick="limpiarPronosticos()">
+        <i data-lucide="trash-2" class="icono-inline"></i>
+        Limpiar
+    </button>
 
-  <button class="btn-random"
-          onclick="generarAleatorio()">
-    🎲 Aleatorio
-  </button>
+    <button class="btn-random"
+            onclick="generarAleatorio()">
+        <i data-lucide="dice-5" class="icono-inline"></i>
+        Aleatorio
+    </button>
 
 </div>
-
 
 
 <div id="top4"></div>
