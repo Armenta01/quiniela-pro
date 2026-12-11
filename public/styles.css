@@ -6778,3 +6778,37 @@ body {
     font-size: 14px;
   }
 }
+
+
+/* ==========================================
+   ICONOS DEL MENÚ PRINCIPAL
+========================================== */
+
+.menu-lateral {
+    overflow-y: auto;
+}
+
+.menu-lateral a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.menu-lateral a > svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: #f5c451;
+    stroke-width: 1.8;
+}
+
+.menu-lateral a > span {
+    min-width: 0;
+}
+
+.menu-header span svg {
+    width: 26px;
+    height: 26px;
+    vertical-align: middle;
+    color: #ffd700;
+}

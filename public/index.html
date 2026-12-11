@@ -44,6 +44,8 @@
       content="https://quinielasinge.com/banner.jpg">
 
   <link rel="stylesheet" href="styles.css">
+  <!-- ICONOS PROFESIONALES LUCIDE -->
+<script src="https://unpkg.com/lucide@latest"></script>
 
   <link rel="icon" type="image/png" href="/logo.png">
   <link rel="apple-touch-icon" href="/logo.png">
@@ -120,47 +122,54 @@
   <img src="banner.jpg" alt="Quinielas El Inge">
 </div>
 
-
 <div id="menuLateral" class="menu-lateral">
 
-  <div class="menu-header">
-     MENÚ
-    <span onclick="toggleMenu()">✕</span>
-  </div>
+    <div class="menu-header">
+        MENÚ
+        <span onclick="toggleMenu()">
+            <i data-lucide="x"></i>
+        </span>
+    </div>
 
-<!-- 🏆 NUEVA MODALIDAD LIGUILLA -->
-<a href="/liguilla.html">
-    Liguilla El Inge
-</a>
+    <a href="/liguilla.html">
+        <i data-lucide="trophy"></i>
+        <span>Liguilla El Inge</span>
+    </a>
 
-<a href="/mis-quinielas.html">
-    Mis quinielas
-</a>
+    <a href="/mis-quinielas.html">
+        <i data-lucide="clipboard-list"></i>
+        <span>Mis quinielas</span>
+    </a>
 
+    <a href="/como-jugar.html">
+        <i data-lucide="book-open"></i>
+        <span>Cómo Jugar</span>
+    </a>
 
-<a href="/como-jugar.html">
-   Cómo Jugar
-</a>
+    <a href="/metodos-pago.html">
+        <i data-lucide="wallet"></i>
+        <span>Métodos de Pago</span>
+    </a>
 
-<a href="/metodos-pago.html">
-     Métodos de Pago
-</a>
+    <a href="/historial.html">
+        <i data-lucide="medal"></i>
+        <span>Historial de Campeones</span>
+    </a>
 
- <a href="/historial.html">
-     Historial de Campeones
-  </a>
+    <a href="/estadisticas.html">
+        <i data-lucide="chart-no-axes-column-increasing"></i>
+        <span>Estadísticas</span>
+    </a>
 
-<a href="/estadisticas.html">
-   Estadísticas
-</a>
+    <a href="/salon-fama.html">
+        <i data-lucide="award"></i>
+        <span>Salón de la Fama</span>
+    </a>
 
-<a href="/salon-fama.html">
-   Salón de la Fama
-</a>
-
-  <a href="/reglamento.html">
-     Reglamento
-  </a>
+    <a href="/reglamento.html">
+        <i data-lucide="file-text"></i>
+        <span>Reglamento</span>
+    </a>
 
 </div>
 
@@ -479,6 +488,14 @@
 <script src="app.js"></script>
 <script src="ui.js"></script>
 <script src="promociones-popup.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    });
+</script>
 
 </body>
 </html>
