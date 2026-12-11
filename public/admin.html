@@ -4840,7 +4840,50 @@ async function cargarPartidos() {
   }
 }
 
-cargarPartidos();
+document.addEventListener("DOMContentLoaded", async () => {
+
+    const selector = document.getElementById("jornada");
+
+    selector.disabled = true;
+
+    try {
+
+        const res = await fetch("/jornada-actual", {
+            cache: "no-store"
+        });
+
+        if (!res.ok) {
+            throw new Error("No se pudo consultar la semana actual.");
+        }
+
+        const data = await res.json();
+
+        const jornada = String(data.jornada);
+
+        if (!Array.from(selector.options).some(opcion => opcion.value === jornada)) {
+            throw new Error("La semana actual no está disponible.");
+        }
+
+        selector.value = jornada;
+
+    } catch (error) {
+
+        console.error(error);
+
+        mostrarToast(
+            "No se pudo detectar la semana actual. Selecciónala manualmente.",
+            "aviso"
+        );
+
+    } finally {
+
+        selector.disabled = false;
+
+        cargarPartidos();
+
+    }
+
+});
 
 
 async function guardarResultado(id) {
