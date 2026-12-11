@@ -2,6 +2,7 @@ const jornadaSelect = document.getElementById("jornadaSelect");
 const tabla = document.getElementById("tablaQuinielas");
 const buscador = document.getElementById("buscar");
 let filtroCobranzaActual = "todos";
+let fechaCierreCobranza = null;
 
 const modal = document.getElementById("modalEstado");
 const modalTitulo = document.getElementById("modalTitulo");
@@ -51,46 +52,125 @@ async function cargarJornadas() {
 }
 
 // ==========================================
+// OBTENER CIERRE OFICIAL DE LA JORNADA
+// ==========================================
+
+async function obtenerCierreCobranza(jornada) {
+
+    try {
+
+        const resp = await fetch(
+            `/limite?jornada=${encodeURIComponent(jornada)}`,
+            { cache: "no-store" }
+        );
+
+        if (!resp.ok) {
+            return null;
+        }
+
+        const data = await resp.json();
+
+        if (!data.limite) {
+            return null;
+        }
+
+        const fecha = new Date(data.limite);
+
+        if (!Number.isFinite(fecha.getTime())) {
+            return null;
+        }
+
+        return fecha.toISOString();
+
+    } catch (error) {
+
+        console.error(
+            "Error al consultar el cierre:",
+            error
+        );
+
+        return null;
+
+    }
+
+}
+
+// ==========================================
 // CALCULAR PRIORIDAD DE COBRANZA
 // ==========================================
 
-function obtenerPrioridadCobranza(fechaEnvio) {
+function obtenerPrioridadCobranza(fechaCierre) {
 
-    const fecha = new Date(fechaEnvio);
+    const cierre = new Date(fechaCierre);
 
-    if (!fechaEnvio || !Number.isFinite(fecha.getTime())) {
+    if (
+        !fechaCierre ||
+        !Number.isFinite(cierre.getTime())
+    ) {
+
         return {
-            nivel: "normal",
+            nivel: "sinCierre",
             etiqueta: "Pendiente",
-            tiempo: "Fecha no disponible"
+            tiempo: "Sin fecha de cierre"
         };
+
     }
 
-    const horas = Math.max(
-        0,
-        (Date.now() - fecha.getTime()) / 3600000
-    );
+    const diferencia = cierre.getTime() - Date.now();
 
-    const dias = Math.floor(horas / 24);
-    const horasRestantes = Math.floor(horas % 24);
+    const vencido = diferencia <= 0;
 
-    let tiempo;
+    const minutosTotales = vencido
+        ? Math.floor(Math.abs(diferencia) / 60000)
+        : Math.ceil(diferencia / 60000);
 
-    if (horas < 1) {
+    const horasTotales = minutosTotales / 60;
 
-        tiempo = "Hace menos de 1 hora";
+    const dias = Math.floor(minutosTotales / 1440);
+    const horas = Math.floor((minutosTotales % 1440) / 60);
+    const minutos = minutosTotales % 60;
 
-    } else if (horas < 24) {
+    let duracion;
 
-        tiempo = `Hace ${Math.floor(horas)} h`;
+    if (dias > 0) {
+
+        duracion = `${dias} d`;
+
+        if (horas > 0) {
+            duracion += ` y ${horas} h`;
+        }
+
+    } else if (horas > 0) {
+
+        duracion = `${horas} h`;
+
+        if (minutos > 0) {
+            duracion += ` y ${minutos} min`;
+        }
 
     } else {
 
-        tiempo = `Hace ${dias} d y ${horasRestantes} h`;
+        duracion = `${minutos} min`;
 
     }
 
-    if (horas >= 48) {
+    // JORNADA CERRADA
+    if (vencido) {
+
+        return {
+            nivel: "vencido",
+            etiqueta: "Vencido",
+            tiempo: minutosTotales === 0
+                ? "Recién cerrado"
+                : `${duracion} de atraso`
+        };
+
+    }
+
+    const tiempo = `Falta: ${duracion}`;
+
+    // ÚLTIMAS 2 HORAS
+    if (diferencia <= 2 * 3600000) {
 
         return {
             nivel: "urgente",
@@ -100,7 +180,8 @@ function obtenerPrioridadCobranza(fechaEnvio) {
 
     }
 
-    if (horas >= 24) {
+    // ENTRE 2 Y 12 HORAS
+    if (diferencia <= 12 * 3600000) {
 
         return {
             nivel: "atrasado",
@@ -110,14 +191,25 @@ function obtenerPrioridadCobranza(fechaEnvio) {
 
     }
 
+    // ENTRE 12 Y 24 HORAS
+    if (diferencia <= 24 * 3600000) {
+
+        return {
+            nivel: "normal",
+            etiqueta: "Pendiente",
+            tiempo
+        };
+
+    }
+
+    // MÁS DE 24 HORAS
     return {
-        nivel: "normal",
+        nivel: "anticipado",
         etiqueta: "Pendiente",
         tiempo
     };
 
 }
-
 // ==========================================
 // RECORDATORIO DE COBRANZA POR WHATSAPP
 // ==========================================
@@ -196,6 +288,69 @@ function enviarRecordatorioCobranza(q, jornada) {
 
 }
 
+// ==========================================
+// APLICAR COLORES DEL SEMÁFORO
+// ==========================================
+
+function aplicarColorCobranza(fila, prioridad) {
+
+    const etiqueta = fila.querySelector(".estado");
+    const tiempo = fila.querySelector(".tiempoCobranza");
+
+    fila.classList.remove(
+        "filaAnticipada",
+        "filaAtrasada",
+        "filaUrgente",
+        "filaVencida",
+        "filaSinCierre"
+    );
+
+    if (etiqueta) {
+
+        etiqueta.classList.remove(
+            "estadoAnticipado",
+            "estadoAtrasado",
+            "estadoUrgente",
+            "estadoVencido",
+            "estadoSinCierre"
+        );
+
+        etiqueta.textContent = prioridad.etiqueta;
+
+    }
+
+    const colores = {
+
+        anticipado: ["filaAnticipada", "estadoAnticipado"],
+
+        atrasado: ["filaAtrasada", "estadoAtrasado"],
+
+        urgente: ["filaUrgente", "estadoUrgente"],
+
+        vencido: ["filaVencida", "estadoVencido"],
+
+        sinCierre: ["filaSinCierre", "estadoSinCierre"]
+
+    };
+
+    const clases = colores[prioridad.nivel];
+
+    if (clases) {
+
+        fila.classList.add(clases[0]);
+
+        etiqueta?.classList.add(clases[1]);
+
+    }
+
+    if (tiempo) {
+
+        tiempo.textContent = prioridad.tiempo;
+
+    }
+
+}
+
 // ===============================
 // CARGAR QUINIELAS
 // ===============================
@@ -204,8 +359,26 @@ async function cargarQuinielas(jornada){
 
     try{
 
-        const resp = await fetch(`/admin/estado-quinielas?jornada=${jornada}`);
-        const data = await resp.json();
+        const [resp, cierre] = await Promise.all([
+
+    fetch(`/admin/estado-quinielas?jornada=${jornada}`),
+
+    obtenerCierreCobranza(jornada)
+
+]);
+
+if (!resp.ok) {
+    throw new Error("No se pudieron cargar las quinielas.");
+}
+
+const data = await resp.json();
+
+// Evitar mostrar información de otra jornada.
+if (String(jornadaSelect.value) !== String(jornada)) {
+    return;
+}
+
+fechaCierreCobranza = cierre;
 
         tabla.innerHTML = "";
 
@@ -288,13 +461,13 @@ document.getElementById("totalRecaudado").textContent =
 
             const fila = document.createElement("tr");
             
-            fila.dataset.fechaEnvio = q.fecha_envio || "";
+            fila.dataset.fechaCierre = fechaCierreCobranza || "";
 
             const fecha = new Date(q.fecha_envio);
 
             const estado = q.estado_pago.trim().toLowerCase();
 
-      const prioridad = obtenerPrioridadCobranza(q.fecha_envio);
+      const prioridad = obtenerPrioridadCobranza(fechaCierreCobranza);
 
 if (estado === "pagado") {
 
@@ -304,19 +477,7 @@ if (estado === "pagado") {
 
     fila.classList.add("filaPendiente");
 
-    if (prioridad.nivel === "atrasado") {
-
-        fila.classList.add("filaAtrasada");
-
-    }
-
-    if (prioridad.nivel === "urgente") {
-
-        fila.classList.add("filaUrgente");
-
-    }
-
-}      
+}
 
 
 const importeCompra = q.compra_id != null
@@ -475,6 +636,12 @@ const importeEliminar = esPromocion
 `;
 
             tabla.appendChild(fila);
+
+            if (estado === "pendiente") {
+
+    aplicarColorCobranza(fila, prioridad);
+
+}
 
 
             // Activar recordatorio de cobranza.
@@ -769,62 +936,23 @@ jornadaSelect.addEventListener("change",()=>{
 
 function actualizarSemaforoCobranza() {
 
-    const filas = tabla.querySelectorAll("tr.filaPendiente");
+    const filas = tabla.querySelectorAll(
+        "tr.filaPendiente"
+    );
 
     filas.forEach(fila => {
 
         const prioridad = obtenerPrioridadCobranza(
-            fila.dataset.fechaEnvio
+            fila.dataset.fechaCierre
         );
 
-        const etiqueta = fila.querySelector(".estado");
-        const tiempo = fila.querySelector(".tiempoCobranza");
-
-        // Limpiar colores anteriores.
-        fila.classList.remove(
-            "filaAtrasada",
-            "filaUrgente"
-        );
-
-        if (etiqueta) {
-
-            etiqueta.classList.remove(
-                "estadoAtrasado",
-                "estadoUrgente"
-            );
-
-            etiqueta.textContent = prioridad.etiqueta;
-
-        }
-
-        // Aplicar la prioridad actual.
-        if (prioridad.nivel === "atrasado") {
-
-            fila.classList.add("filaAtrasada");
-
-            etiqueta?.classList.add("estadoAtrasado");
-
-        } else if (prioridad.nivel === "urgente") {
-
-            fila.classList.add("filaUrgente");
-
-            etiqueta?.classList.add("estadoUrgente");
-
-        }
-
-        // Actualizar el tiempo transcurrido.
-        if (tiempo) {
-
-            tiempo.textContent = prioridad.tiempo;
-
-        }
+        aplicarColorCobranza(fila, prioridad);
 
     });
 
     aplicarFiltrosCobranza();
 
 }
-
 // ==========================================
 // FILTROS RÁPIDOS DE COBRANZA
 // ==========================================
@@ -865,9 +993,13 @@ function aplicarFiltrosCobranza() {
 
 } else if (filtroCobranzaActual === "urgente") {
 
-    coincideEstado =
-        esPendiente &&
-        fila.classList.contains("filaUrgente");
+    coincideEstado = esPendiente && (
+
+        fila.classList.contains("filaUrgente") ||
+
+        fila.classList.contains("filaVencida")
+
+    );
 
 }
 

@@ -1112,6 +1112,58 @@ table td .tiempoCobranza {
 
 }
 
+/* ==========================================
+   SEMÁFORO SEGÚN CIERRE DE JORNADA
+========================================== */
+
+/* AZUL: MÁS DE 24 HORAS */
+
+tr.filaPendiente.filaAnticipada {
+    background: #eff6ff !important;
+    border-left: 8px solid #2563eb !important;
+}
+
+.estado.pendiente.estadoAnticipado {
+    background: #2563eb !important;
+    color: #ffffff !important;
+}
+
+.filaAnticipada .tiempoCobranza {
+    color: #1d4ed8 !important;
+}
+
+/* MORADO: JORNADA CERRADA */
+
+tr.filaPendiente.filaVencida {
+    background: #faf0ff !important;
+    border-left: 8px solid #9333ea !important;
+}
+
+.estado.pendiente.estadoVencido {
+    background: #9333ea !important;
+    color: #ffffff !important;
+}
+
+.filaVencida .tiempoCobranza {
+    color: #7e22ce !important;
+}
+
+/* GRIS: SIN FECHA DE CIERRE */
+
+tr.filaPendiente.filaSinCierre {
+    background: #f1f5f9 !important;
+    border-left: 8px solid #64748b !important;
+}
+
+.estado.pendiente.estadoSinCierre {
+    background: #64748b !important;
+    color: #ffffff !important;
+}
+
+.filaSinCierre .tiempoCobranza {
+    color: #64748b !important;
+}
+
 </style>
 
 </head>
