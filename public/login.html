@@ -1,338 +1,748 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="/logo.png">
-<link rel="stylesheet" href="styles.css">
-<title>Admin Login</title>
 
-<style>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-}
+    <link rel="icon" type="image/png" href="/logo.png">
 
-body{
-  min-height:100vh;
-  display:flex;
-  justify-content:center;
-  align-items:center;
+    <title>Acceso administrativo | Quinielas El Inge</title>
 
-  font-family:Arial, Helvetica, sans-serif;
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-  background:
-  linear-gradient(
-    135deg,
-    #020617,
-    #08122e,
-    #0f172a
-  );
+    <style>
 
-  color:white;
-}
+        * {
+            box-sizing: border-box;
+        }
 
-.box{
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
 
-  width:420px;
-  padding:40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
 
-  background:rgba(255,255,255,.06);
+            padding: 24px 16px;
 
-  border:1px solid rgba(255,255,255,.08);
+            background:
+                radial-gradient(
+                    ellipse at top,
+                    #203455 0%,
+                    transparent 55%
+                ),
+                linear-gradient(
+                    145deg,
+                    #070e1e,
+                    #0f172a
+                );
 
-  backdrop-filter:blur(12px);
+            color: #e2e8f0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
 
-  border-radius:25px;
+        /* CONTENEDOR PRINCIPAL */
 
-  box-shadow:
-    0 0 30px rgba(0,0,0,.35),
-    0 0 50px rgba(255,215,0,.08);
+        .login-contenedor {
+            width: 100%;
+            max-width: 420px;
+        }
 
-  animation:fade .4s ease;
-}
+        .login-card {
+            padding: 28px;
 
-.logo{
-  width:180px;
-  display:block;
-  margin:0 auto 20px;
-  filter: drop-shadow(0 0 15px rgba(255,215,0,.4));
-}
+            border: 1px solid #354661;
+            border-radius: 24px;
 
-h1{
-  text-align:center;
-  margin-bottom:25px;
-  font-size:40px;
-}
+            background: linear-gradient(
+                145deg,
+                #1a2940,
+                #111c30
+            );
 
-.subtitle{
-  text-align:center;
-  color:#cbd5e1;
-  margin-bottom:25px;
-}
+            box-shadow: 0 20px 60px rgba(0,0,0,.40);
 
-input{
+            animation: entradaLogin .35s ease-out;
+        }
 
-  width:100%;
-  height:50px;
+        @keyframes entradaLogin {
 
-  padding:0 16px;
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
 
-  margin-bottom:15px;
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
 
-  box-sizing:border-box;
+        }
 
-  border:1px solid rgba(148,163,184,.18);
-  border-radius:14px;
+        /* ENCABEZADO */
 
-  background:linear-gradient(
-    145deg,
-    #25344d,
-    #1b2940
-  );
+        .login-header {
+            text-align: center;
+        }
 
-  color:white;
+        .login-logo {
+            display: block;
+            width: 104px;
+            max-width: 100%;
+            height: auto;
 
-  font-family:Arial, Helvetica, sans-serif;
-  font-size:17px;
-  font-weight:600;
+            margin: 0 auto 12px;
 
-  outline:none;
+            filter: drop-shadow(
+                0 0 14px rgba(245,196,81,.18)
+            );
+        }
 
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.04),
-    0 5px 15px rgba(0,0,0,.25);
+        .login-marca {
+            margin: 0 0 16px;
+            color: #f5c451;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: .7px;
+        }
 
-  transition:
-    border .25s ease,
-    box-shadow .25s ease,
-    transform .20s ease,
-    background .25s ease;
-}
+        .login-header h1 {
+            margin: 0 0 7px;
+            color: #ffffff;
+            font-size: 23px;
+        }
 
-input::placeholder{
-  color:#94a3b8;
-  opacity:1;
-}
+        .login-header p {
+            margin: 0;
+            color: #a8b6ca;
+            font-size: 13px;
+            line-height: 1.5;
+        }
 
-input:focus{
+        /* FORMULARIO */
 
-  border-color:#2563eb;
+        .login-form {
+            display: grid;
+            gap: 16px;
 
-  background:linear-gradient(
-    145deg,
-    #2b3d59,
-    #1d2d46
-  );
+            margin-top: 22px;
+            padding-top: 20px;
 
-  box-shadow:
-    0 0 0 3px rgba(37,99,235,.15),
-    0 8px 20px rgba(0,0,0,.30);
+            border-top: 1px solid #30415e;
+        }
 
-  transform:translateY(-1px);
-}
+        .login-campo label {
+            display: block;
+            margin: 0 0 7px;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 700;
+        }
 
-button{
+        .login-input {
+            position: relative;
+        }
 
-  width:100%;
+        .login-input input {
+            width: 100%;
+            min-width: 0;
+            height: 48px;
 
-  padding:16px;
+            padding: 0 44px;
 
-  border:none;
+            border: 1px solid #40516b;
+            border-radius: 12px;
 
-  border-radius:12px;
+            color: #ffffff;
+            background: #0f192c;
 
-  background:#22c55e;
+            font: inherit;
+            font-size: 16px;
 
-  color:white;
+            outline: none;
 
-  font-size:22px;
+            transition:
+                border-color .2s,
+                box-shadow .2s;
+        }
 
-  font-weight:bold;
+        .login-input input::placeholder {
+            color: #94a3b8;
+        }
 
-  cursor:pointer;
+        .login-input input:focus {
+            border-color: #f5c451;
+            box-shadow:
+                0 0 0 3px rgba(245,196,81,.12);
+        }
 
-  transition:.3s;
-}
+        .login-icono {
+            position: absolute;
+            top: 50%;
+            left: 14px;
 
-button:hover{
+            transform: translateY(-50%);
 
-  transform:translateY(-2px);
+            width: 19px;
+            height: 19px;
 
-  box-shadow:
-  0 0 20px rgba(34,197,94,.7);
+            color: #f5c451;
+            pointer-events: none;
+        }
 
-}
+        /* MOSTRAR CONTRASEÑA */
 
-.footer{
+        .login-ver {
+            position: absolute;
+            right: 3px;
+            top: 50%;
 
-  text-align:center;
+            transform: translateY(-50%);
 
-  margin-top:20px;
+            display: grid;
+            place-items: center;
 
-  color:#94a3b8;
+            width: 40px;
+            height: 42px;
 
-  font-size:15px;
-}
+            padding: 0;
+            border: 0;
 
-@keyframes fade{
-  from{
-    opacity:0;
-    transform:translateY(20px);
-  }
+            background: transparent;
+            color: #94a3b8;
 
-  to{
-    opacity:1;
-    transform:translateY(0);
-  }
-}
+            cursor: pointer;
+        }
 
-</style>
+        .login-ver svg {
+            width: 19px;
+            height: 19px;
+        }
+
+        .login-ver:hover {
+            color: #f5c451;
+        }
+
+        /* MENSAJES DE ERROR */
+
+        .login-error {
+            padding: 11px 12px;
+
+            border: 1px solid #8f3745;
+            border-radius: 10px;
+
+            background: rgba(239,68,68,.09);
+            color: #fda4af;
+
+            font-size: 13px;
+            line-height: 1.5;
+
+            overflow-wrap: anywhere;
+        }
+
+        .login-error[hidden] {
+            display: none;
+        }
+
+        /* BOTÓN DE ACCESO */
+
+        .login-boton {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+
+            width: 100%;
+            min-height: 48px;
+
+            border: 1px solid #ffe08a;
+            border-radius: 12px;
+
+            background: linear-gradient(
+                135deg,
+                #ffe08a,
+                #f5c451,
+                #dca83e
+            );
+
+            color: #111c32;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 800;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 5px 16px rgba(245,196,81,.14);
+
+            transition:
+                filter .2s,
+                transform .2s;
+        }
+
+        .login-boton svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .login-boton:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .login-boton:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .login-boton:focus-visible,
+        .login-ver:focus-visible,
+        .login-volver:focus-visible {
+            outline: 2px solid #f5c451;
+            outline-offset: 3px;
+        }
+
+        /* ANIMACIÓN AL INICIAR SESIÓN */
+
+        .login-boton.cargando svg {
+            animation: girarLogin 1s linear infinite;
+        }
+
+        @keyframes girarLogin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* SEGURIDAD Y REGRESO */
+
+        .login-seguridad,
+        .login-volver {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .login-seguridad {
+            margin: 18px 0 0;
+            color: #94a3b8;
+        }
+
+        .login-seguridad svg {
+            width: 16px;
+            height: 16px;
+            color: #4ade80;
+            flex-shrink: 0;
+        }
+
+        .login-volver {
+            margin-top: 18px;
+            padding-top: 16px;
+
+            border-top: 1px solid #30415e;
+
+            color: #a8b6ca;
+            text-decoration: none;
+        }
+
+        .login-volver svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .login-volver:hover {
+            color: #f5c451;
+        }
+
+        .login-footer {
+            margin-top: 16px;
+            text-align: center;
+            color: #8492a9;
+            font-size: 12px;
+        }
+
+        /* ADAPTACIÓN PARA CELULARES */
+
+        @media (max-width: 480px) {
+
+            .login-card {
+                padding: 22px;
+                border-radius: 20px;
+            }
+
+            .login-logo {
+                width: 90px;
+            }
+
+            .login-header h1 {
+                font-size: 21px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+
+        }
+
+    </style>
+
 </head>
 
 <body>
 
-<div class="box">
+    <main class="login-contenedor">
 
- <img src="logo.png" class="logo">
+        <section class="login-card">
 
-  <input id="user" placeholder="👤 Usuario">
+            <!-- ENCABEZADO -->
 
-  <input
-    id="pass"
-    type="password"
-    placeholder="🔒 Contraseña"
-  >
+            <header class="login-header">
 
-  <button onclick="login()">
-    Entrar
-  </button>
+                <img src="/logo.png"
+                     alt="Quinielas El Inge"
+                     class="login-logo">
 
-  <div class="footer">
-    Quinielas El Inge © 2026
-  </div>
+                <div class="login-marca">
+                    QUINIELAS EL INGE
+                </div>
 
-</div>
+                <h1>Acceso administrativo</h1>
 
+                <p>
+                    Ingresa tus credenciales para continuar.
+                </p>
 
-<script>
+            </header>
 
-async function login() {
+            <!-- FORMULARIO -->
 
-  try {
+            <form id="formLogin"
+                  class="login-form"
+                  method="post"
+                  action="/admin/login"
+                  novalidate>
 
-    const user = document.getElementById("user").value.trim();
-    const password = document.getElementById("pass").value.trim();
+                <div class="login-campo">
 
-    // Validar campos
-    if (!user || !password) {
+                    <label for="user">Usuario</label>
 
-      mostrarMensaje(
-        "Campos incompletos",
-        "Debes escribir el usuario y la contraseña.",
-        "⚠️"
-      );
+                    <div class="login-input">
 
-      return;
-    }
+                        <i data-lucide="user-round"
+                           class="login-icono"
+                           aria-hidden="true"></i>
 
-    const res = await fetch('/admin/login', {
-      method:'POST',
-      headers:{
-        'Content-Type':'application/json'
-      },
-      body:JSON.stringify({user,password})
-    });
+                        <input
+                            id="user"
+                            name="user"
+                            placeholder="Ingresa tu usuario"
+                            autocomplete="username"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            required>
 
-    const data = await res.json();
+                    </div>
 
-    if(data.ok){
+                </div>
 
-      const expiracion =
-      Date.now() + (60 * 60 * 1000);
+                <div class="login-campo">
 
-      sessionStorage.setItem("admin","true");
-      localStorage.setItem("expira",expiracion);
+                    <label for="pass">Contraseña</label>
 
-      window.location.href="admin.html";
+                    <div class="login-input">
 
-    }else{
+                        <i data-lucide="lock-keyhole"
+                           class="login-icono"
+                           aria-hidden="true"></i>
 
-       mostrarMensaje(
-        "Acceso denegado",
-        data.error || "Usuario o contraseña incorrectos.",
-        "❌"
-    );
+                        <input
+                            id="pass"
+                            name="password"
+                            type="password"
+                            placeholder="Ingresa tu contraseña"
+                            autocomplete="current-password"
+                            required>
 
-    }
+                        <button
+                            type="button"
+                            id="verPass"
+                            class="login-ver"
+                            aria-label="Mostrar contraseña"
+                            aria-pressed="false"
+                            title="Mostrar contraseña">
 
-  } catch(err){
+                            <i data-lucide="eye"
+                               aria-hidden="true"></i>
 
-    console.error(err);
+                        </button>
 
-    mostrarMensaje(
-        "Error",
-        "No fue posible conectar con el servidor.",
-        "⚠️"
-    );
+                    </div>
 
-  }
+                </div>
 
-}
+                <div id="errorLogin"
+                     class="login-error"
+                     role="alert"
+                     hidden>
+                </div>
 
-</script>
+                <button
+                    type="submit"
+                    id="btnLogin"
+                    class="login-boton">
 
-<!-- MODAL -->
+                    <i data-lucide="log-in"
+                       aria-hidden="true"></i>
 
-<div id="modalPersonalizado" class="modal-overlay">
+                    <span>Iniciar sesión</span>
 
-    <div class="modal">
+                </button>
 
-        <div id="modalIcono" class="modal-icono">⚠️</div>
+            </form>
 
-        <h2 id="modalTitulo">Título</h2>
+            <div class="login-seguridad">
 
-        <p id="modalMensaje">Mensaje</p>
+                <i data-lucide="shield-check"></i>
 
-        <input
-            id="modalInput"
-            type="password"
-            class="modal-input"
-            placeholder="Contraseña..."
-            style="display:none;">
+                Acceso exclusivo para administradores
 
-        <div class="modal-botones">
+            </div>
 
-            <button
-                id="btnCancelar"
-                class="btn-modal cancelar">
-                Cancelar
-            </button>
+            <a href="/" class="login-volver">
 
-            <button
-                id="btnAceptar"
-                class="btn-modal aceptar">
-                Aceptar
-            </button>
+                <i data-lucide="arrow-left"></i>
 
-        </div>
+                Volver a la página principal
 
-    </div>
+            </a>
 
-</div>
+        </section>
 
-<!-- TOAST -->
+        <footer class="login-footer">
+            Quinielas El Inge © 2026
+        </footer>
 
-<div id="toast" class="toast">
+    </main>
 
-    <span id="toastIcono">✅</span>
+    <script>
 
-    <span id="toastTexto"></span>
+        const formLogin =
+            document.getElementById("formLogin");
 
-</div>
+        const campoUser =
+            document.getElementById("user");
 
-<script src="ui.js"></script>
+        const campoPass =
+            document.getElementById("pass");
+
+        const btnLogin =
+            document.getElementById("btnLogin");
+
+        const errorLogin =
+            document.getElementById("errorLogin");
+
+        const verPass =
+            document.getElementById("verPass");
+
+        let iniciandoSesion = false;
+
+        function actualizarIconosLogin() {
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+
+        }
+
+        // MOSTRAR Y OCULTAR CONTRASEÑA
+
+        verPass.addEventListener("click", () => {
+
+            const mostrar =
+                campoPass.type === "password";
+
+            campoPass.type =
+                mostrar ? "text" : "password";
+
+            const etiqueta = mostrar
+                ? "Ocultar contraseña"
+                : "Mostrar contraseña";
+
+            verPass.setAttribute(
+                "aria-label", etiqueta
+            );
+
+            verPass.setAttribute(
+                "aria-pressed", String(mostrar)
+            );
+
+            verPass.title = etiqueta;
+
+            verPass.innerHTML =
+                '<i data-lucide="' +
+                (mostrar ? "eye-off" : "eye") +
+                '" aria-hidden="true"></i>';
+
+            actualizarIconosLogin();
+
+        });
+
+        // MOSTRAR ERROR
+
+        function mostrarErrorLogin(mensaje) {
+
+            errorLogin.textContent = mensaje;
+            errorLogin.hidden = false;
+
+        }
+
+        // INDICADOR DE CARGA
+
+        function estadoLogin(cargando) {
+
+            btnLogin.disabled = cargando;
+
+            btnLogin.classList.toggle(
+                "cargando", cargando
+            );
+
+            formLogin.setAttribute(
+                "aria-busy", String(cargando)
+            );
+
+            btnLogin.innerHTML = cargando
+
+                ? '<i data-lucide="loader-circle"></i><span>Verificando...</span>'
+
+                : '<i data-lucide="log-in"></i><span>Iniciar sesión</span>';
+
+            actualizarIconosLogin();
+
+        }
+
+        // INICIAR SESIÓN
+
+        async function login() {
+
+            if (iniciandoSesion) return;
+
+            errorLogin.hidden = true;
+
+            const user = campoUser.value.trim();
+
+            const password = campoPass.value.trim();
+
+            if (!user || !password) {
+
+                mostrarErrorLogin(
+                    "Debes escribir el usuario y la contraseña."
+                );
+
+                (!user ? campoUser : campoPass).focus();
+
+                return;
+
+            }
+
+            iniciandoSesion = true;
+
+            estadoLogin(true);
+
+            let accesoCorrecto = false;
+
+            try {
+
+                const res = await fetch("/admin/login", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        user,
+                        password
+                    })
+
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.ok) {
+
+                    const expiracion =
+                        Date.now() + 60 * 60 * 1000;
+
+                    sessionStorage.setItem(
+                        "admin", "true"
+                    );
+
+                    localStorage.setItem(
+                        "expira", expiracion
+                    );
+
+                    accesoCorrecto = true;
+
+                    window.location.href = "admin.html";
+
+                } else {
+
+                    mostrarErrorLogin(
+                        data.error ||
+                        "Usuario o contraseña incorrectos."
+                    );
+
+                }
+
+            } catch (err) {
+
+                console.error(err);
+
+                mostrarErrorLogin(
+                    "No fue posible conectar con el servidor."
+                );
+
+            } finally {
+
+                if (!accesoCorrecto) {
+
+                    iniciandoSesion = false;
+
+                    estadoLogin(false);
+
+                }
+
+            }
+
+        }
+
+        // PERMITIR INICIAR SESIÓN CON ENTER
+
+        formLogin.addEventListener("submit", event => {
+
+            event.preventDefault();
+
+            login();
+
+        });
+
+        actualizarIconosLogin();
+
+    </script>
+
 </body>
 </html>
