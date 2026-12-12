@@ -1,77 +1,1099 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
+
 <head>
-  <title>🏆 Historial</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="icon" type="image/png" href="/logo.png">
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Historial de Campeones | Quinielas El Inge</title>
+
+<link rel="icon" type="image/png" href="/logo.png">
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+
+  font-family:Arial, Helvetica, sans-serif;
+
+  background:radial-gradient(
+    ellipse at top,
+    #172c49,
+    #0b162d 45%,
+    #070e1c
+  );
+
+  color:#e2e8f0;
+}
+
+/* CONTENEDOR */
+
+.contenedor{
+  width:100%;
+  max-width:850px;
+  margin:auto;
+  padding:20px;
+}
+
+/* ENCABEZADO */
+
+.encabezado{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.marca{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.marca img{
+  width:52px;
+  height:52px;
+  object-fit:contain;
+}
+
+.marca span{
+  color:#f5c451;
+  font-size:17px;
+  font-weight:800;
+}
+
+.btn-inicio{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+
+  padding:12px 16px;
+
+  background:#19283e;
+  border:1px solid #354661;
+  border-radius:12px;
+
+  color:#f5c451;
+  text-decoration:none;
+  font-weight:bold;
+
+  transition:.25s;
+}
+
+.btn-inicio:hover{
+  border-color:#f5c451;
+  background:#25344d;
+}
+
+.btn-inicio svg{
+  width:19px;
+  height:19px;
+}
+
+/* BANNER */
+
+.banner img{
+  display:block;
+  width:100%;
+
+  border-radius:18px;
+  border:1px solid #354661;
+
+  box-shadow:0 8px 25px rgba(0,0,0,.3);
+}
+
+/* PRESENTACIÓN */
+
+.presentacion{
+  text-align:center;
+  padding:32px 10px 28px;
+}
+
+.icono-principal{
+  width:82px;
+  height:82px;
+
+  display:grid;
+  place-items:center;
+
+  margin:0 auto 18px;
+
+  background:rgba(245,196,81,.09);
+  border:1px solid rgba(245,196,81,.35);
+
+  border-radius:24px;
+  color:#f5c451;
+
+  box-shadow:0 0 30px rgba(245,196,81,.1);
+}
+
+.icono-principal svg{
+  width:43px;
+  height:43px;
+  stroke-width:1.7;
+}
+
+.presentacion h1{
+  margin:0 0 12px;
+
+  color:#f5c451;
+  font-size:clamp(25px,5vw,35px);
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.presentacion p{
+  margin:0;
+  color:#a8b6ca;
+  font-size:15px;
+  line-height:1.6;
+}
+
+/* RESUMEN HISTÓRICO */
+
+.resumen{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:28px;
+}
+
+.resumen-card{
+
+  --acento:#60a5fa;
+
+  padding:22px 15px;
+
+  background:linear-gradient(
+    145deg,
+    #1a2940,
+    #142137
+  );
+
+  border:1px solid #354661;
+  border-top:3px solid var(--acento);
+  border-radius:17px;
+
+  text-align:center;
+
+  box-shadow:0 6px 18px rgba(0,0,0,.2);
+}
+
+.resumen-card.dorado{
+  --acento:#f5c451;
+}
+
+.resumen-icono{
+  display:grid;
+  place-items:center;
+
+  width:48px;
+  height:48px;
+
+  margin:0 auto 12px;
+
+  color:var(--acento);
+  background:rgba(148,163,184,.08);
+
+  border-radius:12px;
+}
+
+.resumen-icono svg{
+  width:26px;
+  height:26px;
+}
+
+.resumen-numero{
+  color:var(--acento);
+
+  font-size:35px;
+  font-weight:900;
+
+  margin-bottom:7px;
+}
+
+.resumen-texto{
+  color:#cbd5e1;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.5;
+}
+
+/* TÍTULO DEL HISTORIAL */
+
+.historial-titulo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+
+  margin:20px 0 16px;
+
+  color:#a8b6ca;
+  font-size:13px;
+  letter-spacing:1px;
+  font-weight:800;
+}
+
+.historial-titulo svg{
+  width:18px;
+  height:18px;
+  color:#f5c451;
+}
+
+/* TARJETAS DE CAMPEONES */
+
+.campeon-card{
+  position:relative;
+
+  display:grid;
+  grid-template-columns:60px minmax(0,1fr) 85px;
+  align-items:center;
+  gap:16px;
+
+  padding:20px;
+  margin-bottom:12px;
+
+  background:linear-gradient(
+    135deg,
+    #1a2940,
+    #142137
+  );
+
+  border:1px solid #354661;
+  border-left:4px solid #f5c451;
+  border-radius:17px;
+
+  box-shadow:0 6px 18px rgba(0,0,0,.2);
+
+  animation:entrada .4s ease both;
+
+  transition:.25s;
+}
+
+@media(hover:hover){
+
+  .campeon-card:hover{
+    transform:translateY(-3px);
+    border-color:#f5c451;
+  }
+
+}
+
+/* TROFEO */
+
+.campeon-icono{
+
+  width:58px;
+  height:64px;
+
+  display:grid;
+  place-items:center;
+
+  background:rgba(245,196,81,.10);
+  border:1px solid rgba(245,196,81,.3);
+
+  border-radius:14px;
+
+  color:#f5c451;
+}
+
+.campeon-icono svg{
+  width:31px;
+  height:31px;
+  stroke-width:1.8;
+}
+
+/* INFORMACIÓN DEL CAMPEÓN */
+
+.campeon-info{
+  min-width:0;
+}
+
+.campeon-semana{
+  display:flex;
+  align-items:center;
+  gap:6px;
+
+  color:#f5c451;
+  font-size:12px;
+  font-weight:800;
+
+  margin-bottom:7px;
+}
+
+.campeon-semana svg{
+  width:14px;
+  height:14px;
+}
+
+.campeon-nombre{
+  font-size:22px;
+  font-weight:800;
+
+  color:#f1f5f9;
+
+  overflow-wrap:anywhere;
+}
+
+.campeon-descripcion{
+  color:#94a3b8;
+  font-size:12px;
+  margin-top:6px;
+}
+
+/* PUNTOS */
+
+.campeon-puntos{
+
+  min-height:65px;
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+
+  gap:5px;
+
+  border-left:1px solid #354661;
+}
+
+.puntos-numero{
+  color:#4ade80;
+
+  font-size:32px;
+  font-weight:900;
+
+  line-height:1.1;
+}
+
+.puntos-texto{
+  color:#a8b6ca;
+  font-size:12px;
+  font-weight:600;
+}
+
+/* ESTADOS DE CARGA */
+
+.historial-estado{
+
+  padding:35px 20px;
+
+  background:#152238;
+  border:1px solid #354661;
+
+  border-radius:17px;
+
+  text-align:center;
+  color:#a8b6ca;
+}
+
+.historial-estado svg{
+  display:block;
+
+  width:35px;
+  height:35px;
+
+  margin:0 auto 15px;
+
+  color:#f5c451;
+}
+
+.historial-estado h3{
+  color:#f1f5f9;
+  margin:0 0 10px;
+}
+
+.historial-estado p{
+  margin:0;
+  line-height:1.6;
+}
+
+.cargando svg{
+  animation:girar 1s linear infinite;
+}
+
+.btn-reintentar{
+  margin-top:18px;
+  padding:12px 20px;
+
+  background:transparent;
+  border:1px solid #f5c451;
+  border-radius:10px;
+
+  color:#f5c451;
+  font-weight:bold;
+
+  cursor:pointer;
+}
+
+/* ACCESO AL SALÓN DE LA FAMA */
+
+.enlace-fama{
+
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+
+  margin-top:25px;
+  padding:17px;
+
+  background:rgba(245,196,81,.07);
+  border:1px solid rgba(245,196,81,.3);
+
+  border-radius:14px;
+
+  color:#f5c451;
+  text-decoration:none;
+
+  transition:.25s;
+}
+
+.enlace-fama:hover{
+  background:rgba(245,196,81,.12);
+}
+
+.enlace-fama-info{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.enlace-fama-info svg{
+  width:27px;
+  height:27px;
+  flex-shrink:0;
+}
+
+.enlace-fama strong{
+  display:block;
+  margin-bottom:5px;
+  font-size:16px;
+}
+
+.enlace-fama small{
+  color:#a8b6ca;
+  font-size:12px;
+}
+
+/* BOTÓN VOLVER */
+
+.btn-volver{
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+
+  width:100%;
+  max-width:320px;
+
+  margin:30px auto 0;
+  padding:17px;
+
+  background:linear-gradient(
+    135deg,
+    #ffe08a,
+    #d9a536
+  );
+
+  border:1px solid #ffe08a;
+  border-radius:14px;
+
+  color:#0b162d;
+  text-decoration:none;
+
+  font-size:16px;
+  font-weight:800;
+
+  transition:.25s;
+}
+
+.btn-volver:hover{
+  box-shadow:0 0 20px rgba(245,196,81,.2);
+}
+
+.btn-volver svg{
+  width:20px;
+  height:20px;
+}
+
+/* PIE DE PÁGINA */
+
+.footer{
+  text-align:center;
+
+  border-top:1px solid #26364d;
+
+  margin-top:30px;
+  padding:22px 0 10px;
+
+  color:#94a3b8;
+  font-size:13px;
+}
+
+/* ANIMACIONES */
+
+@keyframes entrada{
+
+  from{
+    opacity:0;
+    transform:translateY(12px);
+  }
+
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+}
+
+@keyframes girar{
+
+  to{
+    transform:rotate(360deg);
+  }
+
+}
+
+/* DISEÑO PARA CELULAR */
+
+@media(max-width:600px){
+
+  .contenedor{
+    padding:14px;
+  }
+
+  .marca img{
+    width:44px;
+    height:44px;
+  }
+
+  .marca span{
+    font-size:13px;
+  }
+
+  .btn-inicio{
+    padding:10px 12px;
+    font-size:13px;
+  }
+
+  .presentacion{
+    padding:26px 5px;
+  }
+
+  .icono-principal{
+    width:70px;
+    height:70px;
+  }
+
+  .icono-principal svg{
+    width:38px;
+    height:38px;
+  }
+
+  .presentacion p{
+    font-size:14px;
+  }
+
+  .resumen{
+    gap:10px;
+  }
+
+  .resumen-card{
+    padding:17px 10px;
+  }
+
+  .resumen-numero{
+    font-size:29px;
+  }
+
+  .resumen-texto{
+    font-size:12px;
+  }
+
+  .campeon-card{
+    grid-template-columns:45px minmax(0,1fr) 58px;
+
+    padding:15px 12px;
+    gap:10px;
+
+    border-radius:14px;
+  }
+
+  .campeon-icono{
+    width:45px;
+    height:52px;
+    border-radius:10px;
+  }
+
+  .campeon-icono svg{
+    width:25px;
+    height:25px;
+  }
+
+  .campeon-nombre{
+    font-size:17px;
+  }
+
+  .campeon-semana{
+    font-size:11px;
+  }
+
+  .campeon-descripcion{
+    font-size:10px;
+  }
+
+  .campeon-puntos{
+    min-height:50px;
+  }
+
+  .puntos-numero{
+    font-size:25px;
+  }
+
+  .puntos-texto{
+    font-size:11px;
+  }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+
+  *,
+  *::before,
+  *::after{
+    animation:none !important;
+    transition:none !important;
+  }
+
+}
+
+</style>
+
 </head>
 
 <body>
 
-<div class="banner">
-  <img src="banner.jpg" alt="Quiniela Pro">
-</div>
+<main class="contenedor">
 
-<h1>🏆 Historial de Campeones</h1>
+  <!-- ENCABEZADO -->
 
-<div id="historial"></div>
+  <header class="encabezado">
 
-<button class="btn-volver" onclick="volver()">
-⬅️ Volver a Quiniela
-</button>
+    <div class="marca">
 
-<div class="footer">
-  Quinielas El Inge © 2026
-</div>
+      <img src="/logo.png" alt="">
+
+      <span>QUINIELAS EL INGE</span>
+
+    </div>
+
+    <a href="/" class="btn-inicio">
+
+      <i data-lucide="arrow-left"></i>
+
+      Inicio
+
+    </a>
+
+  </header>
+
+  <!-- BANNER -->
+
+  <div class="banner">
+
+    <img src="/banner.jpg"
+         alt="Quinielas El Inge">
+
+  </div>
+
+  <!-- PRESENTACIÓN -->
+
+  <section class="presentacion">
+
+    <div class="icono-principal">
+
+      <i data-lucide="trophy"></i>
+
+    </div>
+
+    <h1>HISTORIAL DE CAMPEONES</h1>
+
+    <p>
+      Celebramos a quienes hicieron historia
+      en Quinielas El Inge.
+    </p>
+
+  </section>
+
+  <!-- RESUMEN HISTÓRICO -->
+
+  <div class="resumen">
+
+    <div class="resumen-card">
+
+      <div class="resumen-icono">
+
+        <i data-lucide="calendar-days"></i>
+
+      </div>
+
+      <div class="resumen-numero"
+           id="totalSemanas">
+
+        —
+
+      </div>
+
+      <div class="resumen-texto">
+        Semanas con campeones
+      </div>
+
+    </div>
+
+    <div class="resumen-card dorado">
+
+      <div class="resumen-icono">
+
+        <i data-lucide="trophy"></i>
+
+      </div>
+
+      <div class="resumen-numero"
+           id="totalCampeonatos">
+
+        —
+
+      </div>
+
+      <div class="resumen-texto">
+        Campeonatos registrados
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TÍTULO DEL HISTORIAL -->
+
+  <h2 class="historial-titulo">
+
+    <i data-lucide="history"></i>
+
+    REGISTRO DE CAMPEONES
+
+  </h2>
+
+  <!-- HISTORIAL -->
+
+  <div id="historial" aria-live="polite">
+
+    <div class="historial-estado cargando">
+
+      <i data-lucide="loader-circle"></i>
+
+      <p>Cargando historial de campeones...</p>
+
+    </div>
+
+  </div>
+
+  <!-- PLANTILLA DE CAMPEÓN -->
+
+  <template id="plantillaHistorial">
+
+    <article class="campeon-card">
+
+      <div class="campeon-icono">
+
+        <i data-lucide="trophy"></i>
+
+      </div>
+
+      <div class="campeon-info">
+
+        <div class="campeon-semana">
+
+          <i data-lucide="calendar-days"></i>
+
+          <span class="semana-texto"></span>
+
+        </div>
+
+        <div class="campeon-nombre"></div>
+
+        <div class="campeon-descripcion">
+          Campeón de la jornada
+        </div>
+
+      </div>
+
+      <div class="campeon-puntos">
+
+        <span class="puntos-numero"></span>
+
+        <span class="puntos-texto">
+          Puntos
+        </span>
+
+      </div>
+
+    </article>
+
+  </template>
+
+  <!-- SALÓN DE LA FAMA -->
+
+  <a href="/salon-fama.html"
+     class="enlace-fama">
+
+    <div class="enlace-fama-info">
+
+      <i data-lucide="crown"></i>
+
+      <div>
+
+        <strong>Salón de la Fama</strong>
+
+        <small>
+          Conoce a los máximos campeones
+        </small>
+
+      </div>
+
+    </div>
+
+    <i data-lucide="chevron-right"></i>
+
+  </a>
+
+  <!-- VOLVER AL INICIO -->
+
+  <a href="/" class="btn-volver">
+
+    <i data-lucide="house"></i>
+
+    Volver al inicio
+
+  </a>
+
+  <!-- PIE DE PÁGINA -->
+
+  <footer class="footer">
+
+    Quinielas El Inge © 2026
+
+  </footer>
+
+</main>
 
 <script>
-async function cargarHistorial() {
-  const res = await fetch('/historial-campeones');
-  const data = await res.json();
 
-  const cont = document.getElementById('historial');
+// ==========================================
+// ACTUALIZAR ICONOS LUCIDE
+// ==========================================
 
-  if (!data.length) {
-    cont.innerHTML = "No hay historial aún";
-    return;
+function actualizarIconos(){
+
+  if(window.lucide){
+
+    lucide.createIcons();
+
   }
 
-  let html = `
-    <table class="tabla-historial">
-      <tr>
-        <th>#</th>
-        <th>Jornada</th>
-        <th>Jugador</th>
-        <th>Puntos</th>
-      </tr>
-  `;
-
-  data.forEach((h) => {
-
-  html += `
-    <tr class="campeon-row">
-      <td>🏆</td>
-      <td>Semana ${h.jornada}</td>
-      <td>
-        <strong>${h.nombre}</strong>
-      </td>
-     <td>
-      🏅 ${h.puntos} pts
-      </td>
-    </tr>
-  `;
-});
-
-  html += "</table>";
-
-  cont.innerHTML = html;
 }
 
-function volver() {
-  window.location.href = "/";
+// ==========================================
+// CARGAR HISTORIAL DE CAMPEONES
+// ==========================================
+
+async function cargarHistorial(){
+
+  const cont = document.getElementById("historial");
+
+  const plantilla = document.getElementById(
+    "plantillaHistorial"
+  );
+
+  const totalSemanas = document.getElementById(
+    "totalSemanas"
+  );
+
+  const totalCampeonatos = document.getElementById(
+    "totalCampeonatos"
+  );
+
+  totalSemanas.textContent = "—";
+  totalCampeonatos.textContent = "—";
+
+  cont.innerHTML = `
+    <div class="historial-estado cargando">
+
+      <i data-lucide="loader-circle"></i>
+
+      <p>Cargando historial de campeones...</p>
+
+    </div>
+  `;
+
+  actualizarIconos();
+
+  try{
+
+    const res = await fetch(
+      "/historial-campeones"
+    );
+
+    if(!res.ok){
+
+      throw new Error(
+        "Error al consultar el historial"
+      );
+
+    }
+
+    const data = await res.json();
+
+    if(!Array.isArray(data)){
+
+      throw new Error(
+        "Respuesta incorrecta del servidor"
+      );
+
+    }
+
+    // CALCULAR RESUMEN
+
+    const semanas = new Set(
+
+      data
+        .filter(h => h.jornada != null)
+        .map(h => String(h.jornada))
+
+    );
+
+    totalSemanas.textContent =
+      semanas.size.toLocaleString("es-MX");
+
+    totalCampeonatos.textContent =
+      data.length.toLocaleString("es-MX");
+
+    cont.innerHTML = "";
+
+    // SIN HISTORIAL
+
+    if(data.length === 0){
+
+      cont.innerHTML = `
+        <div class="historial-estado">
+
+          <i data-lucide="trophy"></i>
+
+          <h3>Aún no hay campeones</h3>
+
+          <p>
+            Los campeones aparecerán aquí
+            conforme finalicen las jornadas.
+          </p>
+
+        </div>
+      `;
+
+      actualizarIconos();
+
+      return;
+
+    }
+
+    // GENERAR TARJETAS
+
+    data.forEach((h,i)=>{
+
+      const tarjeta = plantilla.content
+        .firstElementChild.cloneNode(true);
+
+      tarjeta.querySelector(
+        ".semana-texto"
+      ).textContent =
+        `SEMANA ${h.jornada ?? "—"}`;
+
+      tarjeta.querySelector(
+        ".campeon-nombre"
+      ).textContent =
+        h.nombre ?? "Sin nombre";
+
+      tarjeta.querySelector(
+        ".puntos-numero"
+      ).textContent =
+        h.puntos ?? "—";
+
+      tarjeta.querySelector(
+        ".puntos-texto"
+      ).textContent =
+        Number(h.puntos) === 1
+          ? "Punto"
+          : "Puntos";
+
+      tarjeta.style.animationDelay =
+        Math.min(i * 50,500) + "ms";
+
+      cont.appendChild(tarjeta);
+
+    });
+
+    actualizarIconos();
+
+  }catch(error){
+
+    console.error(error);
+
+    totalSemanas.textContent = "—";
+    totalCampeonatos.textContent = "—";
+
+    cont.innerHTML = `
+      <div class="historial-estado">
+
+        <i data-lucide="wifi-off"></i>
+
+        <h3>No pudimos cargar el historial</h3>
+
+        <p>
+          Intenta nuevamente en unos momentos.
+        </p>
+
+        <button
+          type="button"
+          class="btn-reintentar"
+          onclick="cargarHistorial()">
+
+          Reintentar
+
+        </button>
+
+      </div>
+    `;
+
+    actualizarIconos();
+
+  }
+
 }
 
 cargarHistorial();
+
 </script>
 
 </body>
