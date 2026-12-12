@@ -722,6 +722,34 @@ body {
 
 }
 
+/* ANIMACIÓN DE LA BARRA FLOTANTE */
+
+#inicioCabecera {
+    transition:
+        transform .35s ease,
+        opacity .30s ease !important;
+}
+
+#inicioCabecera.barra-oculta {
+    transform: translateY(calc(-100% - 30px)) !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Mantenerla accesible al navegar con teclado */
+
+#inicioCabecera.barra-oculta:has(:focus-visible) {
+    transform: none !important;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #inicioCabecera {
+        transition: none !important;
+    }
+}
+
 </style>
 
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&display=swap" rel="stylesheet">
@@ -1213,6 +1241,68 @@ body {
             lucide.createIcons();
         }
     });
+</script>
+
+<script>
+
+(function () {
+
+    const barra = document.getElementById("inicioCabecera");
+    const menu = document.getElementById("menuLateral");
+
+    if (!barra) return;
+
+    let temporizador;
+
+    function actualizarBarra() {
+
+        clearTimeout(temporizador);
+
+        barra.classList.remove("barra-oculta");
+
+        // Mantener visible si estamos arriba
+        if (window.scrollY <= 20) return;
+
+        // No ocultar mientras el menú esté abierto
+        if (menu?.classList.contains("abierto")) return;
+
+        // Ocultar al detener el desplazamiento
+        temporizador = setTimeout(() => {
+
+            if (
+                window.scrollY > 20 &&
+                !menu?.classList.contains("abierto") &&
+                !barra.querySelector(":focus-visible")
+            ) {
+                barra.classList.add("barra-oculta");
+            }
+
+        }, 1500);
+
+    }
+
+    window.addEventListener("scroll", actualizarBarra, {
+        passive: true
+    });
+
+    barra.addEventListener("focusin", actualizarBarra);
+    barra.addEventListener("focusout", actualizarBarra);
+
+    if (menu) {
+
+        const observador = new MutationObserver(actualizarBarra);
+
+        observador.observe(menu, {
+            attributes: true,
+            attributeFilter: ["class"]
+        });
+
+    }
+
+    actualizarBarra();
+
+})();
+
 </script>
 
 </body>
