@@ -1777,6 +1777,111 @@ button.admin-header-salir:hover {
 
 }
 
+/* ==========================================
+   MODAL DE PARTIDOS COMPACTO Y FIJO
+========================================== */
+
+#modalPartido {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: calc(100% - 24px);
+    max-width: 540px;
+    height: fit-content;
+
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+
+    min-width: 0;
+    box-sizing: border-box;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+}
+
+#modalPartido .modal-partido-contenido {
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+#modalPartido .modal-partido-header {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    gap: 10px;
+}
+
+#modalPartido .modal-partido-semana {
+    padding: 9px;
+    margin-bottom: 12px;
+}
+
+#modalPartido .modal-partido-grid {
+    gap: 10px;
+}
+
+#modalPartido .modal-partido-campo label {
+    margin-bottom: 5px;
+}
+
+#modalPartido input {
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0 !important;
+    height: 40px;
+    padding: 8px 10px !important;
+}
+
+#modalPartido .modal-partido-acciones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+}
+
+#modalPartido .modal-partido-acciones button {
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px !important;
+    gap: 6px;
+}
+
+#modalPartido .modal-partido-acciones svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* EVITAR DESPLAZAMIENTO DE LA PÁGINA */
+
+html:has(#modalPartido[open]),
+body:has(#modalPartido[open]) {
+    overflow: hidden;
+}
+
+/* CELULARES */
+
+@media (max-width: 600px) {
+
+    #modalPartido {
+        width: calc(100% - 20px);
+    }
+
+    #modalPartido .modal-partido-contenido {
+        padding: 13px;
+    }
+
+    #modalPartido .modal-partido-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+}
+
 </style>
 
 
