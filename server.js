@@ -5216,67 +5216,79 @@ async function jornadaBloqueada(jornada, db = pool) {
 
 async function obtenerCampeon(jornada) {
 
-  // 🔍 verificar si ya terminaron los partidos
-  const partidos = await pool.query(`
-    SELECT COUNT(*) FILTER (
-      WHERE goles_local IS NULL
-      OR goles_visitante IS NULL
-    ) AS pendientes
-    FROM partidos
-    WHERE jornada = $1
-  `, [jornada]);
+    const client = await pool.connect();
 
-  // 🥇 Si aún hay partidos pendientes → líderes
-  if (parseInt(partidos.rows[0].pendientes) > 0) {
+    try {
 
-    const tabla = await fetchTabla(jornada);
+        await client.query("BEGIN");
 
-    if (!tabla.length) return [];
+        const partidos = await client.query(`
+            SELECT goles_local, goles_visitante
+            FROM partidos
+            WHERE jornada = $1
+            ORDER BY id
+            FOR SHARE
+        `, [jornada]);
 
-    const maxPuntos = tabla[0].puntos;
+        const pendientes = partidos.rows.some(p =>
+            p.goles_local == null ||
+            p.goles_visitante == null
+        );
 
-    const lideres = tabla.filter(
-      u => u.puntos === maxPuntos
-    );
+        const tabla = await fetchTabla(jornada, client);
 
-    lideres.forEach(l => {
-      l.estado = "lider";
-    });
+        let resultado = [];
 
-    return lideres;
-  }
+        if (tabla.length) {
 
-  // 🏆 Jornada terminada → campeones
-  const tabla = await fetchTabla(jornada);
+            const maxPuntos = tabla[0].puntos;
 
-  if (!tabla.length) return [];
+            resultado = tabla.filter(
+                u => u.puntos === maxPuntos
+            );
 
-  const maxPuntos = tabla[0].puntos;
+            for (const jugador of resultado) {
 
-  const campeones = tabla.filter(
-    u => u.puntos === maxPuntos
-  );
+                if (!pendientes) {
 
-  for (const c of campeones) {
+                    await client.query(`
+                        INSERT INTO campeones
+                        (jornada, nombre, puntos)
+                        VALUES ($1,$2,$3)
+                        ON CONFLICT (jornada,nombre)
+                        DO NOTHING
+                    `, [
+                        jornada,
+                        jugador.nombre,
+                        jugador.puntos
+                    ]);
 
-    await pool.query(`
-      INSERT INTO campeones
-      (jornada, nombre, puntos)
-      VALUES ($1,$2,$3)
-      ON CONFLICT (jornada,nombre)
-      DO NOTHING
-    `, [
-      jornada,
-      c.nombre,
-      c.puntos
-    ]);
+                }
 
-    c.estado = "campeon";
-  }
+                jugador.estado =
+                    pendientes ? "lider" : "campeon";
 
-  return campeones;
+            }
+
+        }
+
+        await client.query("COMMIT");
+
+        return resultado;
+
+    } catch (error) {
+
+        await client.query("ROLLBACK").catch(() => {});
+
+        throw error;
+
+    } finally {
+
+        client.release();
+
+    }
+
 }
-
 
 // 🔥 JORNADAS
 app.get('/jornadas', async (req, res) => {
@@ -6927,6 +6939,105 @@ try {
   }
 });
 
+// ==========================================
+// RESTABLECER RESULTADO OFICIAL
+// ==========================================
+
+app.post('/admin/resultado/restablecer', verificarAdmin, async (req, res) => {
+
+    const id = Number(req.body?.partido_id);
+
+    if (
+        !Number.isInteger(id) ||
+        id <= 0 ||
+        id > 2147483647
+    ) {
+        return res.status(400).json({
+            ok: false,
+            error: "Partido inválido."
+        });
+    }
+
+    let client;
+
+    try {
+
+        client = await pool.connect();
+
+        await client.query("BEGIN");
+
+        const consulta = await client.query(`
+            SELECT jornada, goles_local, goles_visitante
+            FROM partidos
+            WHERE id = $1
+            FOR UPDATE
+        `, [id]);
+
+        if (!consulta.rows.length) {
+
+            await client.query("ROLLBACK");
+
+            return res.status(404).json({
+                ok: false,
+                error: "Partido no encontrado."
+            });
+
+        }
+
+        const partido = consulta.rows[0];
+
+        let campeonesRetirados = 0;
+
+        if (
+            partido.goles_local != null ||
+            partido.goles_visitante != null
+        ) {
+
+            await client.query(`
+                UPDATE partidos
+                SET
+                    goles_local = NULL,
+                    goles_visitante = NULL
+                WHERE id = $1
+            `, [id]);
+
+            const resultado = await client.query(`
+                DELETE FROM campeones
+                WHERE jornada = $1
+            `, [partido.jornada]);
+
+            campeonesRetirados = resultado.rowCount;
+
+        }
+
+        await client.query("COMMIT");
+
+        return res.json({
+            ok: true,
+            campeonesRetirados
+        });
+
+    } catch (error) {
+
+        if (client) {
+            await client.query("ROLLBACK").catch(() => {});
+        }
+
+        console.error(error);
+
+        return res.status(500).json({
+            ok: false,
+            error: "No se pudo restablecer el marcador."
+        });
+
+    } finally {
+
+        if (client) client.release();
+
+    }
+
+});
+
 app.post('/recordatorio/enviado', verificarAdmin, async (req, res) => {
   const { id } = req.body;
 
@@ -7139,8 +7250,8 @@ async function limpiarSemanaCiclo(jornada) {
 }
 
 
-async function fetchTabla(jornada) {
-  const result = await pool.query(`
+async function fetchTabla(jornada, db = pool) {
+  const result = await db.query(`
     SELECT pr.envio_id, u.nombre,
            p.goles_local, p.goles_visitante,
            pr.goles_local AS pr_local,

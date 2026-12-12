@@ -2,694 +2,953 @@
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Partidos | Quinielas El Inge</title>
+<meta charset="UTF-8">
 
-    <link rel="icon" type="image/png" href="/logo.png">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
 
-    <style>
+<title>Partidos | Quinielas El Inge</title>
 
-        * {
-            box-sizing: border-box;
-        }
+<link rel="icon" type="image/png" href="/logo.png">
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: Arial, Helvetica, sans-serif;
-            background:
-                radial-gradient(circle at top, #183b63 0%, #0b1628 45%, #050b14 100%);
-            color: white;
-        }
+<script src="https://unpkg.com/lucide@latest"></script>
 
-        .contenedor {
-            width: 100%;
-            max-width: 1200px;
-            margin: auto;
-            padding: 25px;
-        }
+<style>
 
-        /* =========================
-           ENCABEZADO
-        ========================= */
-
-        .header {
-            background: linear-gradient(135deg, #1F4E78, #0d2742);
-            border: 1px solid rgba(255,255,255,.15);
-            border-radius: 22px;
-            padding: 25px;
-            text-align: center;
-            box-shadow: 0 15px 40px rgba(0,0,0,.35);
-            margin-bottom: 25px;
-        }
-
-        .logo {
-            width: 85px;
-            height: 85px;
-            object-fit: contain;
-            margin-bottom: 8px;
-        }
-
-        .titulo {
-            margin: 0;
-            font-size: 34px;
-            font-weight: 900;
-            letter-spacing: 1px;
-        }
-
-        .subtitulo {
-            margin: 8px 0 0;
-            color: #dbeafe;
-            font-size: 18px;
-        }
-
-        /* =========================
-           BARRA SUPERIOR
-        ========================= */
-
-        .barra {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 25px;
-            flex-wrap: wrap;
-        }
-
-        .semana {
-            background: rgba(255,255,255,.08);
-            border: 1px solid rgba(255,255,255,.12);
-            padding: 12px 20px;
-            border-radius: 14px;
-            font-size: 20px;
-            font-weight: bold;
-        }
-
-        .btn-volver {
-            border: none;
-            background: #2563eb;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 15px;
-            transition: .2s;
-        }
-
-        .btn-volver:hover {
-            transform: translateY(-2px);
-            background: #3b82f6;
-        }
-
-        /* =========================
-           GRID PARTIDOS
-        ========================= */
-
-        #listaPartidos {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 22px;
-        }
-
-        .partido-card {
-            background: linear-gradient(
-                145deg,
-                rgba(255,255,255,.10),
-                rgba(255,255,255,.04)
-            );
-
-            border: 1px solid rgba(255,255,255,.12);
-            border-radius: 22px;
-            padding: 22px;
-            box-shadow: 0 12px 35px rgba(0,0,0,.35);
-            backdrop-filter: blur(10px);
-            transition: .25s;
-        }
-
-        .partido-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(255,255,255,.25);
-        }
-
-        .liga {
-            text-align: center;
-            color: #93c5fd;
-            font-size: 14px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
-        }
-
-        .fecha {
-            text-align: center;
-            color: #FFD700;
-            font-weight: bold;
-            font-size: 16px;
-            margin-bottom: 18px;
-        }
-
-        .equipos {
-            display: grid;
-            grid-template-columns: 1fr 70px 1fr;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .equipo {
-            text-align: center;
-        }
-
-        .equipo img {
-            width: 75px;
-            height: 75px;
-            object-fit: contain;
-            margin-bottom: 8px;
-        }
-
-        .nombre-equipo {
-            font-size: 17px;
-            font-weight: 800;
-            line-height: 1.2;
-        }
-
-        .vs {
-            text-align: center;
-            font-size: 22px;
-            font-weight: 900;
-            color: #FFD700;
-        }
-
-        /* =========================
-           RESULTADO
-        ========================= */
-
-        .resultado-titulo {
-            text-align: center;
-            margin-top: 20px;
-            margin-bottom: 10px;
-            color: #cbd5e1;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .resultado {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .resultado input {
-            width: 75px;
-            height: 50px;
-            border: 2px solid rgba(255,255,255,.15);
-            border-radius: 12px;
-            background: rgba(0,0,0,.35);
-            color: white;
-            text-align: center;
-            font-size: 24px;
-            font-weight: bold;
-            outline: none;
-        }
-
-        .resultado input:focus {
-            border-color: #2563eb;
-        }
-
-        .guion {
-            font-size: 24px;
-            font-weight: bold;
-        }
-
-        /* =========================
-           BOTONES
-        ========================= */
-
-        .acciones {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 18px;
-        }
-
-        .acciones button {
-            border: none;
-            padding: 12px;
-            border-radius: 11px;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-            transition: .2s;
-        }
-
-        .btn-resultado {
-            grid-column: 1 / -1;
-            background: #2ECC71;
-            color: #062b16 !important;
-        }
-
-        .btn-resultado:hover {
-            transform: translateY(-2px);
-            filter: brightness(1.08);
-        }
-
-        .btn-editar {
-            background: #2563eb;
-        }
-
-        .btn-editar:hover {
-            background: #3b82f6;
-        }
-
-        .btn-eliminar {
-            background: #b91c1c;
-        }
-
-        .btn-eliminar:hover {
-            background: #dc2626;
-        }
-
-        /* =========================
-           ESTADO
-        ========================= */
-
-        .mensaje {
-            text-align: center;
-            padding: 45px 20px;
-            color: #cbd5e1;
-            font-size: 18px;
-        }
-
-        .cargando {
-            animation: pulso 1.2s infinite;
-        }
-
-        @keyframes pulso {
-            50% {
-                opacity: .5;
-            }
-        }
-
-        /* =========================
-           MODAL EDICIÓN
-        ========================= */
-
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,.78);
-            z-index: 9999;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal.activo {
-            display: flex;
-        }
-
-        .modal-contenido {
-            width: 100%;
-            max-width: 600px;
-            max-height: 90vh;
-            overflow-y: auto;
-            background: #0d1b2e;
-            border: 1px solid rgba(255,255,255,.15);
-            border-radius: 22px;
-            padding: 25px;
-            box-shadow: 0 20px 60px rgba(0,0,0,.55);
-        }
-
-        .modal-contenido h2 {
-            margin-top: 0;
-            text-align: center;
-        }
-
-        .campo {
-            margin-bottom: 14px;
-        }
-
-        .campo label {
-            display: block;
-            margin-bottom: 6px;
-            color: #cbd5e1;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .campo input,
-        .campo select {
-            width: 100%;
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid #334155;
-            background: #111c2e;
-            color: white;
-            outline: none;
-        }
-
-        .botones-modal {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        .botones-modal button {
-            border: none;
-            padding: 13px;
-            border-radius: 11px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .guardar-edicion {
-            background: #2ECC71;
-            color: #062b16;
-        }
-
-        .cancelar-edicion {
-            background: #475569;
-            color: white;
-        }
-
-        /* =========================
-           RESPONSIVE
-        ========================= */
-
-        @media (max-width: 600px) {
-
-            .contenedor {
-                padding: 14px;
-            }
-
-            .titulo {
-                font-size: 27px;
-            }
-
-            #listaPartidos {
-                grid-template-columns: 1fr;
-            }
-
-            .partido-card {
-                padding: 18px;
-            }
-
-            .equipo img {
-                width: 65px;
-                height: 65px;
-            }
-
-            .nombre-equipo {
-                font-size: 15px;
-            }
-
-        }
-
-        /* ==========================================
-   🔔 MENSAJES PROFESIONALES
-========================================== */
-
-.toast {
-    position: fixed;
-    top: 25px;
-    right: 25px;
-
-    min-width: 300px;
-    max-width: 420px;
-
-    padding: 16px 20px;
-
-    background: rgba(15, 27, 46, 0.96);
-
-    color: white;
-
-    border: 1px solid rgba(91,135,197,.45);
-
-    border-radius: 14px;
-
-    box-shadow:
-        0 15px 40px rgba(0,0,0,.45),
-        0 0 20px rgba(37,99,235,.12);
-
-    backdrop-filter: blur(12px);
-
-    font-size: 15px;
-    font-weight: 700;
-
-    z-index: 99999;
-
-    opacity: 0;
-    transform: translateY(-15px);
-
-    pointer-events: none;
-
-    transition:
-        opacity .25s ease,
-        transform .25s ease;
+*{
+    box-sizing:border-box;
 }
 
-.toast.mostrar {
-    opacity: 1;
-    transform: translateY(0);
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:Arial, Helvetica, sans-serif;
+    background:radial-gradient(
+        ellipse at top,
+        #172c49,
+        #0b162d 45%,
+        #070e1c
+    );
+    color:#e2e8f0;
 }
 
-.toast.exito {
-    border-left: 5px solid #2ECC71;
+button,input,select{
+    font-family:inherit;
 }
 
-.toast.error {
-    border-left: 5px solid #ef4444;
+button{
+    cursor:pointer;
 }
 
-.toast.aviso {
-    border-left: 5px solid #FFD700;
+button:disabled{
+    opacity:.5;
+    cursor:not-allowed;
 }
 
-@media (max-width: 600px) {
+/* CONTENEDOR */
 
-    .toast {
-        top: 15px;
-        left: 15px;
-        right: 15px;
+.contenedor{
+    width:100%;
+    max-width:1150px;
+    margin:auto;
+    padding:22px;
+}
 
-        min-width: auto;
-        max-width: none;
+/* ENCABEZADO */
 
-        text-align: center;
+.header{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:20px;
+    margin-bottom:20px;
+    background:linear-gradient(145deg,#1a2940,#142137);
+    border:1px solid #354661;
+    border-radius:18px;
+    box-shadow:0 6px 22px rgba(0,0,0,.2);
+}
+
+.logo{
+    width:65px;
+    height:65px;
+    object-fit:contain;
+    flex-shrink:0;
+}
+
+.titulo{
+    margin:0;
+    color:#f5c451;
+    font-size:clamp(19px,3.6vw,27px);
+    font-weight:900;
+}
+
+.subtitulo{
+    color:#a8b6ca;
+    font-size:14px;
+    margin:6px 0 0;
+}
+
+/* BARRA SUPERIOR */
+
+.barra{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.selector-jornada{
+    flex:1;
+    min-width:130px;
+}
+
+.selector-jornada label{
+    display:block;
+    color:#94a3b8;
+    font-size:12px;
+    font-weight:bold;
+    margin-bottom:7px;
+}
+
+.selector-jornada select{
+    width:100%;
+    height:46px;
+    padding:0 14px;
+    color:#f5c451;
+    background:#19283e;
+    border:1px solid #354661;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:bold;
+    outline:none;
+}
+
+.btn-volver{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    height:46px;
+    padding:10px 16px;
+    background:#19283e;
+    color:#f5c451;
+    border:1px solid #354661;
+    border-radius:12px;
+    font-weight:bold;
+}
+
+.btn-volver svg{
+    width:18px;
+    height:18px;
+}
+
+/* RESUMEN DE PARTIDOS */
+
+.resumen-partidos{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin-bottom:22px;
+}
+
+.resumen-card{
+    padding:17px 8px;
+    text-align:center;
+    background:linear-gradient(145deg,#1a2940,#142137);
+    border:1px solid #354661;
+    border-radius:14px;
+}
+
+.resumen-card svg{
+    width:23px;
+    height:23px;
+    color:#93c5fd;
+}
+
+.resumen-card strong{
+    display:block;
+    margin:6px 0;
+    font-size:30px;
+    color:#93c5fd;
+}
+
+.resumen-card small{
+    font-size:12px;
+    font-weight:bold;
+    color:#a8b6ca;
+}
+
+.resumen-card.registrados svg,
+.resumen-card.registrados strong{
+    color:#4ade80;
+}
+
+.resumen-card.pendientes svg,
+.resumen-card.pendientes strong{
+    color:#f5c451;
+}
+
+/* TARJETAS DE PARTIDOS */
+
+#listaPartidos{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+}
+
+.partido-card{
+    min-width:0;
+    padding:20px;
+    background:linear-gradient(145deg,#1a2940,#142137);
+    border:1px solid #354661;
+    border-radius:18px;
+    box-shadow:0 6px 18px rgba(0,0,0,.2);
+}
+
+.partido-card.con-resultado{
+    border-color:#38634f;
+}
+
+.partido-cabecera{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:12px;
+}
+
+.liga{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    color:#cbd5e1;
+    font-size:12px;
+    font-weight:bold;
+    overflow-wrap:anywhere;
+}
+
+.liga svg,
+.fecha svg{
+    width:15px;
+    height:15px;
+    color:#f5c451;
+}
+
+.estado-resultado{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:6px 9px;
+    background:#392f1c;
+    border:1px solid #796238;
+    border-radius:20px;
+    color:#f5c451;
+    font-size:11px;
+    font-weight:bold;
+}
+
+.estado-resultado svg{
+    width:13px;
+    height:13px;
+}
+
+.con-resultado .estado-resultado{
+    background:#153827;
+    border-color:#34714e;
+    color:#86efac;
+}
+
+.fecha{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    margin-bottom:18px;
+    color:#a8b6ca;
+    font-size:12px;
+}
+
+/* EQUIPOS Y MARCADORES */
+
+.equipos{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:center;
+    gap:9px;
+}
+
+.equipo{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    text-align:center;
+}
+
+.equipo img{
+    width:65px;
+    height:65px;
+    object-fit:contain;
+}
+
+.nombre-equipo{
+    font-size:13px;
+    font-weight:800;
+    overflow-wrap:anywhere;
+    line-height:1.3;
+}
+
+.resultado-central{
+    text-align:center;
+}
+
+.resultado-titulo{
+    color:#94a3b8;
+    font-size:10px;
+    font-weight:bold;
+    margin-bottom:8px;
+    letter-spacing:.4px;
+}
+
+.resultado{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:6px;
+}
+
+.resultado input{
+    width:53px;
+    height:50px;
+    padding:0;
+    border:1px solid #51617a;
+    border-radius:10px;
+    background:#0e192b;
+    color:white;
+    font-size:24px;
+    font-weight:bold;
+    text-align:center;
+    outline:none;
+    appearance:textfield;
+    -moz-appearance:textfield;
+}
+
+.resultado input::-webkit-inner-spin-button,
+.resultado input::-webkit-outer-spin-button{
+    -webkit-appearance:none;
+    margin:0;
+}
+
+.resultado input:focus{
+    border-color:#f5c451;
+    box-shadow:0 0 0 3px rgba(245,196,81,.12);
+}
+
+.guion{
+    color:#94a3b8;
+    font-size:20px;
+    font-weight:bold;
+}
+
+/* BOTONES */
+
+.acciones{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-top:20px;
+}
+
+.acciones button{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-width:0;
+    padding:12px 6px;
+    border:1px solid transparent;
+    border-radius:10px;
+    font-size:12px;
+    font-weight:bold;
+    transition:.2s;
+}
+
+.acciones button svg{
+    width:17px;
+    height:17px;
+    flex-shrink:0;
+}
+
+.btn-resultado{
+    background:linear-gradient(135deg,#15803d,#22c55e);
+    border-color:#4ade80 !important;
+    color:white;
+}
+
+.btn-restablecer{
+    background:#30291c;
+    border-color:#95783f !important;
+    color:#f5c451;
+}
+
+.btn-editar{
+    background:#243b5a;
+    border-color:#405a7a !important;
+    color:#bfdbfe;
+}
+
+.btn-eliminar{
+    background:#432330;
+    border-color:#7d3b4a !important;
+    color:#fda4af;
+}
+
+.acciones button:hover:not(:disabled){
+    filter:brightness(1.15);
+    transform:translateY(-1px);
+}
+
+.acciones button:active{
+    transform:scale(.97);
+}
+
+/* MENSAJES */
+
+.mensaje{
+    grid-column:1/-1;
+    padding:30px 16px;
+    text-align:center;
+    background:#142137;
+    border:1px solid #354661;
+    border-radius:15px;
+    color:#a8b6ca;
+}
+
+.mensaje svg{
+    width:24px;
+    height:24px;
+    color:#f5c451;
+    vertical-align:middle;
+}
+
+.cargando svg{
+    animation:girar 1s linear infinite;
+}
+
+@keyframes girar{
+    to{
+        transform:rotate(360deg);
     }
 }
 
+/* MODALES */
 
-/* ==========================================
-   ⚠️ MODAL ELIMINAR
-========================================== */
-
-.modal-eliminar {
-    max-width: 430px;
-    text-align: center;
-    padding: 35px 30px;
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.75);
+    backdrop-filter:blur(4px);
+    z-index:9999;
+    align-items:center;
+    justify-content:center;
+    padding:12px;
 }
 
-.icono-eliminar {
-    width: 75px;
-    height: 75px;
-
-    margin: 0 auto 18px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border-radius: 50%;
-
-    background: rgba(185,28,28,.15);
-
-    border: 1px solid rgba(239,68,68,.30);
-
-    font-size: 36px;
-
-    box-shadow:
-        0 0 25px rgba(239,68,68,.12);
+.modal.activo{
+    display:flex;
 }
 
-.modal-eliminar h2 {
-    margin: 0 0 12px;
-
-    font-size: 25px;
+.modal-contenido{
+    width:100%;
+    max-width:540px;
+    max-height:90vh;
+    max-height:calc(100dvh - 24px);
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding:22px;
+    background:#142137;
+    border:1px solid #354661;
+    border-radius:20px;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
 }
 
-.modal-eliminar p {
-    margin: 0;
-
-    color: #cbd5e1;
-
-    font-size: 16px;
-
-    line-height: 1.5;
+.modal-contenido h2{
+    color:#f5c451;
+    margin:0 0 20px;
+    font-size:22px;
+    text-align:center;
 }
 
-.confirmar-eliminar {
-    background: #b91c1c;
-
-    color: white;
-
-    border: none;
-
-    padding: 13px;
-
-    border-radius: 11px;
-
-    font-weight: bold;
-
-    cursor: pointer;
-
-    transition: .2s;
+.modal-confirmacion{
+    max-width:430px;
+    text-align:center;
 }
 
-.confirmar-eliminar:hover {
-    background: #dc2626;
-
-    transform: translateY(-2px);
-
-    box-shadow:
-        0 8px 20px rgba(185,28,28,.30);
-}
-.selector-jornada {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 190px;
+.modal-confirmacion p{
+    color:#cbd5e1;
+    line-height:1.6;
+    font-size:14px;
 }
 
-.selector-jornada label {
-    color: #dbeafe;
-    font-size: 12px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .8px;
+.icono-modal{
+    display:grid;
+    place-items:center;
+    width:68px;
+    height:68px;
+    margin:0 auto 18px;
+    background:#392f1c;
+    border:1px solid #806735;
+    color:#f5c451;
+    border-radius:18px;
 }
 
-.selector-jornada select {
-    height: 44px;
-    padding: 0 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(148,163,184,.25);
-    background: linear-gradient(145deg,#253b59,#182b44);
-    color: white;
-    font-size: 15px;
-    font-weight: 700;
-    outline: none;
-    cursor: pointer;
-    box-shadow:
-        inset 0 1px 1px rgba(255,255,255,.04),
-        0 5px 15px rgba(0,0,0,.25);
-    transition: .25s ease;
+.icono-modal svg{
+    width:35px;
+    height:35px;
 }
 
-.selector-jornada select:focus {
-    border-color: #2563eb;
-    box-shadow:
-        0 0 0 3px rgba(37,99,235,.15),
-        0 8px 20px rgba(0,0,0,.30);
+.icono-modal.eliminar{
+    background:#432330;
+    border-color:#7d3b4a;
+    color:#fb7185;
 }
 
-.selector-jornada select option {
-    background: #182b44;
-    color: white;
+/* CAMPOS DEL MODAL */
+
+.campo{
+    margin-bottom:14px;
 }
-    </style>
+
+.campo label{
+    display:block;
+    margin-bottom:7px;
+    color:#a8b6ca;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.campo input,
+.campo select{
+    width:100%;
+    min-width:0;
+    padding:12px;
+    background:#0e192b;
+    border:1px solid #354661;
+    border-radius:10px;
+    color:white;
+    font-size:16px;
+    outline:none;
+}
+
+.campo input:focus,
+.campo select:focus{
+    border-color:#f5c451;
+}
+
+.botones-modal{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:20px;
+}
+
+.botones-modal button{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    padding:13px 8px;
+    border:none;
+    border-radius:11px;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.botones-modal svg{
+    width:17px;
+    height:17px;
+}
+
+.guardar-edicion{
+    background:#16a34a;
+    color:white;
+}
+
+.cancelar-edicion{
+    background:#334155;
+    color:white;
+}
+
+.confirmar-eliminar{
+    background:#b91c1c;
+    color:white;
+}
+
+.confirmar-restablecer{
+    background:linear-gradient(135deg,#ffe08a,#d9a536);
+    color:#0b162d;
+}
+
+/* TOAST */
+
+.toast{
+    position:fixed;
+    top:25px;
+    right:25px;
+    max-width:420px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:16px 20px;
+    background:#152238;
+    color:white;
+    border:1px solid #354661;
+    border-radius:13px;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+    font-size:14px;
+    font-weight:bold;
+    opacity:0;
+    transform:translateY(-15px);
+    pointer-events:none;
+    transition:.25s;
+    z-index:99999;
+}
+
+.toast.mostrar{
+    opacity:1;
+    transform:translateY(0);
+}
+
+.toast svg{
+    width:20px;
+    height:20px;
+    flex-shrink:0;
+}
+
+.toast.exito{
+    border-left:4px solid #22c55e;
+}
+
+.toast.exito svg{
+    color:#4ade80;
+}
+
+.toast.error{
+    border-left:4px solid #ef4444;
+}
+
+.toast.error svg{
+    color:#f87171;
+}
+
+.toast.aviso{
+    border-left:4px solid #f5c451;
+}
+
+.toast.aviso svg{
+    color:#f5c451;
+}
+
+.footer{
+    text-align:center;
+    margin-top:25px;
+    padding:20px 0;
+    border-top:1px solid #354661;
+    color:#94a3b8;
+    font-size:12px;
+}
+
+/* CELULARES */
+
+@media(max-width:740px){
+
+    .contenedor{
+        padding:13px;
+    }
+
+    .header{
+        padding:15px;
+    }
+
+    .logo{
+        width:49px;
+        height:49px;
+    }
+
+    .btn-volver{
+        padding:10px 12px;
+        font-size:12px;
+    }
+
+    .resumen-partidos{
+        gap:8px;
+    }
+
+    .resumen-card{
+        padding:12px 5px;
+    }
+
+    .resumen-card strong{
+        font-size:25px;
+    }
+
+    .resumen-card small{
+        font-size:11px;
+    }
+
+    #listaPartidos{
+        grid-template-columns:minmax(0,1fr);
+        gap:13px;
+    }
+
+    .partido-card{
+        padding:15px;
+    }
+
+    .equipo img{
+        width:49px;
+        height:49px;
+    }
+
+    .nombre-equipo{
+        font-size:11px;
+    }
+
+    .resultado input{
+        width:45px;
+        height:45px;
+        font-size:21px;
+    }
+
+    .resultado-titulo{
+        font-size:9px;
+    }
+
+    .acciones button{
+        padding:11px 5px;
+    }
+
+    .toast{
+        top:12px;
+        left:12px;
+        right:12px;
+        max-width:none;
+    }
+
+}
+
+@media(max-width:350px){
+
+    .contenedor{
+        padding:9px;
+    }
+
+    .partido-card{
+        padding:11px;
+    }
+
+    .equipos{
+        gap:4px;
+    }
+
+    .resultado input{
+        width:38px;
+    }
+
+    .acciones button{
+        font-size:11px;
+    }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+
+    *,
+    *::before,
+    *::after{
+        animation:none !important;
+        transition:none !important;
+    }
+
+}
+
+</style>
+
 </head>
 
 <body>
 
-<div class="contenedor">
-<div id="toast" class="toast"></div>
+<main class="contenedor">
 
-    <div class="header">
+    <!-- ENCABEZADO -->
+
+    <header class="header">
 
         <img
             src="/logo2.png"
             class="logo"
-            onerror="this.src='/logo.png'"
-        >
+            alt="Quinielas El Inge"
+            onerror="this.onerror=null;this.src='/logo.png'">
 
-        <h1 class="titulo">
-            ⚽ QUINIELAS EL INGE
-        </h1>
+        <div>
 
-        <div class="subtitulo">
-            Administración de partidos
+            <h1 class="titulo">
+                QUINIELAS EL INGE
+            </h1>
+
+            <p class="subtitulo">
+                Gestión de partidos y resultados
+            </p>
+
+        </div>
+
+    </header>
+
+    <!-- SELECTOR DE SEMANA -->
+
+    <div class="barra">
+
+        <div class="selector-jornada">
+
+            <label for="selectorJornada">
+                SEMANA DE TRABAJO
+            </label>
+
+            <select
+                id="selectorJornada"
+                onchange="cambiarJornada()">
+
+                <option value="">Cargando...</option>
+
+            </select>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn-volver"
+            onclick="window.location.href='/admin'">
+
+            <i data-lucide="arrow-left"></i>
+
+            Volver al panel
+
+        </button>
+
+    </div>
+
+    <!-- RESUMEN -->
+
+    <div class="resumen-partidos">
+
+        <div class="resumen-card">
+
+            <i data-lucide="calendar-days"></i>
+
+            <strong id="totalPartidos">—</strong>
+
+            <small>Partidos</small>
+
+        </div>
+
+        <div class="resumen-card registrados">
+
+            <i data-lucide="circle-check"></i>
+
+            <strong id="totalRegistrados">—</strong>
+
+            <small>Registrados</small>
+
+        </div>
+
+        <div class="resumen-card pendientes">
+
+            <i data-lucide="clock"></i>
+
+            <strong id="totalPendientes">—</strong>
+
+            <small>Pendientes</small>
+
         </div>
 
     </div>
 
-
-   <div class="barra">
-
-
-    <div class="selector-jornada">
-        <label for="selectorJornada">Buscar jornada</label>
-
-        <select id="selectorJornada" onchange="cambiarJornada()">
-            <option value="">Cargando...</option>
-        </select>
-    </div>
-
-    <button
-        class="btn-volver"
-        onclick="window.location.href='/admin'">
-        ← Volver al panel
-    </button>
-
-</div>
-
+    <!-- LISTA DE PARTIDOS -->
 
     <div id="listaPartidos">
 
         <div class="mensaje cargando">
-            ⏳ Cargando partidos...
+
+            <i data-lucide="loader-circle"></i>
+
+            Cargando partidos...
+
         </div>
 
     </div>
 
-</div>
+    <footer class="footer">
+        Quinielas El Inge © 2026
+    </footer>
 
-<!-- =========================
-     MODAL CONFIRMAR ELIMINACIÓN
-========================= -->
+</main>
 
-<div class="modal" id="modalEliminar">
+<!-- TOAST -->
 
-    <div class="modal-contenido modal-eliminar">
+<div id="toast" class="toast" role="status"></div>
 
-        <div class="icono-eliminar">
-            ⚠️
+<!-- MODAL RESTABLECER -->
+
+<div class="modal" id="modalRestablecer">
+
+    <div class="modal-contenido modal-confirmacion">
+
+        <div class="icono-modal">
+
+            <i data-lucide="rotate-ccw"></i>
+
         </div>
 
-        <h2>Eliminar partido</h2>
+        <h2>Restablecer marcador</h2>
+
+        <p id="textoRestablecer"></p>
 
         <p>
-            ¿Estás seguro de que deseas eliminar este partido?
+            No se eliminarán el partido ni las quinielas.
+
+            Si se habían registrado campeones de esta semana,
+            se retirarán del historial hasta completar
+            nuevamente los resultados.
         </p>
 
         <div class="botones-modal">
 
             <button
+                type="button"
                 class="cancelar-edicion"
-                onclick="cerrarModalEliminar()">
-                ✖ Cancelar
+                onclick="cerrarModalRestablecer()">
+
+                <i data-lucide="x"></i>
+
+                Cancelar
+
             </button>
 
             <button
-                class="confirmar-eliminar"
-                onclick="confirmarEliminar()">
-                🗑️ Eliminar
+                type="button"
+                class="confirmar-restablecer"
+                onclick="confirmarRestablecer()">
+
+                <i data-lucide="rotate-ccw"></i>
+
+                Restablecer
+
             </button>
 
         </div>
@@ -698,15 +957,68 @@
 
 </div>
 
-<!-- =========================
-     MODAL EDITAR PARTIDO
-========================= -->
+<!-- MODAL ELIMINAR -->
+
+<div class="modal" id="modalEliminar">
+
+    <div class="modal-contenido modal-confirmacion">
+
+        <div class="icono-modal eliminar">
+
+            <i data-lucide="trash-2"></i>
+
+        </div>
+
+        <h2>Eliminar partido</h2>
+
+        <p>
+            ¿Estás seguro de que deseas
+            eliminar este partido?
+        </p>
+
+        <div class="botones-modal">
+
+            <button
+                type="button"
+                class="cancelar-edicion"
+                onclick="cerrarModalEliminar()">
+
+                <i data-lucide="x"></i>
+
+                Cancelar
+
+            </button>
+
+            <button
+                type="button"
+                class="confirmar-eliminar"
+                onclick="confirmarEliminar()">
+
+                <i data-lucide="trash-2"></i>
+
+                Eliminar
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL EDITAR -->
 
 <div class="modal" id="modalEditar">
 
     <div class="modal-contenido">
 
-        <h2>✏️ Editar partido</h2>
+        <h2>
+
+            <i data-lucide="square-pen"></i>
+
+            Editar partido
+
+        </h2>
 
         <div class="campo">
             <label>Equipo local</label>
@@ -740,22 +1052,31 @@
 
         <div class="campo">
             <label>Semana</label>
-            <select id="editJornada">
-            </select>
+            <select id="editJornada"></select>
         </div>
 
         <div class="botones-modal">
 
             <button
+                type="button"
                 class="guardar-edicion"
                 onclick="guardarEdicion()">
-                💾 Guardar cambios
+
+                <i data-lucide="save"></i>
+
+                Guardar cambios
+
             </button>
 
             <button
+                type="button"
                 class="cancelar-edicion"
                 onclick="cerrarModal()">
-                ✖ Cancelar
+
+                <i data-lucide="x"></i>
+
+                Cancelar
+
             </button>
 
         </div>
@@ -764,443 +1085,888 @@
 
 </div>
 
-
 <script>
 
-    /* ==========================================
-   🔔 SISTEMA DE MENSAJES
-========================================== */
+// ==========================================
+// VARIABLES
+// ==========================================
 
-function mostrarToast(mensaje, tipo = "aviso") {
+let partidos = [];
+let partidoEditando = null;
+let partidoEliminando = null;
+let partidoRestableciendo = null;
+let toastTimer = null;
+let cargaActual = 0;
+
+const operaciones = new Set();
+
+const parametros =
+    new URLSearchParams(window.location.search);
+
+let jornada = parametros.get("jornada") || "1";
+
+// ==========================================
+// ICONOS
+// ==========================================
+
+function actualizarIconos(){
+
+    if(window.lucide){
+
+        lucide.createIcons();
+
+    }
+
+}
+
+// ==========================================
+// MENSAJES
+// ==========================================
+
+function mostrarToast(mensaje,tipo = "aviso"){
 
     const toast = document.getElementById("toast");
 
+    const icono = document.createElement("i");
+
+    icono.setAttribute(
+        "data-lucide",
+        tipo === "exito"
+        ? "circle-check"
+        : tipo === "error"
+        ? "circle-alert"
+        : "info"
+    );
+
     toast.className = "toast " + tipo;
 
-    toast.innerHTML = mensaje;
+    toast.replaceChildren(
+        icono,
+        document.createTextNode(mensaje)
+    );
+
+    actualizarIconos();
 
     requestAnimationFrame(() => {
         toast.classList.add("mostrar");
     });
 
-    setTimeout(() => {
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+
         toast.classList.remove("mostrar");
-    }, 3000);
+
+    },3000);
+
 }
 
-let partidos = [];
-let partidoEditando = null;
-let partidoEliminando = null;
+// ==========================================
+// PROTEGER TEXTOS HTML
+// ==========================================
 
+function escaparHTML(valor){
 
-/* =========================
-   OBTENER JORNADA
-========================= */
+    return String(valor ?? "").replace(
+        /[&<>"']/g,
+        c => ({
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#39;"
+        }[c])
+    );
 
-const parametros = new URLSearchParams(window.location.search);
-let jornada = parametros.get("jornada") || "1";
+}
 
+// ==========================================
+// CONSULTAR SERVIDOR
+// ==========================================
 
+async function consultar(url,opciones = {}){
 
+    const res = await fetch(url,opciones);
 
+    const data = await res.json();
 
-function cargarJornadas() {
+    if(!res.ok || data.ok === false){
 
-    const select = document.getElementById("selectorJornada");
+        throw new Error(
+            data.error || "No fue posible realizar la operación."
+        );
+
+    }
+
+    return data;
+
+}
+
+// ==========================================
+// CARGAR SELECTORES
+// ==========================================
+
+function cargarJornadas(){
+
+    const select =
+        document.getElementById("selectorJornada");
+
+    const editar =
+        document.getElementById("editJornada");
 
     select.innerHTML = "";
+    editar.innerHTML = "";
 
-    for (let i = 1; i <= 60; i++) {
+    for(let i = 1; i <= 60; i++){
 
-        const option = document.createElement("option");
+        select.innerHTML +=
+            `<option value="${i}">Semana ${i}</option>`;
 
-        option.value = i;
-        option.textContent = `Semana ${i}`;
+        editar.innerHTML +=
+            `<option value="${i}">Semana ${i}</option>`;
 
-        if (String(i) === String(jornada)) {
-            option.selected = true;
-        }
-
-        select.appendChild(option);
     }
+
+    select.value = jornada;
+
+    if(!select.value){
+
+        select.value = "1";
+        jornada = "1";
+
+    }
+
 }
 
+// ==========================================
+// CAMBIAR SEMANA
+// ==========================================
 
-function cambiarJornada() {
+function cambiarJornada(){
 
-    const select = document.getElementById("selectorJornada");
+    jornada =
+        document.getElementById("selectorJornada").value;
 
-    jornada = select.value;
+    window.history.replaceState(
+        {},
+        "",
+        `/partidos.html?jornada=${jornada}`
+    );
 
-    // Actualizar la URL sin recargar la página
-    const nuevaURL =
-        `/partidos.html?jornada=${jornada}`;
-
-    window.history.replaceState({}, "", nuevaURL);
-
-    // Cargar los partidos de la nueva jornada
     cargarPartidos();
+
 }
 
+// ==========================================
+// COMPROBAR RESULTADO
+// ==========================================
 
-/* =========================
-   CARGAR PARTIDOS
-========================= */
+function tieneResultado(p){
 
-async function cargarPartidos() {
+    return p.goles_local != null &&
+           p.goles_visitante != null;
 
-    const lista = document.getElementById("listaPartidos");
+}
+
+// ==========================================
+// RESUMEN
+// ==========================================
+
+function actualizarResumen(){
+
+    const registrados =
+        partidos.filter(tieneResultado).length;
+
+    document.getElementById(
+        "totalPartidos"
+    ).textContent = partidos.length;
+
+    document.getElementById(
+        "totalRegistrados"
+    ).textContent = registrados;
+
+    document.getElementById(
+        "totalPendientes"
+    ).textContent = partidos.length - registrados;
+
+}
+
+// ==========================================
+// CARGAR PARTIDOS
+// ==========================================
+
+async function cargarPartidos(){
+
+    const lista =
+        document.getElementById("listaPartidos");
+
+    const carga = ++cargaActual;
 
     lista.innerHTML = `
         <div class="mensaje cargando">
-            ⏳ Cargando partidos...
+            <i data-lucide="loader-circle"></i>
+            Cargando partidos...
         </div>
     `;
 
-    try {
+    actualizarIconos();
 
-        const res =
-            await fetch(`/partidos?jornada=${jornada}`);
+    try{
 
-        if (!res.ok) {
-            throw new Error("Error obteniendo partidos");
+        const datos = await consultar(
+            `/partidos?jornada=${encodeURIComponent(jornada)}`,
+            {cache:"no-store"}
+        );
+
+        if(carga !== cargaActual) return;
+
+        if(!Array.isArray(datos)){
+
+            throw new Error("Respuesta incorrecta.");
+
         }
 
-        partidos = await res.json();
+        partidos = datos;
 
-        if (!partidos.length) {
+        actualizarResumen();
+
+        if(!partidos.length){
 
             lista.innerHTML = `
                 <div class="mensaje">
-                    ⚽ No hay partidos registrados para esta semana.
+                    <i data-lucide="calendar-x"></i>
+                    No hay partidos registrados para esta semana.
                 </div>
             `;
 
+            actualizarIconos();
+
             return;
+
         }
 
         mostrarPartidos();
 
-    } catch (error) {
+    }catch(error){
+
+        if(carga !== cargaActual) return;
 
         console.error(error);
 
         lista.innerHTML = `
             <div class="mensaje">
-                ❌ No fue posible cargar los partidos.
+                <i data-lucide="wifi-off"></i>
+                No fue posible cargar los partidos.
             </div>
         `;
+
+        actualizarIconos();
 
     }
 
 }
 
+// ==========================================
+// ESTADO DEL RESULTADO
+// ==========================================
 
-/* =========================
-   MOSTRAR PARTIDOS
-========================= */
+function etiquetaResultado(p){
 
-function mostrarPartidos() {
+    return tieneResultado(p)
+
+        ? `<i data-lucide="circle-check"></i> Registrado`
+
+        : `<i data-lucide="clock"></i> Pendiente`;
+
+}
+
+// ==========================================
+// MOSTRAR PARTIDOS
+// ==========================================
+
+function mostrarPartidos(){
 
     const lista =
         document.getElementById("listaPartidos");
 
-    lista.innerHTML = "";
+    lista.innerHTML = partidos.map(p => {
 
-    partidos.forEach(p => {
+        const id = Number(p.id);
 
-        const fecha =
-            p.fecha
-                ? new Date(p.fecha.replace(" ", "T"))
-                    .toLocaleString("es-MX", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        hour12: false
-                    })
-                : "Fecha pendiente";
+        if(!Number.isInteger(id) || id <= 0){
 
+            return "";
 
-        const resultadoLocal =
-            p.goles_local !== null &&
-            p.goles_local !== undefined
-                ? p.goles_local
-                : "";
+        }
 
-        const resultadoVisitante =
-            p.goles_visitante !== null &&
-            p.goles_visitante !== undefined
-                ? p.goles_visitante
-                : "";
+        const fecha = p.fecha
 
+            ? new Date(
+                p.fecha.replace(" ","T")
+              ).toLocaleString("es-MX",{
+                  day:"2-digit",
+                  month:"short",
+                  year:"numeric",
+                  hour:"2-digit",
+                  minute:"2-digit",
+                  hour12:false
+              })
 
-        lista.innerHTML += `
+            : "Fecha pendiente";
 
-        <div class="partido-card">
+        const esc = escaparHTML;
 
-            <div class="liga">
-                ${p.liga || "Partido"}
+        const registrado = tieneResultado(p);
+
+        return `
+
+        <article
+            id="partidoCard${id}"
+            class="partido-card ${registrado ? "con-resultado" : ""}">
+
+            <div class="partido-cabecera">
+
+                <div class="liga">
+
+                    <i data-lucide="trophy"></i>
+
+                    ${esc(p.liga || "Partido")}
+
+                </div>
+
+                <span
+                    class="estado-resultado"
+                    id="estadoResultado${id}">
+
+                    ${etiquetaResultado(p)}
+
+                </span>
+
             </div>
 
             <div class="fecha">
-                📅 ${fecha}
+
+                <i data-lucide="calendar-days"></i>
+
+                ${esc(fecha)}
+
             </div>
 
-
             <div class="equipos">
+
+                <!-- EQUIPO LOCAL -->
 
                 <div class="equipo">
 
                     ${
                         p.logo_local
-                        ? `<img src="${p.logo_local}"
-                                onerror="this.style.display='none'">`
+
+                        ? `<img
+                            src="${esc(p.logo_local)}"
+                            alt=""
+                            onerror="this.style.display='none'">`
+
                         : ""
                     }
 
                     <div class="nombre-equipo">
-                        ${p.local}
+
+                        ${esc(p.local)}
+
                     </div>
 
                 </div>
 
+                <!-- MARCADOR -->
 
-                <div class="vs">
-                    VS
+                <div class="resultado-central">
+
+                    <div class="resultado-titulo">
+
+                        MARCADOR OFICIAL
+
+                    </div>
+
+                    <div class="resultado">
+
+                        <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            inputmode="numeric"
+                            id="rl${id}"
+                            aria-label="Goles local"
+                            value="${esc(p.goles_local ?? "")}">
+
+                        <span class="guion">–</span>
+
+                        <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            inputmode="numeric"
+                            id="rv${id}"
+                            aria-label="Goles visitante"
+                            value="${esc(p.goles_visitante ?? "")}">
+
+                    </div>
+
                 </div>
 
+                <!-- EQUIPO VISITANTE -->
 
                 <div class="equipo">
 
                     ${
                         p.logo_visitante
-                        ? `<img src="${p.logo_visitante}"
-                                onerror="this.style.display='none'">`
+
+                        ? `<img
+                            src="${esc(p.logo_visitante)}"
+                            alt=""
+                            onerror="this.style.display='none'">`
+
                         : ""
                     }
 
                     <div class="nombre-equipo">
-                        ${p.visitante}
+
+                        ${esc(p.visitante)}
+
                     </div>
 
                 </div>
 
             </div>
 
-
-            <div class="resultado-titulo">
-                RESULTADO OFICIAL
-            </div>
-
-
-            <div class="resultado">
-
-                <input
-                    type="number"
-                    min="0"
-                    id="rl${p.id}"
-                    value="${resultadoLocal}"
-                    placeholder="0">
-
-                <span class="guion">-</span>
-
-                <input
-                    type="number"
-                    min="0"
-                    id="rv${p.id}"
-                    value="${resultadoVisitante}"
-                    placeholder="0">
-
-            </div>
-
+            <!-- BOTONES -->
 
             <div class="acciones">
 
                 <button
+                    type="button"
                     class="btn-resultado"
-                    onclick="guardarResultado(${p.id})">
-                    🟢 Guardar resultado
+                    onclick="guardarResultado(${id})">
+
+                    <i data-lucide="save"></i>
+
+                    Guardar resultado
+
                 </button>
 
+                <button
+                    type="button"
+                    class="btn-restablecer"
+                    onclick="restablecerResultado(${id})">
+
+                    <i data-lucide="rotate-ccw"></i>
+
+                    Restablecer
+
+                </button>
 
                 <button
+                    type="button"
                     class="btn-editar"
-                    onclick="abrirEditar(${p.id})">
-                    ✏️ Editar
+                    onclick="abrirEditar(${id})">
+
+                    <i data-lucide="square-pen"></i>
+
+                    Editar
+
                 </button>
 
-
                 <button
+                    type="button"
                     class="btn-eliminar"
-                    onclick="eliminarPartido(${p.id})">
-                    🗑️ Eliminar
+                    onclick="eliminarPartido(${id})">
+
+                    <i data-lucide="trash-2"></i>
+
+                    Eliminar
+
                 </button>
 
             </div>
 
-        </div>
+        </article>
 
         `;
 
-    });
+    }).join("");
+
+    for(const id of operaciones){
+
+        bloquearTarjeta(id,true);
+
+    }
+
+    actualizarIconos();
 
 }
 
+// ==========================================
+// BLOQUEAR TARJETA DURANTE OPERACIÓN
+// ==========================================
 
-/* =========================
-   GUARDAR RESULTADO
-========================= */
+function bloquearTarjeta(id,bloquear){
 
-async function guardarResultado(id) {
+    document.getElementById(
+        "selectorJornada"
+    ).disabled = operaciones.size > 0;
 
-    const gl =
-        document.getElementById("rl" + id).value;
+    const tarjeta =
+        document.getElementById("partidoCard" + id);
 
-    const gv =
-        document.getElementById("rv" + id).value;
+    if(tarjeta){
 
+        tarjeta.querySelectorAll(
+            "button,input"
+        ).forEach(elemento => {
 
-    if (gl === "" || gv === "") {
+            elemento.disabled = bloquear;
 
-        mostrarToast("⚠️ Captura ambos marcadores.", "aviso");
+        });
 
-        return;
     }
 
+}
 
-    try {
+// ==========================================
+// ACTUALIZAR MARCADOR EN PANTALLA
+// ==========================================
 
-        const res =
-            await fetch("/admin/resultado", {
+function actualizarResultadoLocal(id,gl,gv){
 
-                method: "POST",
+    const partido =
+        partidos.find(p => Number(p.id) === Number(id));
 
-                headers: {
-                    "Content-Type": "application/json"
+    if(!partido) return;
+
+    partido.goles_local = gl;
+    partido.goles_visitante = gv;
+
+    const tarjeta =
+        document.getElementById("partidoCard" + id);
+
+    if(tarjeta){
+
+        document.getElementById(
+            "rl" + id
+        ).value = gl ?? "";
+
+        document.getElementById(
+            "rv" + id
+        ).value = gv ?? "";
+
+        tarjeta.classList.toggle(
+            "con-resultado",
+            tieneResultado(partido)
+        );
+
+        document.getElementById(
+            "estadoResultado" + id
+        ).innerHTML = etiquetaResultado(partido);
+
+    }
+
+    actualizarResumen();
+
+    actualizarIconos();
+
+}
+
+// ==========================================
+// GUARDAR RESULTADO
+// ==========================================
+
+async function guardarResultado(id){
+
+    if(operaciones.has(id)) return;
+
+    const textoLocal =
+        document.getElementById("rl" + id).value;
+
+    const textoVisitante =
+        document.getElementById("rv" + id).value;
+
+    const gl = Number(textoLocal);
+    const gv = Number(textoVisitante);
+
+    if(
+        textoLocal === "" ||
+        textoVisitante === "" ||
+        !Number.isInteger(gl) ||
+        !Number.isInteger(gv) ||
+        gl < 0 ||
+        gv < 0 ||
+        gl > 2147483647 ||
+        gv > 2147483647
+    ){
+
+        mostrarToast(
+            "Captura ambos marcadores correctamente.",
+            "aviso"
+        );
+
+        return;
+
+    }
+
+    operaciones.add(id);
+
+    bloquearTarjeta(id,true);
+
+    try{
+
+        const data = await consultar(
+            "/admin/resultado",
+            {
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
                 },
 
-                body: JSON.stringify({
-
-                    partido_id: id,
-
-                    goles_local: parseInt(gl),
-
-                    goles_visitante: parseInt(gv)
-
+                body:JSON.stringify({
+                    partido_id:id,
+                    goles_local:gl,
+                    goles_visitante:gv
                 })
+            }
+        );
 
-            });
+        if(!data.ok){
 
+            throw new Error("No se guardó el resultado.");
 
-        const data = await res.json();
-
-
-        if (!res.ok || !data.ok) {
-
-           mostrarToast(
-            "❌ " + (data.error || "No fue posible guardar el resultado."),
-            "error"
-            );
-
-            return;
         }
 
+        actualizarResultadoLocal(id,gl,gv);
 
-        mostrarToast("✅ Resultado guardado correctamente.", "exito");
+        mostrarToast(
+            "Resultado guardado correctamente.",
+            "exito"
+        );
 
-        cargarPartidos();
-
-
-    } catch (error) {
+    }catch(error){
 
         console.error(error);
 
-        mostrarToast(
-            "❌ Error de comunicación con el servidor.",
-            "error"
-        );
+        mostrarToast(error.message,"error");
+
+    }finally{
+
+        operaciones.delete(id);
+
+        bloquearTarjeta(id,false);
 
     }
 
 }
 
+// ==========================================
+// RESTABLECER RESULTADO
+// ==========================================
 
-/* =========================
-   ABRIR EDITAR
-========================= */
+function restablecerResultado(id){
 
-function abrirEditar(id) {
+    if(operaciones.has(id)) return;
 
     const partido =
-        partidos.find(p => p.id == id);
+        partidos.find(p => Number(p.id) === Number(id));
 
-    if (!partido) return;
+    if(!partido) return;
 
+    // Si todavía no se ha guardado el resultado,
+    // únicamente limpiar los campos.
+
+    if(
+        partido.goles_local == null &&
+        partido.goles_visitante == null
+    ){
+
+        document.getElementById(
+            "rl" + id
+        ).value = "";
+
+        document.getElementById(
+            "rv" + id
+        ).value = "";
+
+        mostrarToast(
+            "Marcadores limpiados.",
+            "exito"
+        );
+
+        return;
+
+    }
+
+    partidoRestableciendo = id;
+
+    document.getElementById(
+        "textoRestablecer"
+    ).textContent =
+        `¿Deseas restablecer el marcador de ${partido.local} vs ${partido.visitante}?`;
+
+    document.getElementById(
+        "modalRestablecer"
+    ).classList.add("activo");
+
+}
+
+// ==========================================
+// CERRAR RESTABLECER
+// ==========================================
+
+function cerrarModalRestablecer(){
+
+    partidoRestableciendo = null;
+
+    document.getElementById(
+        "modalRestablecer"
+    ).classList.remove("activo");
+
+}
+
+// ==========================================
+// CONFIRMAR RESTABLECIMIENTO
+// ==========================================
+
+async function confirmarRestablecer(){
+
+    const id = partidoRestableciendo;
+
+    if(id == null || operaciones.has(id)) return;
+
+    cerrarModalRestablecer();
+
+    operaciones.add(id);
+
+    bloquearTarjeta(id,true);
+
+    try{
+
+        const data = await consultar(
+            "/admin/resultado/restablecer",
+            {
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+                    partido_id:id
+                })
+            }
+        );
+
+        if(!data.ok){
+
+            throw new Error(
+                "No fue posible restablecer el marcador."
+            );
+
+        }
+
+        actualizarResultadoLocal(id,null,null);
+
+        mostrarToast(
+            "Marcador restablecido. Partido pendiente.",
+            "exito"
+        );
+
+    }catch(error){
+
+        console.error(error);
+
+        mostrarToast(error.message,"error");
+
+    }finally{
+
+        operaciones.delete(id);
+
+        bloquearTarjeta(id,false);
+
+    }
+
+}
+
+// ==========================================
+// ABRIR EDITAR
+// ==========================================
+
+function abrirEditar(id){
+
+    const partido =
+        partidos.find(p => Number(p.id) === Number(id));
+
+    if(!partido) return;
 
     partidoEditando = id;
 
+    document.getElementById(
+        "editLocal"
+    ).value = partido.local || "";
 
-    document.getElementById("editLocal").value =
-        partido.local || "";
+    document.getElementById(
+        "editVisitante"
+    ).value = partido.visitante || "";
 
-    document.getElementById("editVisitante").value =
-        partido.visitante || "";
+    document.getElementById(
+        "editLiga"
+    ).value = partido.liga || "";
 
-    document.getElementById("editLiga").value =
-        partido.liga || "";
+    document.getElementById(
+        "editLogoLocal"
+    ).value = partido.logo_local || "";
 
-    document.getElementById("editLogoLocal").value =
-        partido.logo_local || "";
+    document.getElementById(
+        "editLogoVisitante"
+    ).value = partido.logo_visitante || "";
 
-    document.getElementById("editLogoVisitante").value =
-        partido.logo_visitante || "";
+    document.getElementById(
+        "editJornada"
+    ).value = partido.jornada || jornada;
 
-    document.getElementById("editJornada").value =
-        partido.jornada || jornada;
+    document.getElementById(
+        "editFecha"
+    ).value = partido.fecha
+        ? partido.fecha.replace(" ","T").substring(0,16)
+        : "";
 
-
-    if (partido.fecha) {
-
-        document.getElementById("editFecha").value =
-            partido.fecha.replace(" ", "T").substring(0,16);
-
-    } else {
-
-        document.getElementById("editFecha").value = "";
-
-    }
-
-
-    document.getElementById("modalEditar")
-        .classList.add("activo");
+    document.getElementById(
+        "modalEditar"
+    ).classList.add("activo");
 
 }
 
+// ==========================================
+// CERRAR EDICIÓN
+// ==========================================
 
-/* =========================
-   CERRAR MODAL
-========================= */
-
-function cerrarModal() {
+function cerrarModal(){
 
     partidoEditando = null;
 
-    document.getElementById("modalEditar")
-        .classList.remove("activo");
+    document.getElementById(
+        "modalEditar"
+    ).classList.remove("activo");
 
 }
 
+// ==========================================
+// GUARDAR EDICIÓN
+// ==========================================
 
-/* =========================
-   GUARDAR EDICIÓN
-========================= */
+async function guardarEdicion(){
 
-async function guardarEdicion() {
+    if(!partidoEditando) return;
 
-    if (!partidoEditando) return;
+    const id = partidoEditando;
 
+    if(operaciones.has(id)) return;
 
     const local =
         document.getElementById("editLocal").value.trim();
@@ -1223,209 +1989,165 @@ async function guardarEdicion() {
     const jornadaEditar =
         document.getElementById("editJornada").value;
 
-
-    if (!local || !visitante || !fecha) {
+    if(!local || !visitante || !fecha){
 
         mostrarToast(
-            "⚠️ Completa equipo local, visitante y fecha.",
+            "Completa los equipos y la fecha.",
             "aviso"
         );
+
         return;
+
     }
 
+    operaciones.add(id);
+    bloquearTarjeta(id,true);
 
-    try {
+    try{
 
-        const res =
-            await fetch(
-                `/admin/partido/${partidoEditando}`,
-                {
+        const data = await consultar(
+            `/admin/partido/${id}`,
+            {
+                method:"PUT",
 
-                    method: "PUT",
+                headers:{
+                    "Content-Type":"application/json"
+                },
 
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify({
-
-                        local,
-                        visitante,
-                        fecha,
-                        jornada: jornadaEditar,
-                        liga,
-                        logo_local,
-                        logo_visitante
-
-                    })
-
-                }
-            );
-
-
-        const data = await res.json();
-
-
-        if (!res.ok || !data.ok) {
-
-            mostrarToast(
-                 "❌ " + (data.error || "No fue posible actualizar el partido."),
-                "error"
-            );
-
-            return;
-        }
-
-
-        mostrarToast(
-            "✅ Partido actualizado correctamente.",
-            "exito"
+                body:JSON.stringify({
+                    local,
+                    visitante,
+                    fecha,
+                    liga,
+                    logo_local,
+                    logo_visitante,
+                    jornada:jornadaEditar
+                })
+            }
         );
+
+        if(!data.ok){
+
+            throw new Error(
+                "No fue posible actualizar el partido."
+            );
+
+        }
 
         cerrarModal();
 
-        /*
-         * Si el partido fue cambiado de semana,
-         * ya no pertenece a la jornada actual.
-         */
-        if (String(jornadaEditar) !== String(jornada)) {
-
-            cargarPartidos();
-
-        } else {
-
-            cargarPartidos();
-
-        }
-
-
-    } catch (error) {
-
-        console.error(error);
-
         mostrarToast(
-             "❌ Error de comunicación con el servidor.",
-            "error"
-        );
-
-    }
-
-}
-
-function cerrarModalEliminar() {
-
-    partidoEliminando = null;
-
-    document
-        .getElementById("modalEliminar")
-        .classList.remove("activo");
-}
-
-
-function confirmarEliminar() {
-
-    if (!partidoEliminando) return;
-
-    const id = partidoEliminando;
-
-    cerrarModalEliminar();
-
-    ejecutarEliminacion(id);
-}
-
-/* =========================
-   ELIMINAR PARTIDO
-========================= */
-
-async function eliminarPartido(id) {
-
-    partidoEliminando = id;
-
-    document
-        .getElementById("modalEliminar")
-        .classList.add("activo");
-}
-
-
-async function ejecutarEliminacion(id) {
-
-    try {
-
-        const res =
-            await fetch(
-                `/admin/partido/${id}`,
-                {
-                    method: "DELETE"
-                }
-            );
-
-
-        const data =
-            await res.json();
-
-
-        if (!res.ok || !data.ok) {
-
-            mostrarToast(
-                "❌ " +
-                (data.error ||
-                "No fue posible eliminar el partido."),
-                "error"
-            );
-
-            return;
-        }
-
-
-        mostrarToast(
-            "✅ Partido eliminado correctamente.",
+            "Partido actualizado correctamente.",
             "exito"
         );
 
+        await cargarPartidos();
 
-        cargarPartidos();
-
-
-    } catch (error) {
+    }catch(error){
 
         console.error(error);
 
-        mostrarToast(
-            "❌ Error de comunicación con el servidor.",
-            "error"
+        mostrarToast(error.message,"error");
+
+    }finally{
+
+        operaciones.delete(id);
+        bloquearTarjeta(id,false);
+
+    }
+
+}
+
+// ==========================================
+// ABRIR ELIMINAR
+// ==========================================
+
+function eliminarPartido(id){
+
+    partidoEliminando = id;
+
+    document.getElementById(
+        "modalEliminar"
+    ).classList.add("activo");
+
+}
+
+// ==========================================
+// CERRAR ELIMINAR
+// ==========================================
+
+function cerrarModalEliminar(){
+
+    partidoEliminando = null;
+
+    document.getElementById(
+        "modalEliminar"
+    ).classList.remove("activo");
+
+}
+
+// ==========================================
+// CONFIRMAR ELIMINACIÓN
+// ==========================================
+
+async function confirmarEliminar(){
+
+    const id = partidoEliminando;
+
+    if(id == null || operaciones.has(id)) return;
+
+    cerrarModalEliminar();
+
+    operaciones.add(id);
+    bloquearTarjeta(id,true);
+
+    try{
+
+        const data = await consultar(
+            `/admin/partido/${id}`,
+            {
+                method:"DELETE"
+            }
         );
 
+        if(!data.ok){
+
+            throw new Error(
+                "No fue posible eliminar el partido."
+            );
+
+        }
+
+        mostrarToast(
+            "Partido eliminado correctamente.",
+            "exito"
+        );
+
+        await cargarPartidos();
+
+    }catch(error){
+
+        console.error(error);
+
+        mostrarToast(error.message,"error");
+
+    }finally{
+
+        operaciones.delete(id);
+        bloquearTarjeta(id,false);
+
     }
 
 }
 
+// ==========================================
+// INICIAR PÁGINA
+// ==========================================
 
+actualizarIconos();
 
-
-
-/* =========================
-   CREAR SEMANAS
-========================= */
-
-function cargarSemanas() {
-
-    const select =
-        document.getElementById("editJornada");
-
-    for (let i = 1; i <= 60; i++) {
-
-        select.innerHTML += `
-            <option value="${i}">
-                Semana ${i}
-            </option>
-        `;
-
-    }
-
-}
-
-cargarSemanas();
 cargarJornadas();
+
 cargarPartidos();
 
 </script>
