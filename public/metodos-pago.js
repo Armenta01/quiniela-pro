@@ -1,12 +1,38 @@
-function copiarTexto(texto, boton) {
+// ==========================================
+// COPIAR DATOS BANCARIOS
+// ==========================================
 
-    navigator.clipboard.writeText(texto);
+async function copiarTexto(texto, boton) {
 
     const textoOriginal = boton.innerHTML;
 
-    boton.innerHTML = "✅ Copiado";
-
     boton.disabled = true;
+
+    try {
+
+        await navigator.clipboard.writeText(texto);
+
+        boton.innerHTML = `
+            <i data-lucide="check-circle"></i>
+            Copiado correctamente
+        `;
+
+    } catch (error) {
+
+        console.error("Error al copiar:", error);
+
+        boton.innerHTML = `
+            <i data-lucide="circle-alert"></i>
+            No se pudo copiar
+        `;
+
+    }
+
+    if (window.lucide) {
+
+        lucide.createIcons();
+
+    }
 
     setTimeout(() => {
 
@@ -14,37 +40,56 @@ function copiarTexto(texto, boton) {
 
         boton.disabled = false;
 
+        if (window.lucide) {
+
+            lucide.createIcons();
+
+        }
+
     }, 2000);
 
 }
-// BanCoppel
-function copiarBanCoppel(btn){
 
-    const datos =
-`137593105314456900`;
+// ==========================================
+// BANCOPPEL
+// ==========================================
 
-    copiarTexto(datos, btn);
+function copiarBanCoppel(btn) {
 
-}
-
-// Mercado Pago
-function copiarMercadoPago(btn){
-
-    const datos =
-`722969010004811581`;
+    const datos = document
+        .getElementById("banClabe")
+        .textContent.trim();
 
     copiarTexto(datos, btn);
 
 }
 
-// Enviar comprobante
+// ==========================================
+// MERCADO PAGO
+// ==========================================
+
+function copiarMercadoPago(btn) {
+
+    const datos = document
+        .getElementById("mpClabe")
+        .textContent.trim();
+
+    copiarTexto(datos, btn);
+
+}
+
+// ==========================================
+// ENVIAR COMPROBANTE
+// ==========================================
+
 document
-.getElementById("btnEnviarComprobante")
-.addEventListener("click", () => {
+    .getElementById("btnEnviarComprobante")
+    .addEventListener("click", () => {
 
-    window.open(
-        "https://wa.me/524531336012",
-        "_blank"
-    );
+        window.open(
+            "https://wa.me/524531336012",
+            "_blank",
+            "noopener,noreferrer"
+        );
 
-});
+    });
