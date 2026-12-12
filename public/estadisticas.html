@@ -1,124 +1,660 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
 
 <title>Estadísticas | Quinielas El Inge</title>
 
-<link rel="stylesheet" href="styles.css">
 <link rel="icon" type="image/png" href="/logo.png">
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
 <style>
 
+*{
+  box-sizing:border-box;
+}
+
 body{
-  background:#020617;
-  color:white;
-  font-family:Arial, Helvetica, sans-serif;
   margin:0;
-  padding:30px 15px;
-}
+  min-height:100vh;
 
-h1{
-  text-align:center;
-  margin-bottom:30px;
-  color:#ffd700;
-  text-shadow:0 0 15px rgba(255,215,0,.4);
-}
+  font-family:Arial, Helvetica, sans-serif;
 
-.stats-container{
-  max-width:900px;
-  margin:auto;
-
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:20px;
-}
-
-.stat-card{
-
-  background:linear-gradient(
-    135deg,
-    rgba(30,58,138,.95),
-    rgba(15,23,42,.95)
+  background:radial-gradient(
+    ellipse at top,
+    #172c49,
+    #0b162d 45%,
+    #070e1c
   );
 
-  border:2px solid #ffd700;
+  color:#e2e8f0;
+}
 
-  border-radius:20px;
+/* CONTENEDOR */
 
-  padding:25px;
+.contenedor{
+  width:100%;
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
 
-  text-align:center;
+/* ENCABEZADO */
 
-  box-shadow:
-    0 0 20px rgba(255,215,0,.25),
-    0 0 40px rgba(59,130,246,.15);
+.encabezado{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.marca{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.marca img{
+  width:52px;
+  height:52px;
+  object-fit:contain;
+}
+
+.marca span{
+  color:#f5c451;
+  font-size:17px;
+  font-weight:800;
+}
+
+.btn-inicio{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+
+  padding:12px 16px;
+
+  background:#19283e;
+  border:1px solid #354661;
+  border-radius:12px;
+
+  color:#f5c451;
+  text-decoration:none;
+  font-weight:bold;
 
   transition:.25s;
 }
 
-.stat-card:hover{
-  transform:translateY(-5px);
+.btn-inicio:hover{
+  border-color:#f5c451;
+  background:#25344d;
+}
+
+.btn-inicio svg{
+  width:19px;
+  height:19px;
+}
+
+/* BANNER */
+
+.banner img{
+  display:block;
+  width:100%;
+
+  border-radius:18px;
+  border:1px solid #354661;
+
+  box-shadow:0 8px 25px rgba(0,0,0,.3);
+}
+
+/* PRESENTACIÓN */
+
+.presentacion{
+  text-align:center;
+  padding:30px 10px;
+}
+
+.icono-principal{
+  width:82px;
+  height:82px;
+
+  display:grid;
+  place-items:center;
+
+  margin:0 auto 18px;
+
+  background:rgba(245,196,81,.09);
+  border:1px solid rgba(245,196,81,.35);
+
+  border-radius:24px;
+  color:#f5c451;
+
+  box-shadow:0 0 30px rgba(245,196,81,.1);
+}
+
+.icono-principal svg{
+  width:43px;
+  height:43px;
+  stroke-width:1.7;
+}
+
+.presentacion h1{
+  margin:0 0 12px;
+  color:#f5c451;
+  font-size:clamp(28px,5vw,37px);
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.presentacion p{
+  margin:0;
+  color:#a8b6ca;
+  font-size:15px;
+  line-height:1.6;
+}
+
+/* TÍTULOS DE SECCIÓN */
+
+.seccion-titulo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+
+  margin:24px 0 16px;
+
+  color:#a8b6ca;
+  font-size:13px;
+  letter-spacing:1px;
+  font-weight:800;
+}
+
+.seccion-titulo svg{
+  width:18px;
+  height:18px;
+  color:#f5c451;
+}
+
+/* TARJETAS GENERALES */
+
+.stats-container{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+}
+
+.stat-card{
+
+  --acento:#60a5fa;
+
+  min-width:0;
+
+  background:linear-gradient(
+    145deg,
+    #1a2940,
+    #142137
+  );
+
+  border:1px solid #354661;
+  border-top:3px solid var(--acento);
+  border-radius:18px;
+
+  padding:24px 15px;
+
+  text-align:center;
+
+  box-shadow:0 6px 18px rgba(0,0,0,.2);
+
+  transition:.25s;
+}
+
+.stat-card.verde{
+  --acento:#4ade80;
+}
+
+.stat-card.dorado{
+  --acento:#f5c451;
+}
+
+.stat-icono{
+  width:54px;
+  height:54px;
+
+  display:grid;
+  place-items:center;
+
+  margin:0 auto 15px;
+
+  background:rgba(148,163,184,.08);
+
+  border-radius:15px;
+  color:var(--acento);
+}
+
+.stat-icono svg{
+  width:30px;
+  height:30px;
+  stroke-width:1.8;
 }
 
 .stat-numero{
+  color:var(--acento);
 
-  font-size:42px;
-  font-weight:bold;
-  color:#ffd700;
+  font-size:clamp(26px,5vw,38px);
+  font-weight:900;
 
-  margin-bottom:10px;
+  overflow-wrap:anywhere;
 
-  text-shadow:
-    0 0 10px rgba(255,215,0,.5);
+  margin-bottom:8px;
 }
 
 .stat-texto{
-
-  font-size:18px;
-  color:#fff;
+  color:#cbd5e1;
+  font-size:14px;
+  line-height:1.4;
+  font-weight:600;
 }
 
-.btn-volver{
+/* RÉCORDS HISTÓRICOS */
 
-  display:block;
+.records-container{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
 
-  max-width:320px;
+.record-card{
 
-  margin:40px auto 0;
+  --acento:#f5c451;
 
-  text-align:center;
+  display:flex;
+  align-items:center;
+  gap:15px;
 
-  padding:15px;
+  min-width:0;
 
-  background:#22c55e;
+  padding:20px;
 
-  color:white;
+  background:linear-gradient(
+    135deg,
+    #1a2940,
+    #142137
+  );
 
-  text-decoration:none;
+  border:1px solid #354661;
+  border-left:4px solid var(--acento);
+  border-radius:17px;
 
+  box-shadow:0 6px 18px rgba(0,0,0,.2);
+  transition:.25s;
+}
+
+.record-card.verde{
+  --acento:#4ade80;
+}
+
+.record-card.dorado{
+  --acento:#f5c451;
+}
+
+.record-card.naranja{
+  --acento:#fb923c;
+}
+
+.record-card.azul{
+  --acento:#60a5fa;
+}
+
+.record-icono{
+
+  width:58px;
+  height:58px;
+
+  flex-shrink:0;
+
+  display:grid;
+  place-items:center;
+
+  background:#101c2f;
+
+  border:1px solid #354661;
   border-radius:15px;
 
+  color:var(--acento);
+}
+
+.record-icono svg{
+  width:30px;
+  height:30px;
+  stroke-width:1.8;
+}
+
+.record-info{
+  min-width:0;
+  flex:1;
+}
+
+.record-etiqueta{
+  color:#94a3b8;
+  font-size:12px;
   font-weight:bold;
+  margin-bottom:8px;
+}
 
-  font-size:18px;
+.record-nombre{
+  color:#f1f5f9;
+  font-size:21px;
+  font-weight:800;
 
-  box-shadow:0 0 20px rgba(34,197,94,.4);
+  overflow-wrap:anywhere;
+}
+
+.record-detalle{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+
+  margin-top:9px;
+
+  color:var(--acento);
+  font-size:14px;
+  font-weight:bold;
+}
+
+.record-detalle svg{
+  width:16px;
+  height:16px;
+}
+
+@media(hover:hover){
+
+  .stat-card:hover,
+  .record-card:hover{
+    transform:translateY(-3px);
+  }
+
+}
+
+/* ESTADO DE CARGA */
+
+.estado-datos{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+
+  padding:14px;
+
+  background:#152238;
+  border:1px solid #354661;
+
+  border-radius:12px;
+
+  color:#94a3b8;
+  font-size:13px;
+  text-align:center;
+}
+
+.estado-datos svg{
+  width:17px;
+  height:17px;
+  flex-shrink:0;
+}
+
+.estado-datos.cargando svg{
+  animation:girar 1s linear infinite;
+  color:#f5c451;
+}
+
+.estado-datos.correcto{
+  color:#4ade80;
+  border-color:rgba(74,222,128,.25);
+}
+
+.estado-datos.error{
+  color:#f87171;
+  border-color:rgba(248,113,113,.35);
+}
+
+.btn-reintentar{
+  padding:8px 14px;
+
+  border:1px solid #f5c451;
+  border-radius:8px;
+
+  background:transparent;
+  color:#f5c451;
+
+  font-weight:bold;
+  cursor:pointer;
+}
+
+@keyframes girar{
+  to{
+    transform:rotate(360deg);
+  }
+}
+
+/* ENLACE AL SALÓN DE LA FAMA */
+
+.enlace-fama{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+
+  margin-top:22px;
+  padding:17px;
+
+  background:rgba(245,196,81,.07);
+  border:1px solid rgba(245,196,81,.3);
+  border-radius:14px;
+
+  color:#f5c451;
+  text-decoration:none;
+
+  transition:.25s;
+}
+
+.enlace-fama:hover{
+  background:rgba(245,196,81,.12);
+}
+
+.enlace-fama-info{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.enlace-fama-info svg{
+  width:27px;
+  height:27px;
+  flex-shrink:0;
+}
+
+.enlace-fama strong{
+  display:block;
+  margin-bottom:5px;
+  font-size:16px;
+}
+
+.enlace-fama small{
+  color:#a8b6ca;
+  font-size:12px;
+}
+
+/* BOTÓN VOLVER */
+
+.btn-volver{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+
+  width:100%;
+  max-width:320px;
+
+  margin:30px auto 0;
+  padding:17px;
+
+  background:linear-gradient(
+    135deg,
+    #ffe08a,
+    #d9a536
+  );
+
+  border:1px solid #ffe08a;
+  border-radius:14px;
+
+  color:#0b162d;
+  text-decoration:none;
+
+  font-size:16px;
+  font-weight:800;
+
+  transition:.25s;
 }
 
 .btn-volver:hover{
-  transform:scale(1.03);
+  box-shadow:0 0 20px rgba(245,196,81,.2);
 }
 
-.footer{
+.btn-volver svg{
+  width:20px;
+  height:20px;
+}
 
+/* PIE DE PÁGINA */
+
+.footer{
   text-align:center;
 
-  margin-top:40px;
+  border-top:1px solid #26364d;
+
+  margin-top:30px;
+  padding:22px 0 10px;
 
   color:#94a3b8;
+  font-size:13px;
+}
 
-  font-size:14px;
+/* DISEÑO PARA CELULAR */
+
+@media(max-width:600px){
+
+  .contenedor{
+    padding:14px;
+  }
+
+  .marca img{
+    width:44px;
+    height:44px;
+  }
+
+  .marca span{
+    font-size:13px;
+  }
+
+  .btn-inicio{
+    padding:10px 12px;
+    font-size:13px;
+  }
+
+  .presentacion{
+    padding:26px 5px;
+  }
+
+  .icono-principal{
+    width:70px;
+    height:70px;
+  }
+
+  .icono-principal svg{
+    width:38px;
+    height:38px;
+  }
+
+  .stats-container{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .stat-card{
+    padding:17px 10px;
+    border-radius:14px;
+  }
+
+  .stat-card:last-child{
+    grid-column:1 / -1;
+  }
+
+  .stat-icono{
+    width:43px;
+    height:43px;
+    margin-bottom:10px;
+  }
+
+  .stat-icono svg{
+    width:25px;
+    height:25px;
+  }
+
+  .stat-numero{
+    font-size:29px;
+  }
+
+  .stat-texto{
+    font-size:12px;
+  }
+
+  .records-container{
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+
+  .record-card{
+    padding:16px;
+    gap:12px;
+  }
+
+  .record-icono{
+    width:49px;
+    height:49px;
+    border-radius:12px;
+  }
+
+  .record-icono svg{
+    width:26px;
+    height:26px;
+  }
+
+  .record-nombre{
+    font-size:18px;
+  }
+
+  .record-detalle{
+    font-size:13px;
+  }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+
+  *,
+  *::before,
+  *::after{
+    animation:none !important;
+    transition:none !important;
+  }
+
 }
 
 </style>
@@ -127,110 +663,534 @@ h1{
 
 <body>
 
-<div class="banner">
-  <img src="banner.jpg" alt="Quinielas El Inge">
-</div>
+<main class="contenedor">
 
-<h1>📊 Estadísticas Generales</h1>
+  <!-- ENCABEZADO -->
 
-<div class="stats-container">
+  <header class="encabezado">
 
-  <div class="stat-card">
-    <div class="stat-numero" id="usuarios">0</div>
-    <div class="stat-texto">Usuarios Registrados</div>
+    <div class="marca">
+
+      <img src="/logo.png" alt="">
+
+      <span>QUINIELAS EL INGE</span>
+
+    </div>
+
+    <a href="/" class="btn-inicio">
+
+      <i data-lucide="arrow-left"></i>
+
+      Inicio
+
+    </a>
+
+  </header>
+
+  <!-- BANNER -->
+
+  <div class="banner">
+
+    <img src="/banner.jpg"
+         alt="Quinielas El Inge">
+
   </div>
 
-  <div class="stat-card">
-    <div class="stat-numero" id="quinielas">0</div>
-    <div class="stat-texto">Quinielas Capturadas</div>
+  <!-- PRESENTACIÓN -->
+
+  <section class="presentacion">
+
+    <div class="icono-principal">
+
+      <i data-lucide="chart-no-axes-combined"></i>
+
+    </div>
+
+    <h1>ESTADÍSTICAS</h1>
+
+    <p>
+      Conoce los números, logros y récords
+      históricos de Quinielas El Inge.
+    </p>
+
+  </section>
+
+  <!-- ESTADO DE INFORMACIÓN -->
+
+  <div id="estadoDatos"
+       class="estado-datos cargando"
+       role="status">
+
+    <i data-lucide="loader-circle"></i>
+
+    Consultando estadísticas...
+
   </div>
 
-  <div class="stat-card">
-    <div class="stat-numero" id="campeones">0</div>
-    <div class="stat-texto">Campeonatos Entregados</div>
+  <!-- ESTADÍSTICAS GENERALES -->
+
+  <h2 class="seccion-titulo">
+
+    <i data-lucide="chart-column"></i>
+
+    ESTADÍSTICAS GENERALES
+
+  </h2>
+
+  <div class="stats-container">
+
+    <!-- USUARIOS -->
+
+    <div class="stat-card">
+
+      <div class="stat-icono">
+
+        <i data-lucide="users-round"></i>
+
+      </div>
+
+      <div class="stat-numero" id="usuarios">
+        —
+      </div>
+
+      <div class="stat-texto">
+        Usuarios Registrados
+      </div>
+
+    </div>
+
+    <!-- QUINIELAS -->
+
+    <div class="stat-card verde">
+
+      <div class="stat-icono">
+
+        <i data-lucide="clipboard-list"></i>
+
+      </div>
+
+      <div class="stat-numero" id="quinielas">
+        —
+      </div>
+
+      <div class="stat-texto">
+        Quinielas Capturadas
+      </div>
+
+    </div>
+
+    <!-- CAMPEONATOS -->
+
+    <div class="stat-card dorado">
+
+      <div class="stat-icono">
+
+        <i data-lucide="trophy"></i>
+
+      </div>
+
+      <div class="stat-numero" id="campeones">
+        —
+      </div>
+
+      <div class="stat-texto">
+        Campeonatos Entregados
+      </div>
+
+    </div>
+
   </div>
 
-  <div class="stat-card">
-    <div class="stat-numero" id="recordNombre">-</div>
-    <div class="stat-texto">Récord Histórico</div>
+  <!-- RÉCORDS HISTÓRICOS -->
+
+  <h2 class="seccion-titulo">
+
+    <i data-lucide="award"></i>
+
+    RÉCORDS HISTÓRICOS
+
+  </h2>
+
+  <div class="records-container">
+
+    <!-- RÉCORD HISTÓRICO -->
+
+    <article class="record-card verde">
+
+      <div class="record-icono">
+
+        <i data-lucide="target"></i>
+
+      </div>
+
+      <div class="record-info">
+
+        <div class="record-etiqueta">
+          RÉCORD HISTÓRICO
+        </div>
+
+        <div class="record-nombre" id="recordNombre">
+          —
+        </div>
+
+        <div class="record-detalle">
+
+          <i data-lucide="chart-no-axes-combined"></i>
+
+          <span id="recordPuntos">—</span>
+
+        </div>
+
+      </div>
+
+    </article>
+
+    <!-- ÚLTIMO CAMPEÓN -->
+
+    <article class="record-card dorado">
+
+      <div class="record-icono">
+
+        <i data-lucide="trophy"></i>
+
+      </div>
+
+      <div class="record-info">
+
+        <div class="record-etiqueta">
+          ÚLTIMO CAMPEÓN
+        </div>
+
+        <div class="record-nombre" id="ultimoCampeon">
+          —
+        </div>
+
+        <div class="record-detalle">
+
+          <i data-lucide="medal"></i>
+
+          Campeón de la jornada
+
+        </div>
+
+      </div>
+
+    </article>
+
+    <!-- MÁS CAMPEONATOS -->
+
+    <article class="record-card dorado">
+
+      <div class="record-icono">
+
+        <i data-lucide="crown"></i>
+
+      </div>
+
+      <div class="record-info">
+
+        <div class="record-etiqueta">
+          MÁS CAMPEONATOS
+        </div>
+
+        <div class="record-nombre" id="reyQuiniela">
+          —
+        </div>
+
+        <div class="record-detalle">
+
+          <i data-lucide="trophy"></i>
+
+          <span id="totalTitulos">—</span>
+
+        </div>
+
+      </div>
+
+    </article>
+
+    <!-- MEJOR RACHA -->
+
+    <article class="record-card naranja">
+
+      <div class="record-icono">
+
+        <i data-lucide="flame"></i>
+
+      </div>
+
+      <div class="record-info">
+
+        <div class="record-etiqueta">
+          MEJOR RACHA
+        </div>
+
+        <div class="record-nombre" id="mejorRacha">
+          —
+        </div>
+
+        <div class="record-detalle">
+
+          <i data-lucide="trending-up"></i>
+
+          <span id="totalRacha">—</span>
+
+        </div>
+
+      </div>
+
+    </article>
+
   </div>
 
-  
+  <!-- SALÓN DE LA FAMA -->
 
-  <div class="stat-card">
-    <div class="stat-numero" id="recordPuntos">0</div>
-    <div class="stat-texto">Mayor Puntaje Registrado</div>
-  </div>
+  <a href="/salon-fama.html" class="enlace-fama">
 
-  <div class="stat-card">
-  <div class="stat-numero" id="ultimoCampeon">-</div>
-  <div class="stat-texto">Último Campeón</div>
-</div>
+    <div class="enlace-fama-info">
 
-<div class="stat-card">
-  <div class="stat-numero" id="reyQuiniela">-</div>
-  <div class="stat-texto"> Más Campeonatos</div>
-</div>
+      <i data-lucide="trophy"></i>
 
-<div class="stat-card">
-  <div class="stat-numero" id="mejorRacha">-</div>
-  <div class="stat-texto"> Mejor Racha</div>
-</div>
+      <div>
 
-</div>
+        <strong>Salón de la Fama</strong>
 
-<a href="/" class="btn-volver">
-  ⬅️ Volver al Inicio
-</a>
+        <small>
+          Conoce a nuestros campeones históricos
+        </small>
 
-<div class="footer">
-  Quinielas El Inge © 2026
-</div>
+      </div>
+
+    </div>
+
+    <i data-lucide="chevron-right"></i>
+
+  </a>
+
+  <!-- BOTÓN VOLVER -->
+
+  <a href="/" class="btn-volver">
+
+    <i data-lucide="house"></i>
+
+    Volver al inicio
+
+  </a>
+
+  <!-- PIE DE PÁGINA -->
+
+  <footer class="footer">
+
+    Quinielas El Inge © 2026
+
+  </footer>
+
+</main>
 
 <script>
 
-fetch('/estadisticas')
-.then(r => r.json())
-.then(data => {
+// ==========================================
+// ACTUALIZAR ICONOS
+// ==========================================
 
-  document.getElementById('usuarios').textContent =
-    data.usuarios;
+function actualizarIconos(){
 
-  document.getElementById('quinielas').textContent =
-    data.quinielas;
+  if(window.lucide){
 
-  document.getElementById('campeones').textContent =
-    data.campeones;
+    lucide.createIcons();
 
-  document.getElementById('recordNombre').textContent =
-    data.recordNombre;
+  }
 
-  document.getElementById('recordPuntos').textContent =
-    data.recordPuntos + " pts";
+}
 
+// ==========================================
+// FORMATO DE NÚMEROS
+// ==========================================
 
-    document.getElementById('ultimoCampeon').textContent =
-  data.ultimoCampeon;
+function formatoNumero(valor){
 
-document.getElementById('reyQuiniela').textContent =
-  `${data.reyQuiniela} (${data.titulos})`;
+  if(
+    valor === null ||
+    valor === undefined ||
+    valor === ""
+  ){
+    return "—";
+  }
 
-document.getElementById('mejorRacha').textContent =
-  `${data.rachaNombre} (${data.racha})`;
+  const numero = Number(valor);
 
-  document.getElementById('ultimoCampeon').textContent =
-  data.ultimoCampeon;
+  return Number.isFinite(numero)
+    ? numero.toLocaleString("es-MX")
+    : "—";
 
-document.getElementById('reyQuiniela').textContent =
-  `${data.reyQuiniela} (${data.titulos})`;
+}
 
-document.getElementById('mejorRacha').textContent =
-  `${data.rachaNombre} (${data.racha})`;
+// ==========================================
+// MOSTRAR INFORMACIÓN
+// ==========================================
 
+function mostrarDato(id,valor){
 
-});
+  document.getElementById(id).textContent =
+    valor ?? "—";
+
+}
+
+function formatoDetalle(valor,singular,plural){
+
+  if(formatoNumero(valor) === "—"){
+    return "—";
+  }
+
+  return `${formatoNumero(valor)} ${
+    Number(valor) === 1 ? singular : plural
+  }`;
+
+}
+
+// ==========================================
+// CARGAR ESTADÍSTICAS
+// ==========================================
+
+async function cargarEstadisticas(){
+
+  const estado = document.getElementById("estadoDatos");
+
+  estado.className = "estado-datos cargando";
+
+  estado.innerHTML = `
+    <i data-lucide="loader-circle"></i>
+    Consultando estadísticas...
+  `;
+
+  actualizarIconos();
+
+  try{
+
+    const res = await fetch("/estadisticas");
+
+    if(!res.ok){
+
+      throw new Error("Error al consultar estadísticas");
+
+    }
+
+    const data = await res.json();
+
+    if(!data || typeof data !== "object" || Array.isArray(data)){
+
+      throw new Error("Respuesta incorrecta");
+
+    }
+
+    // ESTADÍSTICAS GENERALES
+
+    mostrarDato(
+      "usuarios",
+      formatoNumero(data.usuarios)
+    );
+
+    mostrarDato(
+      "quinielas",
+      formatoNumero(data.quinielas)
+    );
+
+    mostrarDato(
+      "campeones",
+      formatoNumero(data.campeones)
+    );
+
+    // RÉCORD HISTÓRICO
+
+    mostrarDato(
+      "recordNombre",
+      data.recordNombre || "Sin registro"
+    );
+
+    mostrarDato(
+      "recordPuntos",
+      formatoDetalle(
+        data.recordPuntos,
+        "punto",
+        "puntos"
+      )
+    );
+
+    // ÚLTIMO CAMPEÓN
+
+    mostrarDato(
+      "ultimoCampeon",
+      data.ultimoCampeon || "Sin registro"
+    );
+
+    // MÁS CAMPEONATOS
+
+    mostrarDato(
+      "reyQuiniela",
+      data.reyQuiniela || "Sin registro"
+    );
+
+    mostrarDato(
+      "totalTitulos",
+      formatoDetalle(
+        data.titulos,
+        "título",
+        "títulos"
+      )
+    );
+
+    // MEJOR RACHA
+
+    mostrarDato(
+      "mejorRacha",
+      data.rachaNombre || "Sin registro"
+    );
+
+    mostrarDato(
+      "totalRacha",
+      formatoNumero(data.racha)
+    );
+
+    // CARGA EXITOSA
+
+    estado.className = "estado-datos correcto";
+
+    estado.innerHTML = `
+      <i data-lucide="circle-check"></i>
+      Estadísticas actualizadas
+    `;
+
+  }catch(error){
+
+    console.error(error);
+
+    estado.className = "estado-datos error";
+
+    estado.innerHTML = `
+      <i data-lucide="wifi-off"></i>
+
+      No fue posible cargar las estadísticas.
+
+      <button
+        type="button"
+        class="btn-reintentar"
+        onclick="cargarEstadisticas()">
+
+        Reintentar
+
+      </button>
+    `;
+
+  }
+
+  actualizarIconos();
+
+}
+
+cargarEstadisticas();
 
 </script>
 
 </body>
+
 </html>
