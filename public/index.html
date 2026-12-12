@@ -67,6 +67,359 @@
   }
   </script>
 
+  <style>
+
+/* =========================================
+   QUINIELAS EL INGE - INICIO PREMIUM
+   ========================================= */
+
+#inicioCabecera,
+#inicioBanner,
+#inicioControles,
+#inicioJornada {
+    width: calc(100% - 24px);
+    max-width: 650px;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box;
+}
+
+/* BARRA DE NAVEGACIÓN */
+
+#inicioCabecera {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px 0;
+}
+
+#inicioCabecera .menu-btn {
+    position: static !important;
+
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    background: #1b2940 !important;
+    border: 1px solid #354661 !important;
+    border-radius: 12px !important;
+
+    color: #f5c451 !important;
+
+    transform: none !important;
+    box-shadow: none !important;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#inicioCabecera .menu-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+.inicio-marca {
+    flex: 1;
+    min-width: 0;
+
+    color: #f5c451;
+
+    font-size: 17px;
+    font-weight: 900;
+    text-align: left;
+}
+
+/* REDES SOCIALES HORIZONTALES */
+
+#inicioCabecera #socialFloat {
+    position: static !important;
+    inset: auto !important;
+
+    flex-direction: row !important;
+    align-items: center;
+
+    gap: 7px !important;
+    margin: 0 !important;
+
+    transform: none !important;
+}
+
+#inicioCabecera .social-btn {
+    width: 35px !important;
+    height: 35px !important;
+
+    font-size: 17px !important;
+
+    flex-shrink: 0;
+
+    border-radius: 10px !important;
+}
+
+/* BANNER COMPACTO */
+
+#inicioBanner {
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+}
+
+#inicioBanner img {
+    width: 100% !important;
+    height: auto !important;
+
+    border-radius: 16px !important;
+
+    object-fit: contain;
+
+    box-shadow: 0 5px 20px rgba(0,0,0,.25);
+}
+
+#inicioBanner img:hover {
+    transform: none !important;
+}
+
+/* SELECTOR DE SEMANA Y VER TABLA */
+
+#inicioControles {
+    display: grid !important;
+
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+
+    gap: 10px !important;
+
+    margin-top: 12px !important;
+    margin-bottom: 12px !important;
+
+    padding: 0 !important;
+}
+
+#inicioControles .selector-semana-premium {
+    order: 1;
+
+    width: 100% !important;
+    min-width: 0 !important;
+
+    box-sizing: border-box;
+}
+
+#inicioControles .btn-tabla-premium {
+    order: 2;
+
+    width: 100% !important;
+    min-width: 0 !important;
+
+    margin: 0 !important;
+
+    box-sizing: border-box;
+}
+
+/* TARJETA UNIFICADA DE LA SEMANA */
+
+#inicioJornada {
+    display: grid;
+
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+
+    margin-top: 12px !important;
+    margin-bottom: 18px !important;
+
+    padding: 16px;
+
+    background: linear-gradient(
+        145deg,
+        #1a2940,
+        #111c30
+    );
+
+    border: 1px solid #354661;
+    border-radius: 18px;
+
+    box-shadow: 0 6px 20px rgba(0,0,0,.20);
+}
+
+/* ESTADO DE REGISTROS */
+
+#inicioJornada #estadoQuiniela {
+    grid-column: 2;
+    grid-row: 1;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+
+    padding: 7px 10px !important;
+
+    margin: 0 !important;
+
+    font-size: 12px !important;
+    font-weight: 700 !important;
+
+    border-radius: 20px !important;
+
+    box-shadow: none !important;
+
+    box-sizing: border-box;
+}
+
+#inicioJornada #estadoQuiniela:empty {
+    display: none;
+}
+
+#inicioJornada #estadoQuiniela svg {
+    width: 13px !important;
+    height: 13px !important;
+}
+
+#inicioJornada #estadoQuiniela.closed {
+    background: rgba(239,68,68,.10) !important;
+    border: 1px solid rgba(239,68,68,.35) !important;
+    color: #fb7185 !important;
+}
+
+#inicioJornada #estadoQuiniela.open {
+    background: rgba(34,197,94,.10) !important;
+    border: 1px solid rgba(34,197,94,.35) !important;
+    color: #86efac !important;
+}
+
+/* CONTADOR Y COSTO */
+
+#inicioJornada #infoQuiniela {
+    grid-column: 1 / -1;
+    grid-row: 2;
+
+    width: 100% !important;
+
+    margin: 14px 0 0 !important;
+    padding: 12px !important;
+
+    background: rgba(0,0,0,.18) !important;
+
+    border: 1px solid #354661 !important;
+    border-radius: 12px !important;
+
+    box-shadow: none !important;
+
+    box-sizing: border-box;
+}
+
+/* INFORMACIÓN DINÁMICA DE PREMIOS */
+
+#inicioJornada #bolsaInfo,
+#inicioJornada .bolsa-box {
+    display: contents !important;
+}
+
+#inicioJornada .bolsa-titulo {
+    grid-column: 1;
+    grid-row: 1;
+
+    text-align: left;
+
+    color: #f5c451;
+
+    font-size: 17px !important;
+    font-weight: 800;
+
+    line-height: 1.35;
+}
+
+#inicioJornada .premios {
+    grid-column: 1 / -1;
+    grid-row: 3;
+
+    margin-top: 12px;
+    padding-top: 12px;
+
+    border-top: 1px solid #354661;
+
+    font-size: 14px !important;
+
+    color: #cbd5e1;
+
+    line-height: 1.6;
+}
+
+#inicioJornada .mensaje-juego {
+    text-align: center;
+    line-height: 1.6;
+}
+
+#inicioJornada .mensaje-juego strong {
+    color: #86efac !important;
+
+    font-size: 14px !important;
+    font-weight: 700 !important;
+
+    text-shadow: none !important;
+    animation: none !important;
+}
+
+/* =========================================
+   ADAPTACIÓN A CELULARES
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .inicio-marca {
+        font-size: 13px;
+    }
+
+    #inicioCabecera {
+        gap: 8px;
+    }
+
+    #inicioCabecera .menu-btn {
+        width: 38px !important;
+        min-width: 38px !important;
+        height: 38px !important;
+    }
+
+    #inicioCabecera .social-btn {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 15px !important;
+    }
+
+    #inicioCabecera #socialFloat {
+        gap: 5px !important;
+    }
+
+    #inicioJornada {
+        padding: 12px;
+        column-gap: 8px;
+    }
+
+    #inicioJornada .bolsa-titulo {
+        font-size: 13px !important;
+    }
+
+    #inicioJornada #estadoQuiniela {
+        font-size: 10px !important;
+        padding: 6px 8px !important;
+    }
+
+    #inicioJornada .premios,
+    #inicioJornada .mensaje-juego strong {
+        font-size: 12px !important;
+    }
+
+}
+
+</style>
+
 </head>
 
 <body>
@@ -118,8 +471,54 @@
    <!-- FONDO DE LOGOS -->
   <div class="fondo-logos"></div>
 
-<div class="banner">
-  <img src="banner.jpg" alt="Quinielas El Inge">
+<div id="inicioCabecera">
+
+    <button
+        type="button"
+        class="menu-btn"
+        onclick="toggleMenu()"
+        aria-label="Abrir menú">
+
+        <i data-lucide="menu"></i>
+
+    </button>
+
+    <div class="inicio-marca">
+        QUINIELAS EL INGE
+    </div>
+
+    <div class="social-float" id="socialFloat">
+
+        <a href="https://wa.me/524531336012"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="WhatsApp"
+           class="social-btn whatsapp">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+
+        <a href="https://www.facebook.com/share/18aG1yCF36/?mibextid=wwXIfr"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Facebook"
+           class="social-btn facebook">
+            <i class="fab fa-facebook-f"></i>
+        </a>
+
+        <a href="https://instagram.com/quinielaselinge?igsh=MzFwc2s1cWE2ZWtz&utm_source=qr"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Instagram"
+           class="social-btn instagram">
+            <i class="fab fa-instagram"></i>
+        </a>
+
+    </div>
+
+</div>
+
+<div class="banner" id="inicioBanner">
+    <img src="banner.jpg" alt="Quinielas El Inge">
 </div>
 
 <div id="menuLateral" class="menu-lateral">
@@ -178,16 +577,7 @@
      onclick="toggleMenu()">
 </div>
 
-<div class="top-bar top-bar-premium">
-
-    <button type="button"
-            class="menu-btn"
-            onclick="toggleMenu()"
-            aria-label="Abrir menú">
-
-        <i data-lucide="menu"></i>
-
-    </button>
+<div class="top-bar top-bar-premium" id="inicioControles"></div>
 
     <button type="button"
             class="btn-tabla-premium"
@@ -215,6 +605,8 @@
     </div>
 
 </div>
+
+<div id="inicioJornada">
 
 <div id="estadoQuiniela" class="estado"></div>
 
@@ -257,6 +649,8 @@
 </div>
 
 <div id="bolsaInfo"></div>
+
+</div>
 
 <div id="partidos"></div>
 
@@ -407,27 +801,6 @@
 <div id="popupRanking"></div>
 
 <!-- Redes sociales flotantes -->
-<div class="social-float" id="socialFloat">
-
-  <a href="https://wa.me/524531336012"
-     target="_blank"
-     class="social-btn whatsapp">
-     <i class="fab fa-whatsapp"></i>
-  </a>
-
-  <a href="https://www.facebook.com/share/18aG1yCF36/?mibextid=wwXIfr"
-     target="_blank"
-     class="social-btn facebook">
-     <i class="fab fa-facebook-f"></i>
-  </a>
-
-  <a href="https://instagram.com/quinielaselinge?igsh=MzFwc2s1cWE2ZWtz&utm_source=qr"
-     target="_blank"
-     class="social-btn instagram">
-     <i class="fab fa-instagram"></i>
-  </a>
-
-</div>
 
 <div class="footer">
      Quinielas El Inge © 2026
