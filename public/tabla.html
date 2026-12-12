@@ -926,6 +926,42 @@ body.pagina-tabla #tabla > :not(.fila) > svg{
 
 }
 
+/* ==========================================
+   ENCABEZADO FLOTANTE DE PARTIDOS
+   ========================================== */
+
+html{
+    overflow:visible !important;
+    overflow-x:clip !important;
+    overflow-y:visible !important;
+}
+
+/* Permitir que el encabezado acompañe al scroll */
+
+body.pagina-tabla,
+.pagina-tabla .tabla-contenedor,
+body.pagina-tabla #tabla{
+
+    overflow:visible !important;
+
+}
+
+/* Mantener los partidos visibles */
+
+body.pagina-tabla #tabla .fila.header{
+
+    position:sticky !important;
+
+    top:0 !important;
+
+    z-index:60 !important;
+
+    background:#20314a !important;
+
+    box-shadow:0 5px 15px rgba(0,0,0,.4) !important;
+
+}
+
 </style>
 
 </head>
