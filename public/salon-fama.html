@@ -1,132 +1,845 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
 
-<title>Salón de la Fama</title>
+<title>Salón de la Fama | Quinielas El Inge</title>
 
-<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="/logo.png">
+
+<script src="https://unpkg.com/lucide@latest"></script>
 
 <style>
 
+*{
+  box-sizing:border-box;
+}
+
 body{
   margin:0;
-  font-family:Arial, sans-serif;
-  background:#020617;
-  color:white;
-  text-align:center;
+  font-family:Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(
+      ellipse at top,
+      #172c49,
+      #0b162d 45%,
+      #070e1c
+    );
+  color:#e2e8f0;
+  min-height:100vh;
 }
 
-h1{
-  margin:30px 0;
-  color:#ffd700;
-}
+/* CONTENEDOR PRINCIPAL */
 
 .contenedor{
-  max-width:800px;
+  width:100%;
+  max-width:850px;
   margin:auto;
   padding:20px;
 }
 
-.card{
-  background:linear-gradient(180deg,#1e3a8a,#172554);
-  border:3px solid #ffd700;
-  border-radius:20px;
-  padding:20px;
-  margin:15px 0;
+/* ENCABEZADO */
 
-  box-shadow:
-    0 0 20px rgba(255,215,0,.4);
+.encabezado{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:20px;
 }
 
-.posicion{
-  font-size:40px;
-  margin-bottom:10px;
+.marca{
+  display:flex;
+  align-items:center;
+  gap:10px;
 }
 
-.nombre{
-  font-size:32px;
-  font-weight:bold;
-  color:#ffd700;
+.marca img{
+  width:52px;
+  height:52px;
+  object-fit:contain;
 }
 
-.campeonatos{
-  font-size:20px;
-  margin-top:10px;
+.marca span{
+  color:#f5c451;
+  font-size:17px;
+  font-weight:800;
 }
 
-.btn-main{
-  display:inline-block;
-  margin:30px 0;
-  background:#22c55e;
-  color:white;
-  text-decoration:none;
-  padding:12px 25px;
+.btn-inicio{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:12px 16px;
+  background:#19283e;
+  color:#f5c451;
+  border:1px solid #354661;
   border-radius:12px;
+  text-decoration:none;
   font-weight:bold;
+  transition:.25s;
+}
+
+.btn-inicio:hover{
+  border-color:#f5c451;
+  background:#25344d;
+}
+
+.btn-inicio svg{
+  width:19px;
+  height:19px;
+}
+
+/* BANNER */
+
+.banner img{
+  display:block;
+  width:100%;
+  border-radius:18px;
+  border:1px solid #354661;
+  box-shadow:0 8px 25px rgba(0,0,0,.3);
+}
+
+/* PRESENTACIÓN */
+
+.presentacion{
+  text-align:center;
+  padding:32px 10px 28px;
+}
+
+.icono-principal{
+  width:86px;
+  height:86px;
+  margin:0 auto 18px;
+  display:grid;
+  place-items:center;
+  background:rgba(245,196,81,.09);
+  border:1px solid rgba(245,196,81,.35);
+  border-radius:25px;
+  color:#f5c451;
+  box-shadow:0 0 30px rgba(245,196,81,.1);
+}
+
+.icono-principal svg{
+  width:46px;
+  height:46px;
+  stroke-width:1.7;
+}
+
+.presentacion h1{
+  font-size:clamp(27px,5vw,36px);
+  color:#f5c451;
+  margin:0 0 12px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.presentacion p{
+  margin:0;
+  font-size:16px;
+  line-height:1.6;
+  color:#a8b6ca;
+}
+
+/* ENCABEZADO DEL RANKING */
+
+.ranking-encabezado{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#a8b6ca;
+  font-size:13px;
+  font-weight:bold;
+  letter-spacing:1px;
+  margin:10px 0 16px;
+}
+
+.ranking-encabezado svg{
+  width:19px;
+  height:19px;
+  color:#f5c451;
+}
+
+/* TARJETAS DE CAMPEONES */
+
+.fama-card{
+
+  --color-puesto:#7da6dc;
+  --fondo-puesto:rgba(125,166,220,.10);
+  --borde-puesto:rgba(125,166,220,.25);
+
+  position:relative;
+  display:grid;
+  grid-template-columns:68px minmax(0,1fr) 105px;
+  align-items:center;
+  gap:18px;
+
+  padding:22px 24px;
+  margin-bottom:13px;
+
+  background:linear-gradient(
+    135deg,
+    #1a2940,
+    #142137
+  );
+
+  border:1px solid var(--borde-puesto);
+  border-radius:18px;
+  overflow:hidden;
+
+  box-shadow:0 6px 18px rgba(0,0,0,.2);
+
+  animation:entrada .45s ease both;
+  transition:transform .25s ease;
+}
+
+.fama-card::before{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  width:5px;
+  background:var(--color-puesto);
+}
+
+@media(hover:hover){
+  .fama-card:hover{
+    transform:translateY(-3px);
+  }
+}
+
+/* PRIMER LUGAR */
+
+.fama-card.oro{
+
+  --color-puesto:#f5c451;
+  --fondo-puesto:rgba(245,196,81,.12);
+  --borde-puesto:rgba(245,196,81,.55);
+
+  background:linear-gradient(
+    125deg,
+    #3a301b,
+    #202b3b 85%
+  );
+
+  box-shadow:0 0 22px rgba(245,196,81,.09);
+}
+
+/* SEGUNDO LUGAR */
+
+.fama-card.plata{
+
+  --color-puesto:#cbd5e1;
+  --fondo-puesto:rgba(203,213,225,.10);
+  --borde-puesto:rgba(203,213,225,.40);
+
+}
+
+/* TERCER LUGAR */
+
+.fama-card.bronce{
+
+  --color-puesto:#d99559;
+  --fondo-puesto:rgba(217,149,89,.12);
+  --borde-puesto:rgba(217,149,89,.40);
+
+}
+
+/* MEDALLA Y POSICIÓN */
+
+.fama-medalla{
+  width:64px;
+  height:72px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:5px;
+
+  color:var(--color-puesto);
+  background:var(--fondo-puesto);
+  border:1px solid var(--borde-puesto);
+  border-radius:14px;
+}
+
+.fama-medalla svg{
+  width:29px;
+  height:29px;
+  stroke-width:1.8;
+}
+
+.fama-posicion{
+  font-size:13px;
+  font-weight:800;
+}
+
+/* NOMBRE DEL PARTICIPANTE */
+
+.fama-nombre{
+  font-size:23px;
+  font-weight:800;
+  color:#f1f5f9;
+  overflow-wrap:anywhere;
+}
+
+.fama-card.oro .fama-nombre{
+  color:#f5c451;
+}
+
+.fama-descripcion{
+  color:#94a3b8;
+  font-size:13px;
+  margin-top:7px;
+}
+
+/* CAMPEONATOS */
+
+.fama-titulos{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:70px;
+  border-left:1px solid var(--borde-puesto);
+  gap:3px;
+}
+
+.fama-numero{
+  font-size:34px;
+  font-weight:900;
+  color:var(--color-puesto);
+  line-height:1.1;
+}
+
+.fama-texto{
+  font-size:12px;
+  color:#a8b6ca;
+  font-weight:600;
+}
+
+/* MENSAJES DE ESTADO */
+
+.ranking-estado{
+  background:#152238;
+  border:1px solid #354661;
+  padding:35px 20px;
+  border-radius:18px;
+  text-align:center;
+  color:#a8b6ca;
+}
+
+.ranking-estado svg{
+  display:block;
+  margin:0 auto 15px;
+  width:34px;
+  height:34px;
+  color:#f5c451;
+}
+
+.ranking-estado h3{
+  color:white;
+  margin:0 0 8px;
+}
+
+.ranking-estado p{
+  margin:0;
+  line-height:1.6;
+}
+
+.cargando svg{
+  animation:girar 1s linear infinite;
+}
+
+.btn-reintentar{
+  margin-top:18px;
+  padding:12px 20px;
+  border:1px solid #f5c451;
+  border-radius:10px;
+  background:transparent;
+  color:#f5c451;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* BOTÓN VOLVER */
+
+.btn-volver{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+
+  width:100%;
+  max-width:320px;
+
+  margin:30px auto 0;
+  padding:17px;
+
+  background:linear-gradient(
+    135deg,
+    #ffe08a,
+    #d9a536
+  );
+
+  border:1px solid #ffe08a;
+  border-radius:14px;
+
+  color:#0b162d;
+  text-decoration:none;
+  font-size:16px;
+  font-weight:800;
+
+  transition:.25s;
+}
+
+.btn-volver:hover{
+  box-shadow:0 0 20px rgba(245,196,81,.2);
+}
+
+.btn-volver svg{
+  width:20px;
+  height:20px;
+}
+
+/* PIE DE PÁGINA */
+
+.footer{
+  text-align:center;
+  border-top:1px solid #26364d;
+  margin-top:30px;
+  padding:22px 0 10px;
+  color:#94a3b8;
+  font-size:13px;
+}
+
+/* ANIMACIONES */
+
+@keyframes entrada{
+  from{
+    opacity:0;
+    transform:translateY(12px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+@keyframes girar{
+  to{
+    transform:rotate(360deg);
+  }
+}
+
+/* DISEÑO PARA CELULAR */
+
+@media(max-width:600px){
+
+  .contenedor{
+    padding:14px;
+  }
+
+  .marca img{
+    width:44px;
+    height:44px;
+  }
+
+  .marca span{
+    font-size:13px;
+  }
+
+  .btn-inicio{
+    padding:10px 12px;
+    font-size:13px;
+  }
+
+  .presentacion{
+    padding:27px 5px;
+  }
+
+  .icono-principal{
+    width:72px;
+    height:72px;
+  }
+
+  .icono-principal svg{
+    width:38px;
+    height:38px;
+  }
+
+  .presentacion p{
+    font-size:14px;
+  }
+
+  .fama-card{
+    grid-template-columns:48px minmax(0,1fr) 70px;
+    gap:10px;
+    padding:15px 12px;
+    border-radius:15px;
+  }
+
+  .fama-medalla{
+    width:46px;
+    height:58px;
+    border-radius:10px;
+  }
+
+  .fama-medalla svg{
+    width:23px;
+    height:23px;
+  }
+
+  .fama-posicion{
+    font-size:11px;
+  }
+
+  .fama-nombre{
+    font-size:17px;
+  }
+
+  .fama-descripcion{
+    font-size:11px;
+  }
+
+  .fama-titulos{
+    min-height:54px;
+  }
+
+  .fama-numero{
+    font-size:27px;
+  }
+
+  .fama-texto{
+    font-size:11px;
+  }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+
+  *,
+  *::before,
+  *::after{
+    animation:none !important;
+    transition:none !important;
+  }
+
 }
 
 </style>
+
 </head>
+
 <body>
 
-<div class="banner">
-  <img src="banner.jpg" alt="Quinielas El Inge">
-</div>
+<main class="contenedor">
 
-<h1>🏅 Salón de la Fama</h1>
+  <!-- ENCABEZADO -->
 
-<div id="ranking" class="contenedor">
+  <header class="encabezado">
 
-Cargando...
+    <div class="marca">
+      <img src="/logo.png" alt="">
+      <span>QUINIELAS EL INGE</span>
+    </div>
 
-</div>
+    <a href="/" class="btn-inicio">
+      <i data-lucide="arrow-left"></i>
+      Inicio
+    </a>
 
-<a href="/" class="btn-main">
-⬅️ Volver al Inicio
-</a>
+  </header>
 
-<div class="footer">
-     Quinielas El Inge © 2026
+  <!-- BANNER -->
+
+  <div class="banner">
+    <img src="/banner.jpg"
+         alt="Quinielas El Inge">
   </div>
+
+  <!-- PRESENTACIÓN -->
+
+  <section class="presentacion">
+
+    <div class="icono-principal">
+      <i data-lucide="trophy"></i>
+    </div>
+
+    <h1>SALÓN DE LA FAMA</h1>
+
+    <p>
+      Los máximos campeones de nuestra historia.
+      <br>
+      Su desempeño los ha llevado a lo más alto.
+    </p>
+
+  </section>
+
+  <div class="ranking-encabezado">
+    <i data-lucide="list-ordered"></i>
+    CLASIFICACIÓN HISTÓRICA
+  </div>
+
+  <!-- RANKING -->
+
+  <div id="ranking" aria-live="polite">
+
+    <div class="ranking-estado cargando">
+
+      <i data-lucide="loader-circle"></i>
+
+      <p>Cargando campeones...</p>
+
+    </div>
+
+  </div>
+
+  <!-- PLANTILLA DE CAMPEÓN -->
+
+  <template id="plantillaCampeon">
+
+    <article class="fama-card">
+
+      <div class="fama-medalla">
+
+        <i data-lucide="medal"></i>
+
+        <span class="fama-posicion"></span>
+
+      </div>
+
+      <div>
+
+        <div class="fama-nombre"></div>
+
+        <div class="fama-descripcion">
+          Campeón histórico
+        </div>
+
+      </div>
+
+      <div class="fama-titulos">
+
+        <span class="fama-numero"></span>
+
+        <span class="fama-texto">
+          Títulos
+        </span>
+
+      </div>
+
+    </article>
+
+  </template>
+
+  <!-- VOLVER -->
+
+  <a href="/" class="btn-volver">
+
+    <i data-lucide="house"></i>
+
+    Volver al inicio
+
+  </a>
+
+  <footer class="footer">
+    Quinielas El Inge © 2026
+  </footer>
+
+</main>
 
 <script>
 
-async function cargar() {
+// ==============================
+// ACTUALIZAR ICONOS
+// ==============================
 
-  const res = await fetch('/salon-fama');
-  const data = await res.json();
+function actualizarIconos(){
 
-  const div = document.getElementById('ranking');
+  if(window.lucide){
 
-  div.innerHTML = '';
+    lucide.createIcons();
 
-  data.forEach((u, i) => {
+  }
 
-    let emoji = '🏅';
+}
 
-    if(i===0) emoji='🥇';
-    if(i===1) emoji='🥈';
-    if(i===2) emoji='🥉';
-div.innerHTML += `
-  <div class="fama-card">
+// ==============================
+// CARGAR SALÓN DE LA FAMA
+// ==============================
 
-    <div class="fama-medalla">
-      ${emoji}
+async function cargar(){
+
+  const ranking = document.getElementById("ranking");
+
+  const plantilla = document.getElementById(
+    "plantillaCampeon"
+  );
+
+  ranking.innerHTML = `
+    <div class="ranking-estado cargando">
+      <i data-lucide="loader-circle"></i>
+      <p>Cargando campeones...</p>
     </div>
+  `;
 
-    <div class="fama-nombre">
-      ${u.nombre}
-    </div>
+  actualizarIconos();
 
-    <div class="fama-titulos">
-      ${u.titulos} campeonato(s)
-    </div>
+  try{
 
-  </div>
-`;
-  });
+    const res = await fetch("/salon-fama");
+
+    if(!res.ok){
+
+      throw new Error("Error al consultar campeones");
+
+    }
+
+    const data = await res.json();
+
+    if(!Array.isArray(data)){
+
+      throw new Error("Respuesta incorrecta");
+
+    }
+
+    ranking.innerHTML = "";
+
+    // SIN CAMPEONES REGISTRADOS
+
+    if(data.length === 0){
+
+      ranking.innerHTML = `
+        <div class="ranking-estado">
+          <i data-lucide="trophy"></i>
+          <h3>Aún no hay campeones</h3>
+          <p>
+            Los campeones aparecerán aquí
+            conforme finalicen las jornadas.
+          </p>
+        </div>
+      `;
+
+      actualizarIconos();
+
+      return;
+
+    }
+
+    // CREAR TARJETAS
+
+    data.forEach((u,i)=>{
+
+      const tarjeta = plantilla.content
+        .firstElementChild.cloneNode(true);
+
+      const icono = tarjeta.querySelector(
+        "[data-lucide]"
+      );
+
+      // PRIMER LUGAR
+
+      if(i === 0){
+
+        tarjeta.classList.add("oro");
+
+        icono.setAttribute(
+          "data-lucide",
+          "trophy"
+        );
+
+      }
+
+      // SEGUNDO LUGAR
+
+      else if(i === 1){
+
+        tarjeta.classList.add("plata");
+
+      }
+
+      // TERCER LUGAR
+
+      else if(i === 2){
+
+        tarjeta.classList.add("bronce");
+
+      }
+
+      // DEMÁS POSICIONES
+
+      else{
+
+        icono.setAttribute(
+          "data-lucide",
+          "award"
+        );
+
+      }
+
+      tarjeta.querySelector(
+        ".fama-posicion"
+      ).textContent = String(i + 1).padStart(2,"0");
+
+      tarjeta.querySelector(
+        ".fama-nombre"
+      ).textContent = u.nombre ?? "";
+
+      tarjeta.querySelector(
+        ".fama-numero"
+      ).textContent = u.titulos ?? 0;
+
+      tarjeta.querySelector(
+        ".fama-texto"
+      ).textContent =
+        Number(u.titulos) === 1
+          ? "Título"
+          : "Títulos";
+
+      tarjeta.style.animationDelay =
+        Math.min(i * 60,600) + "ms";
+
+      ranking.appendChild(tarjeta);
+
+    });
+
+    actualizarIconos();
+
+  }catch(error){
+
+    console.error(error);
+
+    ranking.innerHTML = `
+      <div class="ranking-estado">
+
+        <i data-lucide="wifi-off"></i>
+
+        <h3>No pudimos cargar los campeones</h3>
+
+        <p>
+          Intenta nuevamente en unos momentos.
+        </p>
+
+        <button
+          type="button"
+          class="btn-reintentar"
+          onclick="cargar()">
+
+          Reintentar
+
+        </button>
+
+      </div>
+    `;
+
+    actualizarIconos();
+
+  }
 
 }
 
