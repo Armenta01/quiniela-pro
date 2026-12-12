@@ -1,230 +1,1067 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Cómo Jugar | Quinielas El Inge</title>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-<link rel="stylesheet" href="styles.css">
+    <meta name="description"
+          content="Aprende a participar en Quinielas El Inge, registrar tus pronósticos y consultar tus resultados.">
 
-<style>
+    <link rel="icon" type="image/png" href="/logo.png">
 
-body{
-  background:#020b2c;
-  color:white;
-  font-family:Arial, sans-serif;
-}
+    <title>Cómo Jugar | Quinielas El Inge</title>
 
-.como-container{
-  max-width:900px;
-  margin:30px auto;
-  padding:20px;
-}
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-.titulo{
-  text-align:center;
-  color:#ffd700;
-  font-size:42px;
-  margin-bottom:25px;
-}
+    <style>
 
-.reglas-box{
+        * {
+            box-sizing: border-box;
+        }
 
-  background:#1e3a6d;
+        body {
+            margin: 0;
+            min-height: 100vh;
 
-  border:3px solid #ffd700;
+            background:
+                radial-gradient(
+                    ellipse at top,
+                    #203455 0%,
+                    transparent 55%
+                ),
+                #0b162d;
 
-  border-radius:20px;
+            color: #e2e8f0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
 
-  padding:25px;
+        .como-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px;
+        }
 
-  box-shadow:0 0 25px rgba(255,215,0,.25);
+        /* NAVEGACIÓN */
 
-}
+        .como-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
 
-.sistema{
+        .btn-volver {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
 
-  background:rgba(255,215,0,.12);
+            padding: 11px 15px;
 
-  border:2px solid #ffd700;
+            background: #1b2b45;
+            border: 1px solid #40516b;
+            border-radius: 11px;
 
-  border-radius:12px;
+            color: #f5c451;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
 
-  padding:15px;
+        .btn-volver:hover {
+            background: #263b59;
+        }
 
-  margin-bottom:25px;
+        .btn-volver svg {
+            width: 18px;
+            height: 18px;
+        }
 
-  text-align:center;
+        .como-marca {
+            color: #f5c451;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: right;
+        }
 
-  font-size:20px;
+        /* BANNER */
 
-  font-weight:bold;
+        .como-banner img {
+            display: block;
+            width: 100%;
+            max-width: 850px;
+            height: auto;
+            margin: 0 auto 25px;
+            border-radius: 18px;
+            box-shadow: 0 15px 35px rgba(0,0,0,.30);
+        }
 
-  color:white;
+        /* ENCABEZADO */
 
-}
+        .como-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
 
-.paso{
+        .como-icono {
+            display: flex;
+            align-items: center;
+            justify-content: center;
 
-  margin-bottom:25px;
+            width: 64px;
+            height: 64px;
 
-}
+            margin: 0 auto 14px;
 
-.paso h3{
+            background: rgba(245,196,81,.10);
+            border: 1px solid rgba(245,196,81,.25);
+            border-radius: 18px;
 
-  color:#ffd700;
+            color: #f5c451;
+        }
 
-  margin-bottom:8px;
+        .como-icono svg {
+            width: 32px;
+            height: 32px;
+        }
 
-  font-size:26px;
+        h1 {
+            margin: 0 0 12px;
+            color: #f5c451;
+            font-size: 32px;
+            font-weight: 900;
+        }
 
-}
+        .como-header p {
+            max-width: 600px;
+            margin: auto;
+            color: #a8b6ca;
+            font-size: 15px;
+            line-height: 1.7;
+        }
 
-.paso p{
+        /* INFORMACIÓN PRINCIPAL */
 
-  line-height:1.6;
+        .como-resumen {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
 
-  font-size:18px;
+        .resumen-card {
+            text-align: center;
+            padding: 15px 8px;
 
-}
+            background: #172840;
+            border: 1px solid #354661;
+            border-radius: 14px;
+        }
 
-.btn-volver{
+        .resumen-card svg {
+            display: block;
+            width: 25px;
+            height: 25px;
+            margin: 0 auto 8px;
+            color: #f5c451;
+        }
 
-  display:block;
+        .resumen-card strong {
+            display: block;
+            color: #f5c451;
+            font-size: 18px;
+        }
 
-  width:250px;
+        .resumen-card small {
+            display: block;
+            margin-top: 5px;
+            color: #a8b6ca;
+            font-size: 12px;
+        }
 
-  margin:30px auto;
+        /* TARJETAS DE PASOS */
 
-  text-align:center;
+        .como-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
 
-  padding:15px;
+        .paso-card {
+            min-width: 0;
+            padding: 22px;
 
-  background:#22c55e;
+            background: linear-gradient(
+                145deg,
+                #1a2940,
+                #142137
+            );
 
-  color:white;
+            border: 1px solid #354661;
+            border-radius: 18px;
 
-  text-decoration:none;
+            box-shadow: 0 8px 24px rgba(0,0,0,.15);
+        }
 
-  border-radius:12px;
+        .paso-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
 
-  font-size:20px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
 
-  font-weight:bold;
+            border-bottom: 1px solid #30415e;
+        }
 
-}
+        .paso-numero {
+            display: flex;
+            align-items: center;
+            justify-content: center;
 
-.btn-volver:hover{
-  transform:scale(1.03);
-}
+            width: 36px;
+            height: 36px;
 
-</style>
+            flex-shrink: 0;
+
+            background: #f5c451;
+            color: #111c32;
+
+            border-radius: 11px;
+
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .paso-header h2 {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            font-size: 17px;
+            color: #ffffff;
+        }
+
+        .paso-header > svg {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            color: #f5c451;
+        }
+
+        .paso-card p,
+        .paso-card li {
+            color: #d5deea;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .paso-card p {
+            margin: 0 0 10px;
+        }
+
+        .paso-card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .paso-card ul {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+
+        .paso-card strong {
+            color: #f5c451;
+        }
+
+        /* EJEMPLOS DE BOTONES */
+
+        .boton-ejemplo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            padding: 11px;
+            margin: 12px 0;
+
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+
+            border-radius: 10px;
+        }
+
+        .boton-ejemplo svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .ejemplo-azul {
+            background: #17649d;
+        }
+
+        .ejemplo-verde {
+            background: #16a34a;
+        }
+
+        /* AVISOS */
+
+        .como-aviso {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+
+            margin-top: 16px;
+            padding: 14px;
+
+            background: rgba(245,196,81,.07);
+            border: 1px solid rgba(245,196,81,.25);
+            border-radius: 12px;
+
+            color: #e2e8f0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .como-aviso svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            color: #f5c451;
+        }
+
+        /* SECCIONES ADICIONALES */
+
+        .como-seccion {
+            padding: 22px;
+            margin-top: 20px;
+
+            background: #152238;
+            border: 1px solid #354661;
+            border-radius: 18px;
+        }
+
+        .seccion-titulo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            margin: 0 0 17px;
+
+            color: #f5c451;
+            font-size: 20px;
+        }
+
+        .seccion-titulo svg {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .como-seccion p,
+        .como-seccion li {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .como-seccion strong {
+            color: #f5c451;
+        }
+
+        .como-seccion ul {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+
+        /* SISTEMA DE PUNTUACIÓN */
+
+        .puntuacion-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .puntuacion {
+            text-align: center;
+            padding: 18px 8px;
+            border: 1px solid;
+            border-radius: 14px;
+        }
+
+        .puntuacion svg {
+            display: block;
+            width: 25px;
+            height: 25px;
+            margin: 0 auto 8px;
+        }
+
+        .puntuacion strong {
+            display: block;
+            font-size: 32px;
+            color: inherit;
+        }
+
+        .puntuacion span {
+            display: block;
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .puntuacion small {
+            display: block;
+            margin-top: 4px;
+        }
+
+        .exacto {
+            color: #4ade80;
+            background: rgba(34,197,94,.08);
+            border-color: rgba(34,197,94,.30);
+        }
+
+        .tendencia {
+            color: #facc15;
+            background: rgba(250,204,21,.08);
+            border-color: rgba(250,204,21,.30);
+        }
+
+        .incorrecto {
+            color: #f87171;
+            background: rgba(239,68,68,.08);
+            border-color: rgba(239,68,68,.30);
+        }
+
+        /* ACCESOS RÁPIDOS */
+
+        .como-accesos {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .acceso {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            min-width: 0;
+            padding: 14px 8px;
+
+            border: 1px solid #40516b;
+            border-radius: 12px;
+
+            background: #1b2b45;
+            color: #f5c451;
+
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .acceso svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .acceso:hover {
+            background: #263b59;
+        }
+
+        /* BOTÓN PRINCIPAL */
+
+        .como-final {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .btn-jugar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+
+            width: 100%;
+            max-width: 360px;
+            padding: 16px;
+
+            background: linear-gradient(
+                135deg,
+                #ffe08a,
+                #f5c451,
+                #dca83e
+            );
+
+            border: 1px solid #ffe08a;
+            border-radius: 13px;
+
+            color: #111c32;
+            font-size: 16px;
+            font-weight: 900;
+            text-decoration: none;
+
+            box-shadow: 0 5px 18px rgba(245,196,81,.15);
+        }
+
+        .btn-jugar:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-jugar svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 0 10px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* CELULARES */
+
+        @media (max-width: 600px) {
+
+            .como-container {
+                padding: 14px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .como-grid,
+            .como-accesos {
+                grid-template-columns: 1fr;
+            }
+
+            .paso-card,
+            .como-seccion {
+                padding: 16px;
+                border-radius: 15px;
+            }
+
+            .paso-header h2 {
+                font-size: 16px;
+            }
+
+            .como-resumen,
+            .puntuacion-grid {
+                gap: 7px;
+            }
+
+            .resumen-card strong {
+                font-size: 15px;
+            }
+
+            .resumen-card small {
+                font-size: 10px;
+            }
+
+            .puntuacion {
+                padding: 13px 5px;
+            }
+
+            .puntuacion strong {
+                font-size: 26px;
+            }
+
+            .puntuacion span {
+                font-size: 11px;
+            }
+
+        }
+
+    </style>
 
 </head>
 
 <body>
 
-<div class="banner">
-  <img src="banner.jpg" alt="Quinielas El Inge">
-</div>
+<main class="como-container">
 
-<div class="como-container">
+    <!-- NAVEGACIÓN -->
 
-  <h1 class="titulo"> ¿CÓMO JUGAR?</h1>
+    <nav class="como-nav">
 
-  <div class="reglas-box">
+        <a href="/" class="btn-volver">
+            <i data-lucide="arrow-left"></i>
+            Inicio
+        </a>
 
-    <div class="sistema">
-      🎯 SISTEMA DE PUNTUACIÓN<br><br>
+        <span class="como-marca">
+            QUINIELAS EL INGE
+        </span>
 
-      ✅ Marcador exacto acertado = 2 puntos<br>
-      ✅ Ganador o empate acertado = 1 punto<br>
-      ❌ Pronóstico incorrecto = 0 puntos
+    </nav>
+
+    <!-- BANNER -->
+
+    <div class="como-banner">
+
+        <img src="/banner.jpg"
+             alt="Quinielas El Inge">
+
     </div>
 
-    <div class="paso">
-      <h3>1️⃣ Llena tu quiniela</h3>
-      <p>
-        Escribe tu nombre y captura los marcadores que pronosticas para cada partido de la jornada.
-      </p>
+    <!-- ENCABEZADO -->
+
+    <header class="como-header">
+
+        <div class="como-icono">
+            <i data-lucide="book-open"></i>
+        </div>
+
+        <h1>¿Cómo jugar?</h1>
+
+        <p>
+            Demuestra quién sabe más de fútbol.
+            Aprende a registrar tus quinielas en
+            seis sencillos pasos.
+        </p>
+
+    </header>
+
+    <!-- RESUMEN -->
+
+    <div class="como-resumen">
+
+        <div class="resumen-card">
+            <i data-lucide="wallet"></i>
+            <strong>$50 MXN</strong>
+            <small>Costo habitual por quiniela</small>
+        </div>
+
+        <div class="resumen-card">
+            <i data-lucide="target"></i>
+            <strong>2 puntos</strong>
+            <small>Por marcador exacto</small>
+        </div>
+
+        <div class="resumen-card">
+            <i data-lucide="clock"></i>
+            <strong>2 horas</strong>
+            <small>Cierre automático previo al primer partido</small>
+        </div>
+
     </div>
 
-    <div class="paso">
-      <h3>2️⃣ Guarda tu participación</h3>
-      <p>
-        Una vez completados tus pronósticos presiona el botón <strong>Guardar Quiniela</strong> para registrar tu participación.
-      </p>
+    <!-- PASOS -->
+
+    <div class="como-grid">
+
+        <!-- PASO 1 -->
+
+        <section class="paso-card">
+
+            <div class="paso-header">
+                <div class="paso-numero">1</div>
+                <h2>Selecciona la semana</h2>
+                <i data-lucide="calendar-range"></i>
+            </div>
+
+            <p>
+                Ingresa a la página principal y verifica
+                que estés en la semana disponible
+                para participar.
+            </p>
+
+            <p>
+                Comprueba que la quiniela se encuentre
+                <strong>abierta.</strong>
+            </p>
+
+        </section>
+
+        <!-- PASO 2 -->
+
+        <section class="paso-card">
+
+            <div class="paso-header">
+                <div class="paso-numero">2</div>
+                <h2>Captura tus pronósticos</h2>
+                <i data-lucide="target"></i>
+            </div>
+
+            <p>
+                Escribe los goles que consideras que
+                anotará cada equipo en los partidos
+                de la jornada.
+            </p>
+
+            <p>
+                Revisa cuidadosamente tus marcadores
+                antes de registrar tu quiniela.
+            </p>
+
+        </section>
+
+        <!-- PASO 3 -->
+
+        <section class="paso-card">
+
+            <div class="paso-header">
+                <div class="paso-numero">3</div>
+                <h2>Agrega tus quinielas</h2>
+                <i data-lucide="clipboard-list"></i>
+            </div>
+
+            <p>
+                Si solamente registrarás una quiniela,
+                puedes guardarla directamente.
+            </p>
+
+            <p>
+                Si deseas registrar varias, completa
+                tus marcadores y presiona:
+            </p>
+
+            <div class="boton-ejemplo ejemplo-azul">
+                <i data-lucide="circle-plus"></i>
+                Agregar quiniela
+            </div>
+
+            <p>
+                Repite este procedimiento por cada
+                quiniela que deseas registrar.
+                Podrás revisarlas, editarlas o
+                eliminarlas antes de enviarlas.
+            </p>
+
+            <div class="como-aviso">
+
+                <i data-lucide="gift"></i>
+
+                <div>
+                    Si existe una promoción disponible,
+                    podrás aceptarla y consultar
+                    el importe correspondiente antes
+                    de confirmar.
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PASO 4 -->
+
+        <section class="paso-card">
+
+            <div class="paso-header">
+                <div class="paso-numero">4</div>
+                <h2>Completa tus datos</h2>
+                <i data-lucide="user-round"></i>
+            </div>
+
+            <p>
+                Escribe tu nombre de participante y
+                tu número de WhatsApp con sus
+                <strong>10 dígitos.</strong>
+            </p>
+
+            <p>
+                Asegúrate de que tus datos sean
+                correctos para identificar tu
+                participación y facilitar el contacto
+                de la administración.
+            </p>
+
+        </section>
+
+        <!-- PASO 5 -->
+
+        <section class="paso-card">
+
+            <div class="paso-header">
+                <div class="paso-numero">5</div>
+                <h2>Guarda y envía</h2>
+                <i data-lucide="send"></i>
+            </div>
+
+            <p>
+                Si registraste una sola quiniela,
+                presiona:
+            </p>
+
+            <div class="boton-ejemplo ejemplo-verde">
+                <i data-lucide="save"></i>
+                Guardar Quiniela
+            </div>
+
+            <p>
+                Si agregaste varias, utiliza:
+            </p>
+
+            <div class="boton-ejemplo ejemplo-verde">
+                <i data-lucide="send"></i>
+                Guardar y enviar todas
+            </div>
+
+            <p>
+                Una vez confirmado el registro,
+                se abrirá WhatsApp con la información
+                de tus quinielas. Envía el mensaje
+                a la administración.
+            </p>
+
+            <div class="como-aviso">
+
+                <i data-lucide="info"></i>
+
+                <div>
+                    Si el sistema confirma tu registro,
+                    pero WhatsApp no se abre, contacta
+                    a la administración antes de
+                    volver a registrar tus quinielas.
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PASO 6 -->
+
+        <section class="paso-card">
+
+            <div class="paso-header">
+                <div class="paso-numero">6</div>
+                <h2>Realiza tu pago</h2>
+                <i data-lucide="wallet"></i>
+            </div>
+
+            <p>
+                El costo habitual es de
+                <strong>$50 MXN por quiniela.</strong>
+            </p>
+
+            <p>
+                Si participas con alguna promoción,
+                consulta el importe indicado
+                en tu registro.
+            </p>
+
+            <p>
+                El pago deberá realizarse como máximo
+                <strong>2 horas antes del inicio del
+                primer partido.</strong>
+            </p>
+
+            <a href="/metodos-pago.html" class="acceso">
+                <i data-lucide="credit-card"></i>
+                Consultar métodos de pago
+            </a>
+
+        </section>
+
     </div>
 
-    <div class="paso">
-      <h3>3️⃣ Envía tu quiniela</h3>
-      <p>
-        Después de guardar podrás enviar tu quiniela por WhatsApp para que quede registrada correctamente.
-      </p>
+    <!-- CIERRE -->
+
+    <section class="como-seccion">
+
+        <h2 class="seccion-titulo">
+            <i data-lucide="clock"></i>
+            Cierre de registros
+        </h2>
+
+        <p>
+            La quiniela se cierra automáticamente
+            <strong>2 horas antes del primer
+            partido de la jornada.</strong>
+        </p>
+
+        <p>
+            Consulta siempre el contador disponible
+            en la página principal, ya que la
+            administración podrá realizar ajustes
+            de apertura o cierre.
+        </p>
+
+        <p>
+            Después del cierre no podrás registrar
+            ni modificar tus pronósticos.
+        </p>
+
+    </section>
+
+    <!-- PUNTUACIÓN -->
+
+    <section class="como-seccion">
+
+        <h2 class="seccion-titulo">
+            <i data-lucide="target"></i>
+            Sistema de puntuación
+        </h2>
+
+        <div class="puntuacion-grid">
+
+            <div class="puntuacion exacto">
+                <i data-lucide="circle-check"></i>
+                <strong>2</strong>
+                <span>Marcador exacto</span>
+                <small>Puntos</small>
+            </div>
+
+            <div class="puntuacion tendencia">
+                <i data-lucide="check"></i>
+                <strong>1</strong>
+                <span>Ganador o empate</span>
+                <small>Punto</small>
+            </div>
+
+            <div class="puntuacion incorrecto">
+                <i data-lucide="circle-x"></i>
+                <strong>0</strong>
+                <span>Incorrecto</span>
+                <small>Puntos</small>
+            </div>
+
+        </div>
+
+        <p>
+            Los puntos se asignan conforme se
+            registran los resultados oficiales
+            de cada encuentro.
+        </p>
+
+    </section>
+
+    <!-- CONSULTA -->
+
+    <section class="como-seccion">
+
+        <h2 class="seccion-titulo">
+            <i data-lucide="chart-column"></i>
+            Consulta tus resultados
+        </h2>
+
+        <p>
+            Durante la jornada podrás consultar la
+            tabla de posiciones mediante el botón
+            <strong>Ver Tabla.</strong>
+        </p>
+
+        <p>
+            También podrás revisar tus registros
+            desde el apartado <strong>Mis quinielas,</strong>
+            disponible en el menú principal.
+        </p>
+
+        <a href="/mis-quinielas.html" class="acceso">
+            <i data-lucide="clipboard-list"></i>
+            Consultar Mis quinielas
+        </a>
+
+    </section>
+
+    <!-- PREMIOS -->
+
+    <section class="como-seccion">
+
+        <h2 class="seccion-titulo">
+            <i data-lucide="trophy"></i>
+            Bolsa y premios
+        </h2>
+
+        <ul>
+
+            <li>
+                Hasta 750 participantes:
+                <strong>premio al primer lugar.</strong>
+            </li>
+
+            <li>
+                Desde 751 participantes:
+                <strong>premio al primer y segundo lugar.</strong>
+            </li>
+
+            <li>
+                En caso de empate en una posición
+                premiada, el premio correspondiente
+                se dividirá entre los participantes
+                empatados.
+            </li>
+
+            <li>
+                La bolsa acumulada se actualiza
+                conforme aumentan las participaciones
+                registradas.
+            </li>
+
+        </ul>
+
+    </section>
+
+    <!-- ENTREGA DE PREMIOS -->
+
+    <section class="como-seccion">
+
+        <h2 class="seccion-titulo">
+            <i data-lucide="medal"></i>
+            Entrega de premios
+        </h2>
+
+        <p>
+            Si resultas ganador, tu premio podrá
+            entregarse personalmente si eres de
+            Apatzingán o mediante transferencia
+            bancaria.
+        </p>
+
+    </section>
+
+    <!-- ACCESOS RÁPIDOS -->
+
+    <div class="como-accesos">
+
+        <a href="/reglamento.html" class="acceso">
+            <i data-lucide="book-open"></i>
+            Reglamento
+        </a>
+
+        <a href="/metodos-pago.html" class="acceso">
+            <i data-lucide="wallet"></i>
+            Métodos de pago
+        </a>
+
+        <a href="/mis-quinielas.html" class="acceso">
+            <i data-lucide="clipboard-list"></i>
+            Mis quinielas
+        </a>
+
     </div>
 
-    <div class="paso">
-      <h3>4️⃣ Realiza tu pago</h3>
-      <p>
-        El costo de participación es de <strong>$50 MXN</strong>.
-      </p>
+    <!-- BOTÓN FINAL -->
 
-      <p>
-         El pago deberá realizarse como máximo <strong>2 horas antes del inicio del primer partido</strong>.
-      </p>
+    <div class="como-final">
+
+        <a href="/" class="btn-jugar">
+            <i data-lucide="clipboard-pen-line"></i>
+            Llenar mi quiniela
+        </a>
+
     </div>
 
-    <div class="paso">
-      <h3>5️⃣ Cierre de la quiniela</h3>
-      <p>
-         La quiniela se cierra automáticamente a las <strong>10:00 p.m. del día anterior al primer partido</strong>.
-      </p>
+    <footer>
+        Quinielas El Inge © 2026
+    </footer>
 
-      <p>
-        Después del cierre ya no será posible registrar ni modificar pronósticos.
-      </p>
-    </div>
+</main>
 
-    <div class="paso">
-      <h3>6️⃣ Consulta la tabla de posiciones</h3>
-      <p>
-        Durante la jornada podrás revisar la tabla de posiciones y seguir el desempeño de todos los participantes.
-      </p>
-    </div>
+<script>
 
-    <div class="paso">
-      <h3>7️⃣ Premios</h3>
-      <p>
-        🥇 Primer Lugar.
-      </p>
+    if (window.lucide) {
+        lucide.createIcons();
+    }
 
-      <p>
-        🥈 Segundo Lugar.
-      </p>
-    </div>
-
-    <div class="paso">
-      <h3>8️⃣ Bolsa Acumulada</h3>
-      <p>
-        La bolsa acumulada se actualiza automáticamente conforme aumentan las participaciones registradas.
-      </p>
-    </div>
-
-    <div class="paso">
-      <h3>9️⃣ Entrega de Premios</h3>
-      <p>
-        Si resultas ganador, tu premio podrá entregarse personalmente si eres de la ciudad de Apatzingan o mediante transferencia bancaria.
-      </p>
-    </div>
-
-  </div>
-
-  <a href="/" class="btn-volver">
-    ⬆️ Llenar Quiniela 
-  </a>
-
-</div>
+</script>
 
 </body>
 </html>
