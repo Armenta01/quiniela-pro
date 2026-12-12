@@ -7174,3 +7174,132 @@ body {
     }
 
 }
+
+/* ==========================================
+   ANIMACIÓN PREMIUM DEL MENÚ LATERAL
+   ========================================== */
+
+#menuLateral{
+    left:0;
+
+    transform:translateX(-105%);
+
+    visibility:hidden;
+    pointer-events:none;
+
+    transition:
+        transform .42s cubic-bezier(.22,1,.36,1),
+        visibility 0s linear .42s;
+}
+
+/* ABRIR MENÚ */
+
+#menuLateral.abierto{
+
+    transform:translateX(0);
+
+    visibility:visible;
+    pointer-events:auto;
+
+    transition-delay:0s;
+}
+
+/* DESVANECIDO DEL FONDO */
+
+#overlayMenu{
+
+    display:block;
+
+    background:rgba(0,0,0,.45);
+
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+
+    transition:
+        opacity .35s ease,
+        visibility 0s linear .35s;
+}
+
+#overlayMenu.activo{
+
+    opacity:1;
+
+    visibility:visible;
+    pointer-events:auto;
+
+    transition-delay:0s;
+}
+
+/* ANIMACIÓN DE LAS OPCIONES */
+
+#menuLateral.abierto > a{
+
+    animation:entradaOpcionMenu .35s ease both;
+
+}
+
+/* EFECTO EN CASCADA */
+
+#menuLateral.abierto > a:nth-of-type(1){
+    animation-delay:.08s;
+}
+
+#menuLateral.abierto > a:nth-of-type(2){
+    animation-delay:.12s;
+}
+
+#menuLateral.abierto > a:nth-of-type(3){
+    animation-delay:.16s;
+}
+
+#menuLateral.abierto > a:nth-of-type(4){
+    animation-delay:.20s;
+}
+
+#menuLateral.abierto > a:nth-of-type(5){
+    animation-delay:.24s;
+}
+
+#menuLateral.abierto > a:nth-of-type(6){
+    animation-delay:.28s;
+}
+
+#menuLateral.abierto > a:nth-of-type(7){
+    animation-delay:.32s;
+}
+
+#menuLateral.abierto > a:nth-of-type(8){
+    animation-delay:.36s;
+}
+
+/* MOVIMIENTO DE ENTRADA */
+
+@keyframes entradaOpcionMenu{
+
+    from{
+        opacity:0;
+        transform:translateX(-20px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+
+}
+
+/* RESPETAR PREFERENCIAS DE MOVIMIENTO */
+
+@media(prefers-reduced-motion:reduce){
+
+    #menuLateral,
+    #overlayMenu{
+        transition:none;
+    }
+
+    #menuLateral.abierto > a{
+        animation:none;
+    }
+
+}
