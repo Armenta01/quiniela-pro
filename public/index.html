@@ -589,6 +589,52 @@ body {
     pointer-events: auto !important;
 }
 
+/* CONTROLES CENTRADOS Y COMPACTOS */
+
+#inicioControles {
+    width: calc(100% - 24px) !important;
+    max-width: 330px !important;
+
+    margin: 12px auto !important;
+
+    grid-template-columns:
+        minmax(0, 0.95fr)
+        minmax(0, 1.05fr) !important;
+
+    gap: 8px !important;
+}
+
+/* TAMAÑO DE AMBOS BOTONES */
+
+#inicioControles .selector-semana-premium,
+#inicioControles .btn-tabla-premium {
+    height: 40px !important;
+    min-height: 40px !important;
+
+    border-radius: 10px !important;
+}
+
+/* SELECTOR DE SEMANA */
+
+#inicioControles #jornadaSelect {
+    font-size: 16px !important;
+    padding: 0 22px 0 30px !important;
+    text-align: center !important;
+}
+
+/* VER TABLA */
+
+#inicioControles .btn-tabla-premium {
+    font-size: 14px !important;
+    padding: 0 8px !important;
+    gap: 6px !important;
+}
+
+#inicioControles .btn-tabla-premium svg {
+    width: 17px !important;
+    height: 17px !important;
+}
+
 </style>
 
 </head>
