@@ -1,172 +1,844 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Reglamento | Quinielas El Inge</title>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-<style>
+    <meta name="description"
+          content="Consulta el reglamento oficial, sistema de puntuación y condiciones de participación de Quinielas El Inge.">
 
-body{
-  margin:0;
-  font-family:Arial, sans-serif;
-  background:#0f172a;
-  color:white;
-}
+    <link rel="icon" type="image/png" href="/logo.png">
 
-.container{
-  max-width:900px;
-  margin:auto;
-  padding:20px;
-}
+    <title>Reglamento Oficial | Quinielas El Inge</title>
 
-.banner{
-  text-align:center;
-  margin-bottom:20px;
-}
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-.banner img{
-  width:100%;
-  max-width:650px;
-  border-radius:15px;
-  box-shadow:0 0 20px rgba(0,0,0,.5);
-}
+    <style>
 
-.card{
-  background:#1e293b;
-  padding:25px;
-  border-radius:15px;
-  margin-bottom:20px;
-}
+        * {
+            box-sizing: border-box;
+        }
 
-h1{
-  text-align:center;
-  color:#facc15;
-}
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                radial-gradient(
+                    ellipse at top,
+                    #203455 0%,
+                    transparent 55%
+                ),
+                #0b162d;
+            color: #e2e8f0;
+        }
 
-h2{
-  color:#22c55e;
-  margin-top:25px;
-}
+        /* CONTENEDOR */
 
-p, li{
-  line-height:1.7;
-}
+        .reglamento-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px;
+        }
 
-ul{
-  padding-left:20px;
-}
+        /* NAVEGACIÓN */
 
-.btn{
-  display:inline-block;
-  background:#22c55e;
-  color:white;
-  text-decoration:none;
-  padding:12px 20px;
-  border-radius:10px;
-  font-weight:bold;
-}
+        .reglamento-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
 
-.btn:hover{
-  background:#16a34a;
-}
+        .btn-volver {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 15px;
+            border: 1px solid #40516b;
+            border-radius: 11px;
+            background: #1b2b45;
+            color: #f5c451;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: .2s;
+        }
 
-.footer{
-  text-align:center;
-  margin-top:30px;
-  color:#94a3b8;
-}
+        .btn-volver:hover {
+            background: #263b59;
+        }
 
-</style>
+        .btn-volver svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .reglamento-marca {
+            color: #f5c451;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            text-align: right;
+        }
+
+        /* BANNER */
+
+        .reglamento-banner {
+            margin-bottom: 24px;
+        }
+
+        .reglamento-banner img {
+            display: block;
+            width: 100%;
+            max-width: 850px;
+            height: auto;
+            margin: auto;
+            border-radius: 18px;
+            box-shadow: 0 15px 35px rgba(0,0,0,.30);
+        }
+
+        /* ENCABEZADO */
+
+        .reglamento-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .reglamento-icono-principal {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 64px;
+            height: 64px;
+
+            margin: 0 auto 14px;
+
+            background: rgba(245,196,81,.10);
+            border: 1px solid rgba(245,196,81,.25);
+            border-radius: 18px;
+            color: #f5c451;
+        }
+
+        .reglamento-icono-principal svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            color: #f5c451;
+            font-size: 32px;
+            font-weight: 900;
+        }
+
+        .reglamento-header p {
+            max-width: 600px;
+            margin: auto;
+            color: #a8b6ca;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* TARJETAS */
+
+        .reglamento-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .regla-card {
+            min-width: 0;
+            padding: 22px;
+
+            background: linear-gradient(
+                145deg,
+                #1a2940,
+                #142137
+            );
+
+            border: 1px solid #354661;
+            border-radius: 18px;
+
+            box-shadow: 0 8px 24px rgba(0,0,0,.15);
+        }
+
+        .regla-completa {
+            grid-column: 1 / -1;
+        }
+
+        .regla-encabezado {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #30415e;
+        }
+
+        .regla-icono {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+
+            border-radius: 12px;
+            background: rgba(245,196,81,.09);
+            color: #f5c451;
+        }
+
+        .regla-icono svg {
+            width: 23px;
+            height: 23px;
+        }
+
+        .regla-numero {
+            display: block;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .regla-encabezado h2 {
+            color: #ffffff;
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .regla-card ul {
+            padding-left: 19px;
+            margin: 0;
+        }
+
+        .regla-card li {
+            margin-bottom: 10px;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .regla-card li:last-child {
+            margin-bottom: 0;
+        }
+
+        .regla-card li::marker {
+            color: #f5c451;
+        }
+
+        .regla-card strong {
+            color: #f5c451;
+        }
+
+        /* SISTEMA DE PUNTUACIÓN */
+
+        .puntuacion-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .puntuacion {
+            padding: 18px 10px;
+            text-align: center;
+            border-radius: 14px;
+            border: 1px solid #40516b;
+        }
+
+        .puntuacion svg {
+            display: block;
+            width: 25px;
+            height: 25px;
+            margin: 0 auto 10px;
+        }
+
+        .puntuacion-valor {
+            font-size: 32px;
+            font-weight: 900;
+        }
+
+        .puntuacion-concepto {
+            margin-top: 7px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .puntuacion small {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+        }
+
+        .exacto {
+            background: rgba(34,197,94,.08);
+            border-color: rgba(34,197,94,.30);
+            color: #4ade80;
+        }
+
+        .tendencia {
+            background: rgba(250,204,21,.08);
+            border-color: rgba(250,204,21,.30);
+            color: #facc15;
+        }
+
+        .incorrecto {
+            background: rgba(239,68,68,.08);
+            border-color: rgba(239,68,68,.30);
+            color: #f87171;
+        }
+
+        /* PREMIOS */
+
+        .premios-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .premio-card {
+            padding: 18px;
+            border-radius: 13px;
+            background: #0f192c;
+            border: 1px solid #40516b;
+        }
+
+        .premio-card h3 {
+            color: #f5c451;
+            font-size: 16px;
+            margin: 0 0 10px;
+        }
+
+        .premio-card p {
+            font-size: 14px;
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        /* NOTA IMPORTANTE */
+
+        .reglamento-nota {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-top: 22px;
+            padding: 17px;
+
+            background: rgba(245,196,81,.06);
+            border: 1px solid rgba(245,196,81,.25);
+            border-radius: 14px;
+
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .reglamento-nota svg {
+            color: #f5c451;
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .reglamento-final {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .reglamento-final .btn-volver {
+            background: linear-gradient(
+                135deg,
+                #ffe08a,
+                #f5c451,
+                #dca83e
+            );
+
+            color: #142038;
+            border-color: #ffe08a;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 0 10px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* CELULARES */
+
+        @media (max-width: 600px) {
+
+            .reglamento-container {
+                padding: 14px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .reglamento-grid,
+            .premios-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .regla-card {
+                padding: 16px;
+                border-radius: 15px;
+            }
+
+            .regla-encabezado h2 {
+                font-size: 16px;
+            }
+
+            .puntuacion-grid {
+                gap: 7px;
+            }
+
+            .puntuacion {
+                padding: 14px 5px;
+            }
+
+            .puntuacion-valor {
+                font-size: 25px;
+            }
+
+            .puntuacion-concepto {
+                font-size: 11px;
+            }
+
+            .puntuacion small {
+                font-size: 10px;
+            }
+
+        }
+
+    </style>
+
 </head>
 
 <body>
 
-<div class="container">
+<main class="reglamento-container">
 
-  <div class="banner">
-    <img src="banner.jpg" alt="Quinielas El Inge">
-  </div>
+    <!-- NAVEGACIÓN -->
 
+    <nav class="reglamento-nav">
 
-   <h1>📜 Reglamento Oficial</h1>
+        <a href="/" class="btn-volver">
+            <i data-lucide="arrow-left"></i>
+            Inicio
+        </a>
 
-  <div
-    class="card"
-    data-id="${u.id}">
+        <span class="reglamento-marca">
+            QUINIELAS EL INGE
+        </span>
 
-    <p>
-      Bienvenido a <strong>Quinielas El Inge</strong>.
-      Al participar aceptas las siguientes reglas y condiciones.
-    </p>
+    </nav>
 
-    <h2>⚽ Participación</h2>
+    <!-- BANNER -->
 
-    <ul>
-      <li>El costo por jornada es de <strong>$50 MXN</strong>.</li>
-      <li>Cada participante puede registrar una o más quinielas.</li>
-      <li>Los nombres ofensivos o inapropiados podrán ser eliminados.</li>
-    </ul>
+    <div class="reglamento-banner">
 
-    <h2>⏰ Cierre de la Quiniela</h2>
+        <img src="/banner.jpg"
+             alt="Quinielas El Inge">
 
-    <ul>
-      <li>La quiniela se cierra automáticamente 24 horas antes del primer partido de la jornada.</li>
-      <li>Una vez cerrada, no podrán realizarse modificaciones.</li>
-      <li>Las quinielas enviadas después del cierre no serán válidas.</li>
-    </ul>
+    </div>
 
-    <h2>🏆 Sistema de Puntuación</h2>
+    <!-- ENCABEZADO -->
 
-    <ul>
-      <li>Marcador exacto: <strong>2 puntos</strong>.</li>
-      <li>Acierto del ganador o empate: <strong>1 punto</strong>.</li>
-      <li>Pronóstico incorrecto: <strong>0 puntos</strong>.</li>
-      <li>750 participantes o menos: <strong>Se premiará únicamente al Primer Lugar.
-          En caso de empate en el primer lugar, el premio se dividirá entre todos 
-          los participantes empatados.  </strong>.</li>
-      <li>751 participantes o más: <strong>Se premiarán el Primer y Segundo Lugar.
-          En caso de empate en cualquiera de las posiciones premiadas, 
-          el premio correspondiente se dividirá entre los participantes empatados.</strong>.</li>
-     </ul>
+    <header class="reglamento-header">
 
-    <h2>📊 Tabla General</h2>
+        <div class="reglamento-icono-principal">
+            <i data-lucide="book-open"></i>
+        </div>
 
-    <ul>
-      <li>La clasificación se actualiza conforme se registran resultados oficiales.</li>
-      <li>Los participantes son ordenados por puntos obtenidos.</li>
-      <li>Los empates en puntos compartirán la misma posición.</li>
-    </ul>
+        <h1>Reglamento Oficial</h1>
 
-    <h2>🎯 Resultados Oficiales</h2>
+        <p>
+            Bienvenido a Quinielas El Inge.
+            Al participar aceptas las siguientes
+            reglas y condiciones.
+        </p>
 
-    <ul>
-      <li>Se tomarán en cuenta únicamente los resultados al finalizar el tiempo reglamentario.</li>
-      <li>No se consideran tiempos extra ni penales, salvo aviso previo.</li>
-    </ul>
+    </header>
 
-    <h2>🥇 Campeón de la Jornada</h2>
+    <div class="reglamento-grid">
 
-    <ul>
-      <li>Será campeón quien obtenga la mayor cantidad de puntos.</li>
-      <li>Si existe empate en el primer lugar, todos los participantes empatados serán considerados campeones.</li>
-    </ul>
+        <!-- 01 PARTICIPACIÓN -->
 
-    <h2>⚖️ Disposiciones Generales</h2>
+        <section class="regla-card">
 
-    <ul>
-      <li>La organización se reserva el derecho de corregir errores evidentes de captura.</li>
-      <li>Cualquier situación no contemplada será resuelta por la administración de Quinielas El Inge.</li>
-    </ul>
+            <div class="regla-encabezado">
 
-  </div>
+                <div class="regla-icono">
+                    <i data-lucide="users"></i>
+                </div>
 
-  <div class="footer">
-     Quinielas El Inge © 2026
-  </div>
+                <div>
+                    <span class="regla-numero">REGLA 01</span>
+                    <h2>Participación</h2>
+                </div>
 
-</div>
+            </div>
+
+            <ul>
+                <li>
+                    El costo habitual por quiniela es de
+                    <strong>$50 MXN.</strong>
+                </li>
+
+                <li>
+                    Cada participante puede registrar una
+                    o más quinielas.
+                </li>
+
+                <li>
+                    Las promociones vigentes se reflejarán
+                    en el importe mostrado al registrarse.
+                </li>
+
+                <li>
+                    Los nombres ofensivos o inapropiados
+                    podrán ser eliminados.
+                </li>
+            </ul>
+
+        </section>
+
+        <!-- 02 CIERRE -->
+
+        <section class="regla-card">
+
+            <div class="regla-encabezado">
+
+                <div class="regla-icono">
+                    <i data-lucide="clock"></i>
+                </div>
+
+                <div>
+                    <span class="regla-numero">REGLA 02</span>
+                    <h2>Cierre de la quiniela</h2>
+                </div>
+
+            </div>
+
+            <ul>
+                <li>
+                    El cierre automático se realiza
+                    <strong>2 horas antes</strong> del
+                    primer partido de la jornada.
+                </li>
+
+                <li>
+                    La administración podrá realizar
+                    ajustes de apertura o cierre.
+                </li>
+
+                <li>
+                    Una vez cerrada la quiniela, no podrán
+                    realizarse modificaciones.
+                </li>
+
+                <li>
+                    Las quinielas enviadas fuera del plazo
+                    de registro no serán válidas.
+                </li>
+            </ul>
+
+        </section>
+
+        <!-- 03 PUNTUACIÓN -->
+
+        <section class="regla-card regla-completa">
+
+            <div class="regla-encabezado">
+
+                <div class="regla-icono">
+                    <i data-lucide="target"></i>
+                </div>
+
+                <div>
+                    <span class="regla-numero">REGLA 03</span>
+                    <h2>Sistema de puntuación</h2>
+                </div>
+
+            </div>
+
+            <div class="puntuacion-grid">
+
+                <div class="puntuacion exacto">
+
+                    <i data-lucide="circle-check"></i>
+
+                    <div class="puntuacion-valor">2</div>
+
+                    <div class="puntuacion-concepto">
+                        Marcador exacto
+                    </div>
+
+                    <small>Puntos</small>
+
+                </div>
+
+                <div class="puntuacion tendencia">
+
+                    <i data-lucide="check"></i>
+
+                    <div class="puntuacion-valor">1</div>
+
+                    <div class="puntuacion-concepto">
+                        Ganador o empate
+                    </div>
+
+                    <small>Punto</small>
+
+                </div>
+
+                <div class="puntuacion incorrecto">
+
+                    <i data-lucide="circle-x"></i>
+
+                    <div class="puntuacion-valor">0</div>
+
+                    <div class="puntuacion-concepto">
+                        Pronóstico incorrecto
+                    </div>
+
+                    <small>Puntos</small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- 04 RESULTADOS -->
+
+        <section class="regla-card">
+
+            <div class="regla-encabezado">
+
+                <div class="regla-icono">
+                    <i data-lucide="clipboard-check"></i>
+                </div>
+
+                <div>
+                    <span class="regla-numero">REGLA 04</span>
+                    <h2>Resultados oficiales</h2>
+                </div>
+
+            </div>
+
+            <ul>
+                <li>
+                    Se tomarán en cuenta los resultados
+                    al finalizar el tiempo reglamentario.
+                </li>
+
+                <li>
+                    No se considerarán tiempos extra ni
+                    penales, salvo aviso previo.
+                </li>
+            </ul>
+
+        </section>
+
+        <!-- 05 CLASIFICACIÓN -->
+
+        <section class="regla-card">
+
+            <div class="regla-encabezado">
+
+                <div class="regla-icono">
+                    <i data-lucide="chart-column"></i>
+                </div>
+
+                <div>
+                    <span class="regla-numero">REGLA 05</span>
+                    <h2>Tabla general</h2>
+                </div>
+
+            </div>
+
+            <ul>
+                <li>
+                    La clasificación se actualiza conforme
+                    se registran resultados oficiales.
+                </li>
+
+                <li>
+                    Los participantes son ordenados
+                    por puntos obtenidos.
+                </li>
+
+                <li>
+                    Los empates en puntos compartirán
+                    la misma posición.
+                </li>
+            </ul>
+
+        </section>
+
+        <!-- 06 PREMIOS -->
+
+        <section class="regla-card regla-completa">
+
+            <div class="regla-encabezado">
+
+                <div class="regla-icono">
+                    <i data-lucide="trophy"></i>
+                </div>
+
+                <div>
+                    <span class="regla-numero">REGLA 06</span>
+                    <h2>Premios y distribución</h2>
+                </div>
+
+            </div>
+
+            <div class="premios-grid">
+
+                <div class="premio-card">
+
+                    <h3>Hasta 750 participantes</h3>
+
+                    <p>
+                        Se premiará únicamente al
+                        <strong>primer lugar.</strong>
+                        En caso de empate, el premio se
+                        dividirá entre los participantes
+                        empatados.
+                    </p>
+
+                </div>
+
+                <div class="premio-card">
+
+                    <h3>751 participantes o más</h3>
+
+                    <p>
+                        Se premiarán el <strong>primer y
+                        segundo lugar.</strong> En caso de
+                        empate, el premio correspondiente
+                        se dividirá entre los participantes
+                        empatados.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- 07 CAMPEONES -->
+
+        <section class="regla-card">
+
+            <div class="regla-encabezado">
+
+                <div class="regla-icono">
+                    <i data-lucide="medal"></i>
+                </div>
+
+                <div>
+                    <span class="regla-numero">REGLA 07</span>
+                    <h2>Campeón de la jornada</h2>
+                </div>
+
+            </div>
+
+            <ul>
+                <li>
+                    Será campeón quien obtenga la mayor
+                    cantidad de puntos.
+                </li>
+
+                <li>
+                    Si existe empate en el primer lugar,
+                    todos los participantes empatados
+                    serán considerados campeones.
+                </li>
+            </ul>
+
+        </section>
+
+        <!-- 08 DISPOSICIONES -->
+
+        <section class="regla-card">
+
+            <div class="regla-encabezado">
+
+                <div class="regla-icono">
+                    <i data-lucide="shield-check"></i>
+                </div>
+
+                <div>
+                    <span class="regla-numero">REGLA 08</span>
+                    <h2>Disposiciones generales</h2>
+                </div>
+
+            </div>
+
+            <ul>
+                <li>
+                    La organización se reserva el derecho
+                    de corregir errores evidentes de captura.
+                </li>
+
+                <li>
+                    Cualquier situación no contemplada
+                    será resuelta por la administración
+                    de Quinielas El Inge.
+                </li>
+            </ul>
+
+        </section>
+
+    </div>
+
+    <!-- MENSAJE FINAL -->
+
+    <div class="reglamento-nota">
+
+        <i data-lucide="info"></i>
+
+        <div>
+            <strong>Importante:</strong>
+            Consulta el horario de cierre de cada jornada
+            antes de registrar tus quinielas.
+        </div>
+
+    </div>
+
+    <div class="reglamento-final">
+
+        <a href="/" class="btn-volver">
+            <i data-lucide="arrow-left"></i>
+            Volver a la página principal
+        </a>
+
+    </div>
+
+    <footer>
+        Quinielas El Inge © 2026
+    </footer>
+
+</main>
+
+<script>
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+</script>
 
 </body>
 </html>
