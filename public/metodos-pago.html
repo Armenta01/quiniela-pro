@@ -4,503 +4,796 @@
 <head>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Métodos de Pago</title>
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Métodos de Pago | Quinielas El Inge</title>
 
 <link rel="stylesheet" href="styles.css">
-<link rel="icon" href="logo.png">
+
+<link rel="icon" type="image/png" href="/logo.png">
+
+<script src="https://unpkg.com/lucide@latest"></script>
 
 <style>
 
-body{
+*{
+    box-sizing:border-box;
+}
+
+body.pagina-pagos{
 
     margin:0;
+    padding:0;
 
-    padding:25px;
-
-    background:#0f172a;
+    min-height:100vh;
 
     font-family:Arial, Helvetica, sans-serif;
 
-    color:white;
+    background:radial-gradient(
+        ellipse at top,
+        #172c49,
+        #0b162d 45%,
+        #070e1c
+    );
 
+    color:#e2e8f0;
 }
 
-.contenedor-pagos{
+/* ==========================================
+   CONTENEDOR PRINCIPAL
+   ========================================== */
 
-    max-width:650px;
+.pagina-pagos .contenedor-pagos{
+
+    width:100%;
+    max-width:750px;
 
     margin:auto;
-
-}
-
-h1{
-
-    text-align:center;
-
-    color:#22c55e;
-
-    margin-bottom:30px;
-
-}
-
-.tarjeta-pago{
-
-    background:#1e293b;
-
-    border-radius:16px;
-
     padding:20px;
-
-    margin-bottom:25px;
-
-    box-shadow:0 10px 25px rgba(0,0,0,.25);
-
 }
 
-.tarjeta-pago h2{
+/* ENCABEZADO */
 
-    margin-top:0;
+.pagos-encabezado{
 
-    color:#f8fafc;
-
-}
-
-.tarjeta-pago p{
-
-    margin:8px 0;
-
-}
-
-.tarjeta-pago strong{
-
-    color:#22c55e;
-
-}
-.tarjeta-pago button{
-
-    display:inline-flex;
-
+    display:flex;
     align-items:center;
+    justify-content:space-between;
 
+    gap:12px;
+
+    margin-bottom:20px;
+}
+
+.pagos-marca{
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.pagos-marca img{
+
+    width:52px;
+    height:52px;
+
+    object-fit:contain;
+}
+
+.pagos-marca span{
+
+    color:#f5c451;
+
+    font-size:17px;
+    font-weight:800;
+}
+
+.pagos-inicio{
+
+    display:flex;
+    align-items:center;
     justify-content:center;
 
     gap:8px;
 
-    padding:12px 22px;
+    padding:12px 16px;
 
-    margin-top:10px;
+    background:#19283e;
+    border:1px solid #354661;
+    border-radius:12px;
 
-    margin-bottom:15px;
+    color:#f5c451;
 
-    border:none;
-
-    border-radius:10px;
-
-    background:#2563eb;
-
-    color:white;
-
-    font-size:15px;
-
+    text-decoration:none;
     font-weight:bold;
 
-    cursor:pointer;
-
     transition:.25s;
-
-}
-.tarjeta-pago button:hover{
-
-    background:#1d4ed8;
-
 }
 
-.aviso-pago{
+.pagos-inicio:hover{
 
-    background:#fef3c7;
+    border-color:#f5c451;
 
-    color:#92400e;
-
-    border-left:5px solid #f59e0b;
-
-    border-radius:12px;
-
-    padding:15px;
-
-    margin-bottom:25px;
-
-    line-height:1.5;
-
+    background:#25344d;
 }
 
-.metodo{
-
-    background:#1f2937;
-
-    border:2px solid rgba(255,255,255,.08);
-
-    border-radius:24px;
-
-    padding:30px;
-
-    margin-bottom:30px;
-
-    box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.05),
-        0 8px 25px rgba(0,0,0,.25);
-
+.pagos-inicio svg{
+    width:19px;
+    height:19px;
 }
 
-.metodo h2{
+/* BANNER */
 
-    color:#2563eb;
+.pagina-pagos .banner{
 
-    font-size:22px;
-
-    font-weight:900;
-
-    margin:0 0 12px;
-
-}
-
-.banco{
-
-    color:#3b82f6;
-
-    font-size:18px;
-
-    margin-bottom:25px;
-
-}
-
-.info{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:28px;
-
-}
-
-.icono{
-
-    font-size:48px;
-
-    width:70px;
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    color:#2563eb;
-
-}
-
-.datos{
-
-    flex:1;
-
-}
-
-.caja{
-
-    background:#151b23;
-
-    border:2px solid rgba(255,255,255,.08);
-
-    border-radius:20px;
-
-    padding:28px;
-
-}
-
-.caja p{
-
-    color:white;
-
-    font-size:18px;
-
-    margin:10px 0;
-
-}
-
-.caja strong{
-
-    color:#38bdf8;
-
-    letter-spacing:2px;
-    font-size:18px;
-
-}
-
-.caja button{
-
-    display:flex;
-
-    align-items:center;
-
-    justify-content:center;
-
-    gap:12px;
-
+    margin:0;
     width:100%;
-
-    margin-top:22px;
-
-    background:#5fa8ff;
-
-    color:white;
-
-    border:none;
-
-    border-radius:16px;
-
-    padding:14px;
-
-    font-size:17px;
-
-    font-weight:700;
-
-    cursor:pointer;
-
-    transition:.25s;
-
 }
 
-.caja button:hover{
-
-    background:#4f95ea;
-
-    transform:translateY(-2px);
-
-}
-
-.caja button:hover{
-
-    transform:translateY(-2px);
-
-    background:#3b82f6;
-
-}
-
-.aviso{
-
-    margin-top:22px;
-
-    color:#d9a441;
-
-    font-size:21px;
-
-    font-weight:700;
-
-}
-
-/* ==========================
-   CELULARES
-========================== */
-
-/* AQUÍ PEGAS EL MEDIA */
-
-@media (max-width:768px){
-
-body{
-    padding:12px;
-}
-
-.metodo{
-    padding:18px;
-    margin-bottom:16px;
-    border-radius:18px;
-}
-
-.metodo h2{
-    font-size:17px;
-    margin-bottom:8px;
-}
-
-.banco{
-    font-size:15px;
-    margin-bottom:12px;
-}
-
-.icono{
-    width:42px;
-    font-size:34px;
-}
-
-.info{
-    gap:12px;
-}
-
-.caja{
-    padding:16px;
-}
-
-.caja p{
-    font-size:15px;
-    margin:6px 0;
-}
-
-.caja strong{
-    font-size:15px;
-}
-
-.caja button{
-
-    width:70%;
-
-    margin:14px auto 0;
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    padding:10px 18px;
-
-    font-size:14px;
-
-    border-radius:12px;
-
-}
-
-h1{
-    font-size:32px;
-    margin:15px 0 20px;
-}
-
-#btnEnviarComprobante{
-    padding:12px 24px;
-    font-size:16px;
-}
-
-.aviso-pago{
-
-    padding:12px 15px;
-
-    font-size:15px;
-
-    line-height:1.4;
-
-    margin:18px 0;
-
-    border-radius:10px;
-
-}
-
-
-}
-
-#btnEnviarComprobante{
+.pagina-pagos .banner img{
 
     display:block;
 
-    margin:25px auto 0;
+    width:100%;
+    max-width:100%;
 
-    padding:11px 24px;
+    border-radius:18px;
+    border:1px solid #354661;
 
-    width:75%;
+    box-shadow:0 8px 25px rgba(0,0,0,.3);
+}
 
-    border:none;
+/* ==========================================
+   PRESENTACIÓN
+   ========================================== */
 
-    border-radius:12px;
+.pagos-presentacion{
 
-    background:#25D366;
+    text-align:center;
 
-    color:#fff;
+    padding:30px 10px;
+}
+
+.pagos-icono-principal{
+
+    display:grid;
+    place-items:center;
+
+    width:82px;
+    height:82px;
+
+    margin:0 auto 18px;
+
+    background:rgba(245,196,81,.09);
+
+    border:1px solid rgba(245,196,81,.35);
+    border-radius:24px;
+
+    color:#f5c451;
+
+    box-shadow:0 0 30px rgba(245,196,81,.1);
+}
+
+.pagos-icono-principal svg{
+
+    width:43px;
+    height:43px;
+
+    stroke-width:1.7;
+}
+
+.pagos-presentacion h1{
+
+    margin:0 0 12px;
+
+    color:#f5c451;
+
+    font-size:clamp(26px,5vw,35px);
+    font-weight:900;
+
+    letter-spacing:1px;
+
+    text-shadow:none;
+}
+
+.pagos-presentacion p{
+
+    margin:0;
+
+    color:#a8b6ca;
 
     font-size:15px;
+    line-height:1.6;
+}
 
-    font-weight:700;
+/* ==========================================
+   TARJETAS BANCARIAS
+   ========================================== */
 
-    cursor:pointer;
+.pagina-pagos .metodo{
+
+    --acento:#f5c451;
 
     position:relative;
 
+    padding:24px;
+
+    margin-bottom:18px;
+
+    background:linear-gradient(
+        145deg,
+        #1a2940,
+        #142137
+    );
+
+    border:1px solid #354661;
+    border-top:3px solid var(--acento);
+    border-radius:20px;
+
+    box-shadow:0 8px 25px rgba(0,0,0,.22);
+
+    animation:entradaPago .45s ease both;
+}
+
+.pagina-pagos .metodo.mercado-pago{
+
+    --acento:#38bdf8;
+
+    animation-delay:.1s;
+}
+
+/* ENCABEZADO DEL BANCO */
+
+.banco-encabezado{
+
+    display:flex;
+    align-items:center;
+
+    gap:15px;
+
+    margin-bottom:20px;
+}
+
+.banco-icono{
+
+    display:grid;
+    place-items:center;
+
+    width:58px;
+    height:58px;
+
+    flex-shrink:0;
+
+    background:#101c2f;
+
+    border:1px solid #354661;
+    border-radius:15px;
+
+    color:var(--acento);
+}
+
+.banco-icono svg{
+
+    width:30px;
+    height:30px;
+
+    stroke-width:1.8;
+}
+
+.banco-etiqueta{
+
+    color:#94a3b8;
+
+    font-size:11px;
+    letter-spacing:.6px;
+
+    font-weight:bold;
+
+    margin-bottom:6px;
+}
+
+.pagina-pagos .metodo h2.banco{
+
+    margin:0;
+
+    color:var(--acento);
+
+    font-size:25px;
+    font-weight:800;
+
+    text-align:left;
+}
+
+/* ==========================================
+   DATOS BANCARIOS
+   ========================================== */
+
+.pagina-pagos .info,
+.pagina-pagos .datos{
+
+    width:100%;
+    min-width:0;
+}
+
+.pagina-pagos .caja{
+
+    padding:20px;
+
+    background:#0f1c30;
+
+    border:1px solid #354661;
+    border-radius:14px;
+}
+
+.dato-etiqueta{
+
+    display:flex;
+    align-items:center;
+
+    gap:7px;
+
+    font-size:12px;
+
+    font-weight:600;
+
+    color:#94a3b8;
+
+    margin-bottom:9px;
+}
+
+.dato-etiqueta svg{
+
+    width:15px;
+    height:15px;
+
+    color:var(--acento);
+}
+
+.pagina-pagos .dato-titular{
+
+    display:block;
+
+    font-size:19px;
+    font-weight:700;
+
+    color:#f1f5f9;
+}
+
+.dato-separador{
+
+    height:1px;
+
+    background:#2a3b53;
+
+    margin:18px 0;
+}
+
+.pagina-pagos .dato-clabe{
+
+    display:block;
+
+    color:var(--acento);
+
+    font-size:clamp(16px,4.2vw,24px);
+    font-weight:800;
+
+    letter-spacing:1px;
+
+    font-variant-numeric:tabular-nums;
+
+    overflow-wrap:anywhere;
+
+}
+
+/* ==========================================
+   BOTONES COPIAR
+   ========================================== */
+
+.pagina-pagos .btn-copiar{
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    gap:10px;
+
+    width:100%;
+
+    margin:20px 0 0;
+
+    padding:14px;
+
+    background:linear-gradient(
+        135deg,
+        #ffe08a,
+        #d9a536
+    );
+
+    color:#0b162d;
+
+    border:1px solid #ffe08a;
+    border-radius:11px;
+
+    font-size:15px;
+    font-weight:800;
+
+    cursor:pointer;
+
+    transition:.25s;
+}
+
+.pagina-pagos .btn-copiar svg{
+
+    width:19px;
+    height:19px;
+}
+
+.pagina-pagos .btn-copiar:hover{
+
+    box-shadow:0 0 18px rgba(245,196,81,.2);
+
+    transform:translateY(-1px);
+}
+
+.pagina-pagos .btn-copiar:active{
+
+    transform:scale(.97);
+}
+
+/* ==========================================
+   AVISO IMPORTANTE
+   ========================================== */
+
+.pagina-pagos .aviso-pago{
+
+    display:flex;
+    align-items:flex-start;
+
+    gap:12px;
+
+    margin:25px 0 18px;
+
+    padding:17px;
+
+    background:rgba(245,196,81,.08);
+
+    border:1px solid rgba(245,196,81,.30);
+    border-radius:14px;
+
+    color:#e2e8f0;
+
+    font-size:14px;
+    line-height:1.6;
+}
+
+.aviso-pago > svg{
+
+    width:25px;
+    height:25px;
+
+    flex-shrink:0;
+
+    color:#f5c451;
+}
+
+.aviso-pago strong{
+
+    display:block;
+
+    color:#f5c451;
+
+    font-size:15px;
+
+    margin-bottom:5px;
+}
+
+.aviso-pago p{
+
+    margin:0;
+}
+
+/* ==========================================
+   ENVIAR COMPROBANTE
+   ========================================== */
+
+.pagina-pagos #btnEnviarComprobante{
+
+    position:relative;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    gap:10px;
+
+    width:100%;
+
+    max-width:430px;
+
+    margin:22px auto 0;
+
+    padding:17px 20px;
+
+    background:linear-gradient(
+        135deg,
+        #16a34a,
+        #22c55e
+    );
+
+    color:white;
+
+    border:1px solid #4ade80;
+    border-radius:14px;
+
+    font-size:16px;
+    font-weight:800;
+
+    cursor:pointer;
+
     overflow:hidden;
 
-    animation:latido 1.8s infinite;
+    animation:latidoPago 2.5s infinite;
 
-    box-shadow:0 0 10px rgba(37,211,102,.45);
-
-}
-@keyframes latido{
-
-0%{
-    transform:scale(1);
-    box-shadow:0 0 10px rgba(37,211,102,.4);
+    transition:.25s;
 }
 
-50%{
+.pagina-pagos #btnEnviarComprobante svg{
 
-    transform:scale(1.06);
-
-    box-shadow:
-        0 0 15px rgba(37,211,102,.9),
-        0 0 30px rgba(37,211,102,.7),
-        0 0 45px rgba(37,211,102,.5);
-
+    width:21px;
+    height:21px;
 }
 
-100%{
-    transform:scale(1);
-    box-shadow:0 0 10px rgba(37,211,102,.4);
-}
+/* BRILLO ANIMADO */
 
-}
-
-#btnEnviarComprobante::before{
+.pagina-pagos #btnEnviarComprobante::before{
 
     content:"";
 
     position:absolute;
 
     top:0;
-
     left:-120%;
 
-    width:60%;
-
+    width:40%;
     height:100%;
 
     background:linear-gradient(
         90deg,
         transparent,
-        rgba(255,255,255,.7),
+        rgba(255,255,255,.22),
         transparent
     );
 
     transform:skewX(-25deg);
 
-    animation:brillo 2.8s infinite;
+    animation:brilloPago 4s infinite;
+
+    pointer-events:none;
+}
+
+.pagina-pagos #btnEnviarComprobante:hover{
+
+    background:linear-gradient(
+        135deg,
+        #15803d,
+        #16a34a
+    );
+}
+
+/* ==========================================
+   VOLVER AL INICIO
+   ========================================== */
+
+.pagos-volver{
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    gap:8px;
+
+    max-width:320px;
+
+    margin:20px auto 0;
+
+    padding:14px;
+
+    background:#19283e;
+
+    border:1px solid #354661;
+    border-radius:12px;
+
+    color:#f5c451;
+
+    font-weight:bold;
+    text-decoration:none;
+}
+
+.pagos-volver svg{
+
+    width:19px;
+    height:19px;
+}
+
+/* PIE DE PÁGINA */
+
+.pagina-pagos .footer{
+
+    text-align:center;
+
+    border-top:1px solid #26364d;
+
+    margin-top:30px;
+
+    padding:22px 0 10px;
+
+    color:#94a3b8;
+
+    font-size:13px;
+}
+
+/* ==========================================
+   ANIMACIONES
+   ========================================== */
+
+@keyframes entradaPago{
+
+    from{
+        opacity:0;
+        transform:translateY(12px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
 
 }
 
-@keyframes brillo{
+@keyframes latidoPago{
 
-0%{
-    left:-120%;
+    0%,100%{
+
+        box-shadow:0 0 8px rgba(34,197,94,.20);
+
+    }
+
+    50%{
+
+        box-shadow:0 0 20px rgba(34,197,94,.45);
+
+    }
+
 }
 
-35%{
-    left:140%;
+@keyframes brilloPago{
+
+    0%{
+        left:-120%;
+    }
+
+    35%,100%{
+        left:140%;
+    }
+
 }
 
-100%{
-    left:140%;
-}
+/* ==========================================
+   DISEÑO PARA CELULAR
+   ========================================== */
+
+@media(max-width:600px){
+
+    .pagina-pagos .contenedor-pagos{
+
+        padding:14px;
+    }
+
+    .pagos-marca img{
+
+        width:44px;
+        height:44px;
+    }
+
+    .pagos-marca span{
+
+        font-size:13px;
+    }
+
+    .pagos-inicio{
+
+        padding:10px 12px;
+
+        font-size:13px;
+    }
+
+    .pagos-presentacion{
+
+        padding:26px 5px;
+    }
+
+    .pagos-icono-principal{
+
+        width:70px;
+        height:70px;
+    }
+
+    .pagos-icono-principal svg{
+
+        width:38px;
+        height:38px;
+    }
+
+    .pagina-pagos .metodo{
+
+        padding:16px;
+
+        border-radius:16px;
+    }
+
+    .banco-icono{
+
+        width:48px;
+        height:48px;
+
+        border-radius:12px;
+    }
+
+    .banco-icono svg{
+
+        width:25px;
+        height:25px;
+    }
+
+    .pagina-pagos .metodo h2.banco{
+
+        font-size:22px;
+    }
+
+    .pagina-pagos .caja{
+
+        padding:15px;
+    }
+
+    .pagina-pagos .dato-titular{
+
+        font-size:17px;
+    }
+
+    .pagina-pagos .dato-clabe{
+
+        font-size:17px;
+
+        letter-spacing:.5px;
+    }
+
+    .pagina-pagos .btn-copiar{
+
+        padding:13px;
+
+        font-size:14px;
+    }
+
+    .pagina-pagos #btnEnviarComprobante{
+
+        font-size:14px;
+    }
 
 }
 
-#btnEnviarComprobante:hover{
+@media(prefers-reduced-motion:reduce){
 
-    transform:translateY(-2px) scale(1.03);
+    *,
+    *::before,
+    *::after{
+
+        animation:none !important;
+        transition:none !important;
+
+    }
 
 }
 
@@ -508,117 +801,286 @@ h1{
 
 </head>
 
-<body>
+<body class="pagina-pagos">
+
+<main class="contenedor-pagos">
+
+    <!-- ENCABEZADO -->
+
+    <header class="pagos-encabezado">
+
+        <div class="pagos-marca">
+
+            <img src="/logo.png" alt="">
+
+            <span>QUINIELAS EL INGE</span>
+
+        </div>
+
+        <a href="/" class="pagos-inicio">
+
+            <i data-lucide="arrow-left"></i>
+
+            Inicio
+
+        </a>
+
+    </header>
+
+    <!-- BANNER -->
 
     <div class="banner">
-    <img src="banner.jpg" alt="Quiniela Pro">
+
+        <img
+            src="/banner.jpg"
+            alt="Quinielas El Inge">
+
     </div>
 
-<div class="contenedor-pagos">
+    <!-- PRESENTACIÓN -->
 
-    <h1>💳 Métodos de Pago</h1>
+    <section class="pagos-presentacion">
 
-    <!-- BanCoppel -->
-    <div class="metodo">
+        <div class="pagos-icono-principal">
 
-    <h2>TRANSFERENCIA BANCARIA (1)</h2>
+            <i data-lucide="wallet-cards"></i>
 
-    <p class="banco">
-       🏦 Banco: BanCoppel
-    </p>
+        </div>
 
-    <div class="info">
+        <h1>MÉTODOS DE PAGO</h1>
 
-        <div class="datos">
+        <p>
 
-            <div class="caja">
-                <p>
-                    Titular:
-                    <strong id="banTarjeta">
-                        Eduardo Armenta
-                    </strong>
-                </p>
+            Selecciona tu método de transferencia
+            y envía tu comprobante.
 
-                <p>
-                    CLABE:
-                    <strong id="banClabe">
-                        137593105314456900
-                    </strong>
-                </p>
+        </p>
 
-                <button onclick="copiarBanCoppel(this)">
-                    📋 Copiar datos
-                </button>
+    </section>
+
+    <!-- ======================================
+         BANCOPPEL
+         ====================================== -->
+
+    <section class="metodo">
+
+        <div class="banco-encabezado">
+
+            <div class="banco-icono">
+
+                <i data-lucide="landmark"></i>
+
+            </div>
+
+            <div>
+
+                <div class="banco-etiqueta">
+
+                    TRANSFERENCIA BANCARIA 01
+
+                </div>
+
+                <h2 class="banco">BanCoppel</h2>
 
             </div>
 
         </div>
 
-    </div>
+        <div class="info">
 
-</div>
-    <!-- Mercado Pago -->
-   <div class="metodo">
+            <div class="datos">
 
-    <h2>TRANSFERENCIA BANCARIA (2)</h2>
+                <div class="caja">
 
-    <p class="banco">
-        🏦 Banco: Mercado Pago
-    </p>
+                    <div class="dato-etiqueta">
 
-    <div class="info">
+                        <i data-lucide="user-round"></i>
 
-        <div class="datos">
+                        Titular de la cuenta
 
-            <div class="caja">
+                    </div>
 
-                 <p>
-                    Titular:
-                    <strong id="banTarjeta">
-                        Eduardo Armenta
-                    </strong>
-                </p>
+                    <strong
+                        id="banTarjeta"
+                        class="dato-titular">Eduardo Armenta</strong>
 
-                <p>
-                    CLABE:
-                    <strong id="mpClabe">
-                        722969010004811581
-                    </strong>
-                </p>
+                    <div class="dato-separador"></div>
 
-                <button onclick="copiarMercadoPago(this)">
-                    📋 Copiar CLABE
-                </button>
+                    <div class="dato-etiqueta">
+
+                        <i data-lucide="credit-card"></i>
+
+                        CLABE interbancaria
+
+                    </div>
+
+                    <strong
+                        id="banClabe"
+                        class="dato-clabe">137593105314456900</strong>
+
+                    <button
+                        type="button"
+                        class="btn-copiar"
+                        onclick="copiarBanCoppel(this)">
+
+                        <i data-lucide="copy"></i>
+
+                        Copiar datos
+
+                    </button>
+
+                </div>
 
             </div>
 
         </div>
 
-    </div>
+    </section>
 
-</div>
+    <!-- ======================================
+         MERCADO PAGO
+         ====================================== -->
+
+    <section class="metodo mercado-pago">
+
+        <div class="banco-encabezado">
+
+            <div class="banco-icono">
+
+                <i data-lucide="wallet"></i>
+
+            </div>
+
+            <div>
+
+                <div class="banco-etiqueta">
+
+                    TRANSFERENCIA BANCARIA 02
+
+                </div>
+
+                <h2 class="banco">Mercado Pago</h2>
+
+            </div>
+
+        </div>
+
+        <div class="info">
+
+            <div class="datos">
+
+                <div class="caja">
+
+                    <div class="dato-etiqueta">
+
+                        <i data-lucide="user-round"></i>
+
+                        Titular de la cuenta
+
+                    </div>
+
+                    <strong
+                        id="mpTitular"
+                        class="dato-titular">Eduardo Armenta</strong>
+
+                    <div class="dato-separador"></div>
+
+                    <div class="dato-etiqueta">
+
+                        <i data-lucide="credit-card"></i>
+
+                        CLABE interbancaria
+
+                    </div>
+
+                    <strong
+                        id="mpClabe"
+                        class="dato-clabe">722969010004811581</strong>
+
+                    <button
+                        type="button"
+                        class="btn-copiar"
+                        onclick="copiarMercadoPago(this)">
+
+                        <i data-lucide="copy"></i>
+
+                        Copiar CLABE
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- AVISO -->
+
     <div class="aviso-pago">
 
-        ⚠️ Una vez realizado el pago,
-        envía tu comprobante para validar
-        tu participación.
+        <i data-lucide="info"></i>
+
+        <div>
+
+            <strong>Importante</strong>
+
+            <p>
+
+                Una vez realizado el pago,
+                envía tu comprobante para validar
+                tu participación.
+
+            </p>
+
+        </div>
 
     </div>
 
-    <button id="btnEnviarComprobante">
+    <!-- ENVIAR COMPROBANTE -->
 
-        📤 ENVIAR COMPROBANTE
+    <button
+        type="button"
+        id="btnEnviarComprobante">
+
+        <i data-lucide="send"></i>
+
+        ENVIAR COMPROBANTE
 
     </button>
 
+    <!-- VOLVER -->
 
-    <div class="footer">
-     Quinielas El Inge © 2026
-  </div>
+    <a href="/" class="pagos-volver">
 
-</div>
+        <i data-lucide="house"></i>
+
+        Volver al inicio
+
+    </a>
+
+    <!-- PIE DE PÁGINA -->
+
+    <footer class="footer">
+
+        Quinielas El Inge © 2026
+
+    </footer>
+
+</main>
 
 <script src="metodos-pago.js"></script>
+
+<script>
+
+    if(window.lucide){
+
+        lucide.createIcons();
+
+    }
+
+</script>
 
 </body>
 
