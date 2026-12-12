@@ -66,7 +66,7 @@
     "logo":"https://quinielasinge.com/logo.png"
   }
   </script>
-  
+
   <style>
 
 /* =========================================
@@ -654,6 +654,70 @@ body {
     #inicioCabecera .inicio-marca {
         font-size: 15px;
         letter-spacing: .4px;
+    }
+
+}
+
+/* ==========================================
+   BARRA FLOTANTE PREMIUM - ESTILO CÁPSULA
+   ========================================== */
+
+#inicioCabecera {
+    position: sticky !important;
+
+    top: 10px !important;
+    top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+
+    width: calc(100% - 36px) !important;
+    max-width: 620px !important;
+
+    margin: 12px auto 18px !important;
+    padding: 8px 14px !important;
+
+    background: rgba(7, 14, 28, .94) !important;
+
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px !important;
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    box-shadow:
+        0 10px 25px rgba(0,0,0,.45),
+        inset 0 1px 0 rgba(255,255,255,.06);
+
+    z-index: 1200 !important;
+}
+
+/* BOTÓN DE MENÚ CIRCULAR */
+
+#inicioCabecera .menu-btn {
+    border-radius: 50% !important;
+}
+
+/* REDES SOCIALES CIRCULARES */
+
+#inicioCabecera .social-btn {
+    border-radius: 50% !important;
+}
+
+/* AJUSTE PARA CELULARES PEQUEÑOS */
+
+@media (max-width: 360px) {
+
+    #inicioCabecera {
+        width: calc(100% - 20px) !important;
+        padding: 7px 9px !important;
+        gap: 6px !important;
+    }
+
+    #inicioCabecera .inicio-marca {
+        font-size: 13px !important;
+    }
+
+    #inicioCabecera .social-btn {
+        width: 28px !important;
+        height: 28px !important;
     }
 
 }
