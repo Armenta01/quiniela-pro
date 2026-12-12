@@ -1,331 +1,1495 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tabla Quiniela</title>
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Tabla General | Quinielas El Inge</title>
 
 <link rel="stylesheet" href="styles.css">
+
 <link rel="icon" type="image/png" href="/logo.png">
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+
+/* ==========================================
+   DISEÑO GENERAL
+   ========================================== */
+
+*{
+    box-sizing:border-box;
+}
+
+body.pagina-tabla{
+    margin:0;
+    min-height:100vh;
+
+    background:radial-gradient(
+        ellipse at top,
+        #172c49,
+        #0b162d 45%,
+        #070e1c
+    );
+
+    color:#e2e8f0;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+.tabla-contenedor{
+    width:100%;
+    max-width:1250px;
+    margin:auto;
+    padding:20px;
+}
+
+/* ==========================================
+   ENCABEZADO
+   ========================================== */
+
+.tabla-encabezado{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:22px;
+}
+
+.tabla-marca{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.tabla-marca img{
+    width:52px;
+    height:52px;
+    object-fit:contain;
+}
+
+.tabla-marca span{
+    color:#f5c451;
+    font-size:17px;
+    font-weight:800;
+}
+
+.tabla-volver{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+
+    padding:12px 16px;
+
+    background:#19283e;
+    border:1px solid #354661;
+    border-radius:12px;
+
+    color:#f5c451;
+    text-decoration:none;
+    font-weight:bold;
+
+    transition:.25s;
+}
+
+.tabla-volver:hover{
+    border-color:#f5c451;
+    background:#25344d;
+}
+
+.tabla-volver svg{
+    width:19px;
+    height:19px;
+}
+
+/* ==========================================
+   PRESENTACIÓN
+   ========================================== */
+
+.tabla-presentacion{
+
+    display:flex;
+    align-items:center;
+    gap:18px;
+
+    padding:22px;
+
+    background:linear-gradient(
+        145deg,
+        #1a2940,
+        #142137
+    );
+
+    border:1px solid #354661;
+    border-radius:18px;
+
+    margin-bottom:20px;
+}
+
+.tabla-icono-principal{
+
+    display:grid;
+    place-items:center;
+
+    flex-shrink:0;
+
+    width:65px;
+    height:65px;
+
+    background:rgba(245,196,81,.10);
+    border:1px solid rgba(245,196,81,.3);
+
+    border-radius:17px;
+    color:#f5c451;
+}
+
+.tabla-icono-principal svg{
+    width:36px;
+    height:36px;
+    stroke-width:1.7;
+}
+
+.tabla-presentacion h1{
+    margin:0 0 7px;
+    color:#f5c451;
+    font-size:clamp(23px,4vw,32px);
+    text-align:left;
+    text-shadow:none;
+}
+
+.tabla-presentacion p{
+    margin:0;
+    color:#a8b6ca;
+    font-size:14px;
+    line-height:1.5;
+}
+
+/* ==========================================
+   CONTROLES DE LA TABLA
+   ========================================== */
+
+.tabla-controles{
+
+    display:grid;
+    grid-template-columns:200px minmax(0,1fr) auto;
+    gap:12px;
+
+    margin-bottom:18px;
+}
+
+.tabla-selector,
+.tabla-buscador{
+
+    position:relative;
+
+    display:flex;
+    align-items:center;
+
+    min-width:0;
+
+    background:#19283e;
+    border:1px solid #354661;
+    border-radius:13px;
+
+    overflow:hidden;
+}
+
+.tabla-selector > svg,
+.tabla-buscador > svg{
+
+    position:absolute;
+    left:14px;
+
+    width:20px;
+    height:20px;
+
+    color:#f5c451;
+
+    pointer-events:none;
+}
+
+.tabla-selector select,
+.tabla-buscador input{
+
+    width:100%;
+    min-width:0;
+    height:49px;
+
+    margin:0;
+    padding:12px 12px 12px 44px;
+
+    background:transparent;
+    border:none;
+    border-radius:12px;
+
+    color:#f1f5f9;
+
+    font-size:15px;
+    font-weight:600;
+
+    outline:none;
+}
+
+.tabla-selector select{
+
+    appearance:none;
+    -webkit-appearance:none;
+
+    padding-right:35px;
+
+    cursor:pointer;
+}
+
+.tabla-selector .flecha-select{
+    left:auto;
+    right:12px;
+    width:17px;
+}
+
+.tabla-selector option{
+    background:#19283e;
+    color:white;
+}
+
+.tabla-buscador input::placeholder{
+    color:#94a3b8;
+}
+
+.tabla-selector:focus-within,
+.tabla-buscador:focus-within{
+    border-color:#f5c451;
+    box-shadow:0 0 0 3px rgba(245,196,81,.10);
+}
+
+/* BOTÓN MI POSICIÓN */
+
+.btn-mi-posicion{
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+
+    margin:0;
+    padding:12px 18px;
+
+    background:linear-gradient(
+        135deg,
+        #ffe08a,
+        #d9a536
+    );
+
+    color:#0b162d;
+
+    border:1px solid #ffe08a;
+    border-radius:13px;
+
+    font-size:14px;
+    font-weight:800;
+
+    cursor:pointer;
+    white-space:nowrap;
+
+    transition:.25s;
+}
+
+.btn-mi-posicion svg{
+    width:20px;
+    height:20px;
+}
+
+.btn-mi-posicion:hover{
+    box-shadow:0 0 18px rgba(245,196,81,.25);
+}
+
+.btn-mi-posicion:active{
+    transform:scale(.97);
+}
+
+.btn-mi-posicion:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+/* ==========================================
+   LEYENDA DE PUNTUACIÓN
+   ========================================== */
+
+.tabla-leyenda{
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+
+    padding:15px 10px;
+    margin-bottom:18px;
+
+    background:#142137;
+    border:1px solid #354661;
+    border-radius:12px;
+}
+
+.leyenda-item{
+    display:flex;
+    align-items:center;
+    gap:6px;
+
+    color:#cbd5e1;
+    font-size:12px;
+    font-weight:600;
+}
+
+.leyenda-color{
+    width:11px;
+    height:11px;
+    border-radius:3px;
+}
+
+.leyenda-exacto{
+    background:#22c55e;
+}
+
+.leyenda-acierto{
+    background:#facc15;
+}
+
+.leyenda-error{
+    background:#ef4444;
+}
+
+.leyenda-pendiente{
+    background:#64748b;
+}
+
+/* ==========================================
+   TABLA DE PARTICIPANTES
+   ========================================== */
+
+body.pagina-tabla #tabla{
+
+    width:100% !important;
+    max-width:100% !important;
+
+    margin:0 !important;
+    padding:0 !important;
+
+    transform:none !important;
+
+    overflow:hidden !important;
+}
+
+/* Mantener las columnas alineadas */
+
+body.pagina-tabla #tabla .fila{
+
+    display:grid !important;
+
+    grid-template-columns:
+        50px
+        minmax(100px,1.6fr)
+        repeat(var(--partidos,9),minmax(0,1fr))
+        58px !important;
+
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+
+    gap:4px !important;
+
+    padding:4px !important;
+    margin:5px 0 !important;
+
+    height:auto !important;
+
+    background:#152238;
+    border:1px solid #26364d;
+    border-radius:10px;
+
+    box-shadow:none;
+}
+
+/* CELDAS */
+
+body.pagina-tabla #tabla .fila > .celda{
+
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+
+    min-height:35px;
+
+    height:auto !important;
+
+    margin:0 !important;
+    padding:7px 3px !important;
+
+    background:#1c2b41;
+
+    border-radius:6px !important;
+
+    font-size:13px !important;
+    font-weight:bold;
+
+    text-align:center;
+
+    white-space:normal !important;
+    overflow-wrap:anywhere;
+
+    color:#e2e8f0;
+}
+
+/* ENCABEZADO DE PARTIDOS */
+
+body.pagina-tabla #tabla .fila.header{
+
+    position:static !important;
+
+    background:#20314a;
+
+    border:1px solid #4a5568;
+
+    padding:4px !important;
+    margin-bottom:10px !important;
+}
+
+body.pagina-tabla #tabla .header > .celda{
+
+    min-height:105px !important;
+
+    align-self:stretch;
+
+    background:#101c2f;
+
+    color:#f5c451;
+}
+
+body.pagina-tabla #tabla .partido-header{
+
+    display:flex !important;
+    flex-direction:column !important;
+
+    align-items:center !important;
+    justify-content:center !important;
+
+    gap:4px !important;
+}
+
+body.pagina-tabla #tabla .logo-equipo{
+
+    width:26px !important;
+    height:26px !important;
+
+    object-fit:contain;
+}
+
+body.pagina-tabla #tabla .resultado-header{
+    font-size:14px !important;
+    font-weight:800;
+    color:#f5c451;
+}
+
+/* JUGADORES */
+
+body.pagina-tabla #tabla .fila > .jugador{
+
+    justify-content:flex-start !important;
+
+    text-align:left !important;
+
+    padding-left:8px !important;
+
+    overflow-wrap:anywhere;
+}
+
+body.pagina-tabla #tabla .header > .jugador{
+    justify-content:center !important;
+}
+
+/* PUNTOS */
+
+body.pagina-tabla #tabla .fila > .puntos{
+
+    color:#f5c451;
+
+    font-size:16px !important;
+
+    background:#101c2f;
+
+    font-weight:900;
+}
+
+/* ==========================================
+   COLORES DE PRONÓSTICOS
+   ========================================== */
+
+body.pagina-tabla #tabla .fila .celda.verde{
+
+    background:#16803d !important;
+    color:#ffffff !important;
+}
+
+body.pagina-tabla #tabla .fila .celda.amarillo{
+
+    background:#facc15 !important;
+    color:#422006 !important;
+}
+
+body.pagina-tabla #tabla .fila .celda.rojo{
+
+    background:#9f2936 !important;
+    color:#ffffff !important;
+}
+
+body.pagina-tabla #tabla .fila .celda.gris{
+
+    background:#26364b !important;
+    color:#94a3b8 !important;
+}
+
+/* ==========================================
+   PRIMER Y SEGUNDO LUGAR
+   ========================================== */
+
+body.pagina-tabla #tabla .fila.top1{
+
+    background:linear-gradient(
+        90deg,
+        #3b301b,
+        #1b293d
+    ) !important;
+
+    border:1px solid #b99443;
+
+    box-shadow:0 0 12px rgba(245,196,81,.12);
+}
+
+body.pagina-tabla #tabla .fila.top2{
+
+    background:linear-gradient(
+        90deg,
+        #303d50,
+        #1b293d
+    ) !important;
+
+    border:1px solid #718096;
+}
+
+/* Eliminar brillo anterior */
+
+body.pagina-tabla #tabla .fila.top1::before,
+body.pagina-tabla #tabla .fila.top1::after{
+    content:none !important;
+}
+
+/* MEDALLA Y NOMBRE DEL PRIMER LUGAR */
+
+body.pagina-tabla #tabla .fila.top1 .celda.posicion,
+body.pagina-tabla #tabla .fila.top1 .celda.jugador,
+body.pagina-tabla #tabla .fila.top1 .celda.puntos{
+
+    background:#45371e !important;
+
+    color:#f5c451 !important;
+}
+
+/* MEDALLA Y NOMBRE DEL SEGUNDO LUGAR */
+
+body.pagina-tabla #tabla .fila.top2 .celda.posicion,
+body.pagina-tabla #tabla .fila.top2 .celda.jugador,
+body.pagina-tabla #tabla .fila.top2 .celda.puntos{
+
+    background:#344258 !important;
+
+    color:#cbd5e1 !important;
+}
+
+body.pagina-tabla #tabla .posicion svg{
+    width:23px;
+    height:23px;
+}
+
+body.pagina-tabla #tabla .resultado-header svg{
+    width:16px;
+    height:16px;
+    color:#94a3b8;
+}
+
+/* BUSCADOR */
+
+body.pagina-tabla #tabla .fila.fila-oculta{
+    display:none !important;
+}
+
+/* MI POSICIÓN RESALTADA */
+
+body.pagina-tabla #tabla .fila.mi-posicion-activa{
+
+    outline:2px solid #22c55e !important;
+
+    outline-offset:-2px !important;
+
+    box-shadow:0 0 15px rgba(34,197,94,.5) !important;
+
+    animation:none !important;
+}
+
+/* ==========================================
+   CARGA Y MENSAJES
+   ========================================== */
+
+.tabla-estado{
+
+    padding:25px 15px;
+
+    text-align:center;
+
+    background:#152238;
+    border:1px solid #354661;
+
+    border-radius:15px;
+
+    color:#a8b6ca;
+
+    line-height:1.6;
+
+    margin-bottom:15px;
+}
+
+.tabla-estado svg{
+
+    display:block;
+
+    width:30px;
+    height:30px;
+
+    margin:0 auto 12px;
+
+    color:#f5c451;
+}
+
+.tabla-estado.cargando svg{
+    animation:girarTabla 1s linear infinite;
+}
+
+.tabla-estado button{
+
+    margin-top:12px;
+
+    padding:10px 18px;
+
+    background:transparent;
+
+    color:#f5c451;
+
+    border:1px solid #f5c451;
+    border-radius:10px;
+
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.tabla-estado[hidden]{
+    display:none !important;
+}
+
+body.pagina-tabla #tabla > :not(.fila){
+
+    background:#152238 !important;
+
+    border:1px solid #354661;
+
+    border-radius:15px;
+
+    padding:25px 15px !important;
+
+    color:#cbd5e1 !important;
+
+    font-size:15px !important;
+
+    line-height:1.6;
+
+    text-align:center;
+}
+
+body.pagina-tabla #tabla > :not(.fila) > svg{
+    display:block;
+    margin:0 auto 12px;
+    color:#f5c451;
+    width:34px;
+    height:34px;
+}
+
+@keyframes girarTabla{
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+/* ==========================================
+   PIE DE PÁGINA
+   ========================================== */
+
+.tabla-footer{
+
+    text-align:center;
+
+    margin-top:30px;
+
+    padding:20px 0;
+
+    border-top:1px solid #26364d;
+
+    color:#94a3b8;
+
+    font-size:13px;
+}
+
+/* ==========================================
+   DISEÑO PARA CELULAR
+   ========================================== */
+
+@media(max-width:768px){
+
+    .tabla-contenedor{
+        padding:12px 7px;
+    }
+
+    .tabla-encabezado{
+        padding:0 5px;
+    }
+
+    .tabla-marca img{
+        width:42px;
+        height:42px;
+    }
+
+    .tabla-marca span{
+        font-size:13px;
+    }
+
+    .tabla-volver{
+        padding:10px 12px;
+        font-size:13px;
+    }
+
+    .tabla-presentacion{
+        padding:15px;
+        gap:12px;
+    }
+
+    .tabla-icono-principal{
+        width:49px;
+        height:49px;
+        border-radius:13px;
+    }
+
+    .tabla-icono-principal svg{
+        width:28px;
+        height:28px;
+    }
+
+    .tabla-presentacion p{
+        font-size:12px;
+    }
+
+    .tabla-controles{
+
+        grid-template-columns:
+            minmax(0,1fr) auto;
+
+        gap:8px;
+    }
+
+    .tabla-selector{
+        grid-column:1 / -1;
+    }
+
+    .tabla-buscador input{
+        font-size:13px;
+    }
+
+    .btn-mi-posicion{
+        padding:10px 12px;
+        font-size:12px;
+    }
+
+    .btn-mi-posicion svg{
+        width:17px;
+        height:17px;
+    }
+
+    .tabla-leyenda{
+        gap:8px 12px;
+        padding:10px 5px;
+    }
+
+    .leyenda-item{
+        font-size:10px;
+    }
+
+    /* TABLA COMPACTA */
+
+    body.pagina-tabla #tabla .fila{
+
+        grid-template-columns:
+            26px
+            minmax(58px,1.4fr)
+            repeat(var(--partidos,9),minmax(0,1fr))
+            29px !important;
+
+        gap:2px !important;
+        padding:3px !important;
+    }
+
+    body.pagina-tabla #tabla .fila > .celda{
+
+        padding:5px 1px !important;
+
+        font-size:10px !important;
+
+        min-height:29px;
+
+        border-radius:5px !important;
+    }
+
+    body.pagina-tabla #tabla .fila > .jugador{
+
+        padding-left:3px !important;
+
+        font-size:10px !important;
+    }
+
+    body.pagina-tabla #tabla .fila > .puntos{
+        font-size:12px !important;
+    }
+
+    body.pagina-tabla #tabla .header > .celda{
+        min-height:70px !important;
+    }
+
+    body.pagina-tabla #tabla .partido-header{
+        gap:3px !important;
+    }
+
+    body.pagina-tabla #tabla .logo-equipo{
+
+        width:16px !important;
+        height:16px !important;
+    }
+
+    body.pagina-tabla #tabla .resultado-header{
+
+        font-size:9px !important;
+
+        line-height:1.2 !important;
+    }
+
+    body.pagina-tabla #tabla .nombre-equipo{
+        display:none !important;
+    }
+
+    body.pagina-tabla #tabla .posicion svg{
+
+        width:16px;
+        height:16px;
+    }
+
+    body.pagina-tabla #tabla .resultado-header svg{
+
+        width:12px;
+        height:12px;
+    }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+
+    .tabla-estado.cargando svg{
+        animation:none;
+    }
+
+    .tabla-volver,
+    .btn-mi-posicion{
+        transition:none;
+    }
+
+}
+
+</style>
+
 </head>
 
-<body>
+<body class="pagina-tabla">
 
-  <div style="text-align:left; margin:10px;">
-    <button style="
-      background:#1e293b;
-      color:white;
-      padding:8px 12px;
-      border-radius:8px;
-    " onclick="window.location.href='index.html'">
-      ⬅️ Volver
-    </button>
-  </div>
+<main class="tabla-contenedor">
 
-  <h1>🏆 Tabla General</h1>
+    <!-- ENCABEZADO -->
 
-  <select id="jornadaSelect"></select>
+    <header class="tabla-encabezado">
 
-  <div style="
-    max-width:700px;
-    margin:15px auto;
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    justify-content:center;
-  ">
+        <div class="tabla-marca">
 
-    <input
-      id="buscarJugador"
-      type="text"
-      autocomplete="off"
-      placeholder="🔍 Buscar"
-      style="
-        padding:7px 10px;
-        border-radius:8px;
-        border:none;
-        width:140px;
-        font-size:13px;
-      "
-    >
+            <img src="/logo.png" alt="">
 
-    <button
-      type="button"
-      onclick="verMiPosicion()">
-      🎯 Ver mi posición
-    </button>
+            <span>QUINIELAS EL INGE</span>
 
-  </div>
+        </div>
 
-  <div id="tabla" class="tabla-scroll"></div>
+        <a href="/" class="tabla-volver">
 
+            <i data-lucide="arrow-left"></i>
 
-  <!-- =====================================================
-       MODAL PERSONALIZADO
-       ===================================================== -->
+            Inicio
 
-  <div id="modalPersonalizado" class="modal-personalizado">
+        </a>
 
-    <div class="modal-box">
+    </header>
 
-      <div id="modalIcono" class="modal-icono">
-        ⚠️
-      </div>
+    <!-- PRESENTACIÓN -->
 
-      <h2 id="modalTitulo">
-        Título
-      </h2>
+    <section class="tabla-presentacion">
 
-      <p id="modalMensaje">
-        Mensaje
-      </p>
+        <div class="tabla-icono-principal">
 
-      <div class="modal-botones">
+            <i data-lucide="trophy"></i>
+
+        </div>
+
+        <div>
+
+            <h1>Tabla General</h1>
+
+            <p>
+                Clasificación y resultados
+                de los participantes.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- CONTROLES -->
+
+    <div class="tabla-controles">
+
+        <div class="tabla-selector">
+
+            <i data-lucide="calendar-days"></i>
+
+            <select
+                id="jornadaSelect"
+                aria-label="Seleccionar semana"
+                disabled>
+            </select>
+
+            <i
+                data-lucide="chevron-down"
+                class="flecha-select">
+            </i>
+
+        </div>
+
+        <div class="tabla-buscador">
+
+            <i data-lucide="search"></i>
+
+            <input
+                id="buscarJugador"
+                type="text"
+                autocomplete="off"
+                aria-label="Buscar jugador"
+                placeholder="Buscar jugador"
+                disabled>
+
+        </div>
 
         <button
-          id="btnCancelar"
-          class="btn-modal cancelar"
-          type="button">
-          Cancelar
-        </button>
+            type="button"
+            id="btnMiPosicion"
+            class="btn-mi-posicion"
+            onclick="verMiPosicion()"
+            disabled>
 
-        <button
-          id="btnAceptar"
-          class="btn-modal aceptar"
-          type="button">
-          Aceptar
-        </button>
+            <i data-lucide="crosshair"></i>
 
-      </div>
+            Mi posición
+
+        </button>
 
     </div>
 
-  </div>
+    <!-- LEYENDA DE COLORES -->
 
+    <div class="tabla-leyenda">
 
-  <!-- =====================================================
-       TOAST
-       ===================================================== -->
+        <div class="leyenda-item">
 
-  <div id="toast" class="toast">
+            <span class="leyenda-color leyenda-exacto"></span>
+
+            Exacto · 2 pts
+
+        </div>
+
+        <div class="leyenda-item">
+
+            <span class="leyenda-color leyenda-acierto"></span>
+
+            Acierto · 1 pt
+
+        </div>
+
+        <div class="leyenda-item">
+
+            <span class="leyenda-color leyenda-error"></span>
+
+            Incorrecto · 0 pts
+
+        </div>
+
+        <div class="leyenda-item">
+
+            <span class="leyenda-color leyenda-pendiente"></span>
+
+            Pendiente
+
+        </div>
+
+    </div>
+
+    <!-- MENSAJE DE CARGA -->
+
+    <div
+        id="estadoTabla"
+        class="tabla-estado cargando"
+        role="status">
+
+        <i data-lucide="loader-circle"></i>
+
+        Cargando clasificación...
+
+    </div>
+
+    <!-- TABLA GENERAL -->
+
+    <div id="tabla" class="tabla-scroll"></div>
+
+    <footer class="tabla-footer">
+
+        Quinielas El Inge © 2026
+
+    </footer>
+
+</main>
+
+<!-- ==========================================
+     MODAL PERSONALIZADO
+     ========================================== -->
+
+<div id="modalPersonalizado" class="modal-personalizado">
+
+    <div class="modal-box">
+
+        <div id="modalIcono" class="modal-icono">
+            ⚠️
+        </div>
+
+        <h2 id="modalTitulo">
+            Título
+        </h2>
+
+        <p id="modalMensaje">
+            Mensaje
+        </p>
+
+        <div class="modal-botones">
+
+            <button
+                id="btnCancelar"
+                class="btn-modal cancelar"
+                type="button">
+
+                Cancelar
+
+            </button>
+
+            <button
+                id="btnAceptar"
+                class="btn-modal aceptar"
+                type="button">
+
+                Aceptar
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================================
+     TOAST
+     ========================================== -->
+
+<div id="toast" class="toast">
 
     <span id="toastIcono">
-      ✅
+        ✅
     </span>
 
     <span id="toastTexto"></span>
 
-  </div>
+</div>
 
+<!-- SCRIPTS -->
 
-  <!-- =====================================================
-       APP
-       ===================================================== -->
+<script src="app.js"></script>
 
-  <script src="app.js"></script>
-  <script src="ui.js"></script>
+<script src="ui.js"></script>
 
+<script>
 
-  <script>
+// Evitar ejecutar el inicio del index
+// dentro de esta página.
 
-    window.addEventListener("load", async function () {
+window.onload = null;
 
-      try {
+// ==========================================
+// ACTUALIZAR ICONOS
+// ==========================================
 
-        const params =
-          new URLSearchParams(window.location.search);
+function actualizarIconosTabla(){
 
-        const jornadaURL =
-          params.get("jornada");
+    if(window.lucide){
 
-
-        /*
-         * Cargar las jornadas
-         */
-        await cargarJornadas();
-
-
-        /*
-         * Si viene una jornada en la URL,
-         * seleccionarla.
-         */
-        if (jornadaURL) {
-
-          const select =
-            document.getElementById("jornadaSelect");
-
-          if (select) {
-            select.value = jornadaURL;
-          }
-
-        }
-
-
-        /*
-         * Obtener jornada seleccionada
-         */
-        const select =
-          document.getElementById("jornadaSelect");
-
-        if (!select) {
-          console.error(
-            "No existe #jornadaSelect"
-          );
-          return;
-        }
-
-
-        const jornada =
-          select.value;
-
-
-        /*
-         * Cargar tabla
-         */
-        if (jornada) {
-
-          await verTablaCompleta(jornada);
-
-        }
-
-
-        /*
-         * Cambiar jornada
-         */
-        select.addEventListener(
-          "change",
-          function () {
-
-            const nuevaJornada =
-              this.value;
-
-            if (nuevaJornada) {
-
-              verTablaCompleta(
-                nuevaJornada
-              );
-
-            }
-
-          }
-        );
-
-
-      } catch (error) {
-
-        console.error(
-          "Error cargando tabla:",
-          error
-        );
-
-      }
-
-    });
-
-
-    /*
-     * =====================================================
-     * RESUMEN DE PARTIDOS
-     * =====================================================
-     */
-
-    async function cargarResumenPartidos(jornada) {
-
-      try {
-
-        const res =
-          await fetch(
-            `/partidos?jornada=${jornada}`
-          );
-
-        const partidos =
-          await res.json();
-
-
-        const cont =
-          document.getElementById(
-            "partidosResumen"
-          );
-
-
-        if (!cont) {
-          return;
-        }
-
-
-        let html = `
-          <div style="
-            display:flex;
-            gap:10px;
-            overflow-x:auto;
-            padding:10px;
-          ">
-        `;
-
-
-        partidos.forEach(function (p) {
-
-          const marcador =
-            (
-              p.goles_local != null &&
-              p.goles_visitante != null
-            )
-              ? `${p.goles_local}-${p.goles_visitante}`
-              : "⏳";
-
-
-          html += `
-            <div style="
-              min-width:120px;
-              flex:0 0 auto;
-              background:#1e293b;
-              padding:8px;
-              border-radius:10px;
-              text-align:center;
-              font-size:12px;
-            ">
-
-              <div>
-                ${p.local}
-              </div>
-
-              <div style="
-                font-weight:bold;
-              ">
-                ${marcador}
-              </div>
-
-              <div>
-                ${p.visitante}
-              </div>
-
-            </div>
-          `;
-
-        });
-
-
-        html += `
-          </div>
-        `;
-
-
-        cont.innerHTML =
-          html;
-
-
-      } catch (error) {
-
-        console.error(
-          "Error cargando resumen:",
-          error
-        );
-
-      }
+        lucide.createIcons();
 
     }
 
-  </script>
+}
+
+// ==========================================
+// ACTUALIZAR MEDALLAS Y ESTADOS
+// ==========================================
+
+function decorarTabla(){
+
+    document.querySelectorAll(
+        "#tabla .fila.top1 .posicion"
+    ).forEach(celda => {
+
+        celda.innerHTML =
+            '<i data-lucide="medal"></i>';
+
+        celda.title = "Primer lugar";
+
+        celda.setAttribute(
+            "aria-label",
+            "Primer lugar"
+        );
+
+    });
+
+    document.querySelectorAll(
+        "#tabla .fila.top2 .posicion"
+    ).forEach(celda => {
+
+        celda.innerHTML =
+            '<i data-lucide="medal"></i>';
+
+        celda.title = "Segundo lugar";
+
+        celda.setAttribute(
+            "aria-label",
+            "Segundo lugar"
+        );
+
+    });
+
+    document.querySelectorAll(
+        "#tabla .resultado-header"
+    ).forEach(celda => {
+
+        if(celda.textContent.trim() === "⏳"){
+
+            celda.innerHTML =
+                '<i data-lucide="clock"></i>';
+
+            celda.title = "Resultado pendiente";
+
+        }
+
+    });
+
+    // Icono cuando aún no comienza
+    // la clasificación de la jornada.
+
+    const mensaje = document.querySelector(
+        "#tabla > :not(.fila)"
+    );
+
+    if(mensaje && mensaje.textContent.includes("🏆")){
+
+        const texto = mensaje.textContent
+            .replace("🏆","")
+            .trim();
+
+        mensaje.textContent = texto;
+
+        const icono = document.createElement("i");
+
+        icono.setAttribute(
+            "data-lucide",
+            "trophy"
+        );
+
+        mensaje.prepend(icono);
+
+    }
+
+    actualizarIconosTabla();
+
+}
+
+// ==========================================
+// ESTADO DE CONTROLES
+// ==========================================
+
+function bloquearControlesTabla(bloquear){
+
+    document.getElementById(
+        "jornadaSelect"
+    ).disabled = bloquear;
+
+    document.getElementById(
+        "buscarJugador"
+    ).disabled = bloquear;
+
+    document.getElementById(
+        "btnMiPosicion"
+    ).disabled = bloquear;
+
+}
+
+// ==========================================
+// MOSTRAR ERROR
+// ==========================================
+
+function mostrarErrorTabla(){
+
+    const estado = document.getElementById(
+        "estadoTabla"
+    );
+
+    estado.hidden = false;
+
+    estado.className = "tabla-estado";
+
+    estado.innerHTML = `
+        <i data-lucide="wifi-off"></i>
+
+        No fue posible cargar la clasificación.
+
+        <br>
+
+        <button
+            type="button"
+            onclick="reintentarTabla()">
+
+            Reintentar
+
+        </button>
+    `;
+
+    actualizarIconosTabla();
+
+}
+
+function reintentarTabla(){
+
+    const select = document.getElementById(
+        "jornadaSelect"
+    );
+
+    if(select.value){
+
+        cargarTablaSemana();
+
+    }else{
+
+        iniciarTabla();
+
+    }
+
+}
+
+// ==========================================
+// CARGAR TABLA DE LA SEMANA
+// ==========================================
+
+async function cargarTablaSemana(){
+
+    const select = document.getElementById(
+        "jornadaSelect"
+    );
+
+    const estado = document.getElementById(
+        "estadoTabla"
+    );
+
+    const tabla = document.getElementById(
+        "tabla"
+    );
+
+    bloquearControlesTabla(true);
+
+    tabla.innerHTML = "";
+
+    document.getElementById(
+        "buscarJugador"
+    ).value = "";
+
+    estado.hidden = false;
+
+    estado.className = "tabla-estado cargando";
+
+    estado.innerHTML = `
+        <i data-lucide="loader-circle"></i>
+        Cargando clasificación...
+    `;
+
+    actualizarIconosTabla();
+
+    try{
+
+        if(!select.value){
+
+            throw new Error("No hay jornada seleccionada");
+
+        }
+
+        await verTablaCompleta(select.value);
+
+        decorarTabla();
+
+        estado.hidden = true;
+
+    }catch(error){
+
+        console.error(
+            "Error cargando tabla:",
+            error
+        );
+
+        mostrarErrorTabla();
+
+    }finally{
+
+        bloquearControlesTabla(false);
+
+    }
+
+}
+
+// ==========================================
+// INICIAR PÁGINA
+// ==========================================
+
+async function iniciarTabla(){
+
+    bloquearControlesTabla(true);
+
+    try{
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const jornadaURL = params.get("jornada");
+
+        await cargarJornadas();
+
+        const select = document.getElementById(
+            "jornadaSelect"
+        );
+
+        if(!select.options.length){
+
+            throw new Error("No hay jornadas disponibles");
+
+        }
+
+        const jornadaValida = Array.from(
+            select.options
+        ).some(opcion => opcion.value === jornadaURL);
+
+        if(jornadaValida){
+
+            select.value = jornadaURL;
+
+        }else{
+
+            // Seleccionar la jornada actual.
+
+            try{
+
+                await obtenerJornadaActual();
+
+            }catch(error){
+
+                console.error(error);
+
+            }
+
+            if(!select.value){
+
+                select.selectedIndex = 0;
+
+            }
+
+        }
+
+        await cargarTablaSemana();
+
+    }catch(error){
+
+        console.error(error);
+
+        mostrarErrorTabla();
+
+        bloquearControlesTabla(false);
+
+    }
+
+}
+
+// ==========================================
+// CAMBIAR SEMANA
+// ==========================================
+
+document.getElementById(
+    "jornadaSelect"
+).addEventListener(
+    "change",
+    cargarTablaSemana
+);
+
+actualizarIconosTabla();
+
+iniciarTabla();
+
+</script>
 
 </body>
 </html>
