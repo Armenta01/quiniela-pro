@@ -915,3 +915,480 @@ select:focus-visible {
         padding: 10px;
     }
 }
+
+
+/* ==========================================
+   MIS QUINIELAS - DISEÑO PREMIUM
+   ========================================== */
+
+:root {
+    --fondo: #0b162d;
+    --tarjeta: #1a2940;
+    --tarjeta-secundaria: #111e32;
+    --dorado: #f5c451;
+    --dorado-hover: #e6b443;
+    --borde: #354661;
+    --texto-secundario: #a8b6ca;
+}
+
+body {
+    background: radial-gradient(
+        ellipse at top,
+        #1c304e 0%,
+        #0b162d 45%,
+        #080f1e 100%
+    );
+}
+
+/* ICONOS LUCIDE */
+
+.pagina-mis-quinielas svg.lucide {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke-width: 2;
+    vertical-align: middle;
+}
+
+/* BARRA SUPERIOR TIPO CÁPSULA */
+
+.navegacion-quinielas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 10px 14px;
+
+    background: rgba(7,14,28,.92);
+
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+
+.navegacion-quinielas .marca {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+
+    margin: 0;
+
+    font-family: 'Chakra Petch', Arial, sans-serif;
+    font-size: 17px;
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.btn-regresar {
+    border-radius: 999px;
+    padding: 8px 12px;
+    color: var(--dorado);
+}
+
+/* ENCABEZADO */
+
+.encabezado {
+    padding: 28px 8px 24px;
+}
+
+.icono-encabezado {
+    width: 62px;
+    height: 62px;
+
+    display: grid;
+    place-items: center;
+
+    margin: 0 auto 14px;
+
+    background: rgba(245,196,81,.08);
+    color: var(--dorado);
+
+    border: 1px solid rgba(245,196,81,.3);
+    border-radius: 18px;
+}
+
+.icono-encabezado svg.lucide {
+    width: 30px;
+    height: 30px;
+}
+
+.encabezado h1 {
+    font-size: 34px;
+    letter-spacing: -.8px;
+}
+
+/* TARJETAS */
+
+.panel-consulta,
+.panel-semanas,
+.tarjeta-resumen,
+.tarjeta-quiniela,
+.panel-sin-resultados {
+    background: linear-gradient(
+        145deg,
+        #1a2940,
+        #142137
+    );
+
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+
+    box-shadow: 0 6px 20px rgba(0,0,0,.16);
+}
+
+/* TÍTULOS CON ICONOS */
+
+.panel-consulta h2,
+.encabezado-resultados h2,
+.panel-semanas label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.panel-consulta h2 {
+    justify-content: center;
+}
+
+.panel-consulta h2 svg,
+.encabezado-resultados h2 svg,
+.panel-semanas label svg,
+.titulo-quiniela svg {
+    color: var(--dorado);
+}
+
+/* BOTONES */
+
+.opcion-consulta,
+.btn-consultar,
+.btn-ver-quiniela,
+.btn-nueva-consulta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.opcion-consulta.activa,
+.btn-consultar {
+    background: linear-gradient(
+        135deg,
+        #ffe08a,
+        #e6b443
+    );
+
+    color: #0b162d;
+
+    border-radius: 11px;
+}
+
+#valorConsulta {
+    background: #101a2c;
+    font-size: 16px;
+    border-radius: 12px;
+}
+
+#valorConsulta::placeholder {
+    color: #94a3b8;
+}
+
+/* SELECTOR DE SEMANA */
+
+#selectorSemana {
+    background: #101a2c;
+    font-size: 16px;
+}
+
+#mensajeSemana {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#mensajeSemana svg.lucide {
+    width: 14px;
+    height: 14px;
+}
+
+/* CONSULTA EXITOSA */
+
+.consulta-exitosa {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.consulta-exitosa svg.lucide {
+    width: 14px;
+    height: 14px;
+}
+
+/* TARJETAS DE ESTADÍSTICAS */
+
+.icono-resumen {
+    width: 42px;
+    height: 42px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 12px;
+    margin-bottom: 8px;
+}
+
+.icono-resumen.dorado {
+    background: rgba(245,196,81,.12);
+    color: #f5c451;
+}
+
+.icono-resumen.azul {
+    background: rgba(96,165,250,.12);
+    color: #93c5fd;
+}
+
+.icono-resumen svg.lucide {
+    width: 22px;
+    height: 22px;
+}
+
+.numero-resumen {
+    color: #ffffff;
+}
+
+/* INFORMACIÓN DE QUINIELAS */
+
+.partidos-registrados,
+.folio-quiniela,
+.label-puntuacion {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.folio-quiniela {
+    overflow-wrap: anywhere;
+}
+
+.folio-quiniela svg {
+    color: var(--dorado);
+}
+
+.semana-quiniela {
+    background: #101a2c;
+
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+
+    padding: 4px 10px;
+    color: #a8b6ca;
+}
+
+.estado-pago {
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.estado-pago svg.lucide {
+    width: 14px;
+    height: 14px;
+}
+
+/* PUNTUACIÓN */
+
+.label-puntuacion {
+    font-size: 13px;
+}
+
+.label-puntuacion svg {
+    color: var(--dorado);
+}
+
+.puntos-quiniela {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* RESUMEN DE ACIERTOS */
+
+.resumen-aciertos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.acierto-resumen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+
+    padding: 9px 3px;
+
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+
+    background: #101a2c;
+}
+
+.valor-acierto {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.acierto-resumen small {
+    font-size: 10px;
+    color: var(--texto-secundario);
+}
+
+.acierto-resumen.exacto {
+    color: #4ade80;
+}
+
+.acierto-resumen.tendencia {
+    color: #facc15;
+}
+
+.acierto-resumen.incorrecto {
+    color: #f87171;
+}
+
+.acierto-resumen.pendiente {
+    color: #94a3b8;
+}
+
+/* PARTIDOS Y ESCUDOS */
+
+.partido-quiniela {
+    background: #0e192b;
+    border-radius: 14px;
+}
+
+.equipo-quiniela img {
+    width: 46px;
+    height: 46px;
+}
+
+.marcador-pronosticado {
+    font-size: 18px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+.marcador-real {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    white-space: normal;
+    text-align: center;
+}
+
+.marcador-real svg.lucide {
+    width: 12px;
+    height: 12px;
+}
+
+.escudo-fallback svg.lucide {
+    width: 38px;
+    height: 38px;
+    color: #64748b;
+}
+
+/* SIN RESULTADOS */
+
+.icono-sin-resultados {
+    color: var(--dorado);
+}
+
+.icono-sin-resultados svg.lucide {
+    width: 44px;
+    height: 44px;
+}
+
+/* PIE DE PÁGINA */
+
+.marca-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* ANIMACIÓN DURANTE LA CONSULTA */
+
+.btn-consultar:disabled svg[data-lucide="loader-circle"],
+.btn-consultar:disabled svg.lucide-loader-circle {
+    animation: girar .8s linear infinite;
+}
+
+/* AJUSTES PARA CELULARES */
+
+@media (max-width: 600px) {
+
+    .navegacion-quinielas {
+        padding: 8px 10px;
+    }
+
+    .navegacion-quinielas .marca {
+        font-size: 13px;
+        letter-spacing: .2px;
+    }
+
+    .encabezado h1 {
+        font-size: 30px;
+    }
+
+    .panel-consulta {
+        padding: 18px 14px;
+    }
+
+    .equipo-quiniela img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .marcador-pronosticado {
+        font-size: 16px;
+    }
+
+    .marcador-real {
+        font-size: 10px;
+    }
+
+    .valor-acierto {
+        font-size: 16px;
+    }
+
+    .valor-acierto svg.lucide {
+        width: 15px;
+        height: 15px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .resumen-aciertos {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .btn-consultar:disabled svg.lucide-loader-circle {
+        animation: none;
+    }
+
+}

@@ -174,9 +174,13 @@ function establecerCarga(activa) {
 
     $("panelCarga").hidden = !activa;
 
-    btnConsultar.textContent = activa
-        ? "Consultando..."
-        : "🔍 Consultar mis quinielas";
+    ponerIcono(
+    btnConsultar,
+    activa ? "loader-circle" : "search",
+    activa ? "Consultando..." : "Consultar mis quinielas"
+);
+
+actualizarIconos();
 
 }
 
@@ -377,12 +381,10 @@ function mostrarSemana(jornada) {
     if (!semana) return;
 
     $("totalSemana").textContent = semana.total;
-
     $("totalHistorial").textContent = totalHistorial;
 
     const tituloHistorial = $("totalHistorial")
-        .parentElement
-        .querySelector(".titulo-resumen");
+        .parentElement.querySelector(".titulo-resumen");
 
     tituloHistorial.textContent = tipoConsulta === "folio"
         ? "Quinielas encontradas"
@@ -390,30 +392,41 @@ function mostrarSemana(jornada) {
 
     if (tipoConsulta === "folio") {
 
-        $("mensajeSemana").textContent =
-            "🎟️ Participación encontrada mediante folio.";
+        ponerIcono(
+            $("mensajeSemana"),
+            "ticket",
+            "Participación encontrada mediante folio."
+        );
 
     } else if (Number(jornada) === jornadaActual) {
 
-        $("mensajeSemana").textContent =
-            "📅 Estás consultando la semana en curso.";
+        ponerIcono(
+            $("mensajeSemana"),
+            "calendar-days",
+            "Estás consultando la semana en curso."
+        );
 
     } else if (
         Number(jornada) === Number(semanasDisponibles[0].jornada)
     ) {
 
-        $("mensajeSemana").textContent =
-            "📅 Estás consultando tu participación más reciente.";
+        ponerIcono(
+            $("mensajeSemana"),
+            "calendar-days",
+            "Estás consultando tu participación más reciente."
+        );
 
     } else {
 
-        $("mensajeSemana").textContent =
-            "📂 Estás consultando una semana anterior.";
+        ponerIcono(
+            $("mensajeSemana"),
+            "folder",
+            "Estás consultando una semana anterior."
+        );
 
     }
 
-    $("leyendaResultados").hidden =
-    !semana.quinielas.some(
+    $("leyendaResultados").hidden = !semana.quinielas.some(
         quiniela => quiniela.pronosticos_visibles
     );
 
@@ -429,19 +442,48 @@ function mostrarSemana(jornada) {
 
     }
 
+    actualizarIconos();
+
 }
 
 /* ==========================================
-   CREAR ELEMENTOS DE FORMA SEGURA
-========================================== */
+   ICONOS PROFESIONALES
+   ========================================== */
+
+function actualizarIconos() {
+
+    if (window.lucide) lucide.createIcons();
+
+}
+
+function ponerIcono(elemento, nombre, texto = "") {
+
+    const icono = document.createElement("i");
+
+    icono.setAttribute("data-lucide", nombre);
+    icono.setAttribute("aria-hidden", "true");
+
+    elemento.replaceChildren(icono);
+
+    if (texto !== "") {
+
+        elemento.appendChild(
+            document.createTextNode(" " + texto)
+        );
+
+    }
+
+}
+
+/* ==========================================
+   CREAR ELEMENTOS SEGUROS
+   ========================================== */
 
 function crearElemento(etiqueta, clase, texto) {
 
     const elemento = document.createElement(etiqueta);
 
-    if (clase) {
-        elemento.className = clase;
-    }
+    if (clase) elemento.className = clase;
 
     if (texto !== undefined) {
         elemento.textContent = texto;
@@ -451,10 +493,19 @@ function crearElemento(etiqueta, clase, texto) {
 
 }
 
+function crearConIcono(etiqueta, clase, icono, texto) {
+
+    const elemento = crearElemento(etiqueta, clase);
+
+    ponerIcono(elemento, icono, texto);
+
+    return elemento;
+
+}
+
 /* ==========================================
    CREAR TARJETA DE QUINIELA
-========================================== */
-
+   ========================================== */
 
 function crearTarjetaQuiniela(quiniela, jornada) {
 
@@ -468,12 +519,13 @@ function crearTarjetaQuiniela(quiniela, jornada) {
         "cabecera-quiniela"
     );
 
-    const titulo = crearElemento(
+    const titulo = crearConIcono(
         "div",
         "titulo-quiniela",
+        "ticket",
         tipoConsulta === "folio"
-            ? "🎟️ Quiniela registrada"
-            : `🎟️ Quiniela #${quiniela.numero}`
+            ? "Quiniela registrada"
+            : `Quiniela #${quiniela.numero}`
     );
 
     const semana = crearElemento(
@@ -490,51 +542,57 @@ function crearTarjetaQuiniela(quiniela, jornada) {
     );
 
     informacion.appendChild(
-        crearElemento(
+
+        crearConIcono(
             "p",
-            "",
-            `⚽ ${quiniela.partidos} partidos registrados`
+            "partidos-registrados",
+            "goal",
+            `${quiniela.partidos} partidos registrados`
         )
+
     );
 
-    // Estado de pago disponible mediante folio
+    /* ESTADO DE PAGO */
+
     if (quiniela.estado_pago) {
 
-        const pagado =
-            quiniela.estado_pago === "Pagado";
+        const pagado = quiniela.estado_pago === "Pagado";
 
-        const estado = crearElemento(
+        const estado = crearConIcono(
             "span",
             `estado-pago ${pagado ? "pagado" : "pendiente"}`,
-            pagado
-                ? "✓ Pagado"
-                : "⏳ Pago pendiente"
+            pagado ? "circle-check" : "clock",
+            pagado ? "Pagado" : "Pago pendiente"
         );
-
-        estado.style.marginTop = "10px";
 
         informacion.appendChild(estado);
 
     }
 
-    // Folio de participación
+    /* FOLIO */
+
     if (quiniela.folio) {
 
         informacion.appendChild(
-            crearElemento(
+
+            crearConIcono(
                 "p",
                 "folio-quiniela",
+                "hash",
                 `Folio: ${quiniela.folio}`
             )
+
         );
 
     }
 
-    // Botón para desplegar los pronósticos
-    const boton = crearElemento(
+    /* BOTÓN VER PRONÓSTICOS */
+
+    const boton = crearConIcono(
         "button",
         "btn-ver-quiniela",
-        "Ver pronósticos y resultados ▼"
+        "chevron-down",
+        "Ver pronósticos y resultados"
     );
 
     boton.type = "button";
@@ -548,59 +606,107 @@ function crearTarjetaQuiniela(quiniela, jornada) {
 
     detalle.hidden = true;
 
-    // Protección antes del cierre
+    /* PROTECCIÓN ANTES DEL CIERRE */
+
     if (!quiniela.pronosticos_visibles) {
 
         boton.disabled = true;
 
-        boton.textContent = quiniela.cerrada
-            ? "Pronósticos no disponibles"
-            : "🔒 Pronósticos disponibles al cierre";
-
-        tarjeta.append(
-            cabecera,
-            informacion,
-            boton
+        ponerIcono(
+            boton,
+            "lock",
+            quiniela.cerrada
+                ? "Pronósticos no disponibles"
+                : "Pronósticos disponibles al cierre"
         );
+
+        tarjeta.append(cabecera, informacion, boton);
 
         return tarjeta;
 
     }
 
-    // Puntuación acumulada
+    /* PUNTUACIÓN ACUMULADA */
+
     const puntuacion = crearElemento(
         "div",
         "puntuacion-quiniela"
     );
 
     puntuacion.append(
-        crearElemento(
+
+        crearConIcono(
             "span",
-            "",
-            "🏆 Puntuación acumulada"
+            "label-puntuacion",
+            "trophy",
+            "Puntuación acumulada"
         ),
+
         crearElemento(
             "span",
             "puntos-quiniela",
             `${quiniela.puntos ?? 0} pts`
         )
+
     );
 
     detalle.appendChild(puntuacion);
 
-    // Resumen de aciertos
+    /* RESUMEN DE ACIERTOS */
+
     const resumen = crearElemento(
         "div",
-        "",
-        `🟢 ${quiniela.exactos ?? 0}   🟡 ${quiniela.tendencias ?? 0}   🔴 ${quiniela.incorrectos ?? 0}   ⏳ ${quiniela.pendientes ?? 0}`
+        "resumen-aciertos"
     );
 
-    resumen.style.textAlign = "center";
-    resumen.style.marginBottom = "15px";
+    const aciertos = [
+
+        ["exacto", "circle-check", "Exactos",
+            quiniela.exactos ?? 0],
+
+        ["tendencia", "target", "Tendencia",
+            quiniela.tendencias ?? 0],
+
+        ["incorrecto", "circle-x", "Incorrectos",
+            quiniela.incorrectos ?? 0],
+
+        ["pendiente", "clock", "Pendientes",
+            quiniela.pendientes ?? 0]
+
+    ];
+
+    for (const [clase, icono, etiqueta, cantidad] of aciertos) {
+
+        const item = crearElemento(
+            "div",
+            `acierto-resumen ${clase}`
+        );
+
+        item.append(
+
+            crearConIcono(
+                "span",
+                "valor-acierto",
+                icono,
+                String(cantidad)
+            ),
+
+            crearElemento(
+                "small",
+                "",
+                etiqueta
+            )
+
+        );
+
+        resumen.appendChild(item);
+
+    }
 
     detalle.appendChild(resumen);
 
-    // Mostrar todos los partidos
+    /* PARTIDOS Y RESULTADOS */
+
     for (const partido of quiniela.pronosticos || []) {
 
         const fila = crearElemento(
@@ -608,12 +714,12 @@ function crearTarjetaQuiniela(quiniela, jornada) {
             "partido-quiniela"
         );
 
-        const equipoLocal = crearEquipoQuiniela(
+        const local = crearEquipoQuiniela(
             partido.local,
             partido.logo_local
         );
 
-        const equipoVisitante = crearEquipoQuiniela(
+        const visitante = crearEquipoQuiniela(
             partido.visitante,
             partido.logo_visitante
         );
@@ -644,13 +750,20 @@ function crearTarjetaQuiniela(quiniela, jornada) {
             partido.resultado_local != null &&
             partido.resultado_visitante != null;
 
-        const resultado = crearElemento(
-            "div",
-            "marcador-real",
-            tieneResultado
-                ? `Real: ${partido.resultado_local} - ${partido.resultado_visitante}`
-                : "⏳ Sin resultado"
-        );
+        const resultado = tieneResultado
+
+            ? crearElemento(
+                "div",
+                "marcador-real",
+                `Real: ${partido.resultado_local} - ${partido.resultado_visitante}`
+            )
+
+            : crearConIcono(
+                "div",
+                "marcador-real",
+                "clock",
+                "Sin resultado"
+            );
 
         const puntosPartido = crearElemento(
             "div",
@@ -667,18 +780,17 @@ function crearTarjetaQuiniela(quiniela, jornada) {
         );
 
         fila.append(
-            equipoLocal,
+            local,
             marcadores,
-            equipoVisitante
+            visitante
         );
-
-        fila.style.marginBottom = "10px";
 
         detalle.appendChild(fila);
 
     }
 
-    // Abrir y cerrar la quiniela
+    /* ABRIR Y CERRAR DETALLES */
+
     boton.addEventListener("click", () => {
 
         detalle.hidden = !detalle.hidden;
@@ -688,9 +800,15 @@ function crearTarjetaQuiniela(quiniela, jornada) {
             String(!detalle.hidden)
         );
 
-        boton.textContent = detalle.hidden
-            ? "Ver pronósticos y resultados ▼"
-            : "Ocultar pronósticos y resultados ▲";
+        ponerIcono(
+            boton,
+            detalle.hidden ? "chevron-down" : "chevron-up",
+            detalle.hidden
+                ? "Ver pronósticos y resultados"
+                : "Ocultar pronósticos y resultados"
+        );
+
+        actualizarIconos();
 
     });
 
@@ -705,6 +823,9 @@ function crearTarjetaQuiniela(quiniela, jornada) {
 
 }
 
+/* ==========================================
+   ESCUDOS DE LOS EQUIPOS
+   ========================================== */
 
 function crearEquipoQuiniela(nombre, logo) {
 
@@ -727,8 +848,7 @@ function crearEquipoQuiniela(nombre, logo) {
                 url.origin === window.location.origin
             ) {
 
-                const imagen =
-                    document.createElement("img");
+                const imagen = document.createElement("img");
 
                 imagen.src = url.href;
                 imagen.alt = `Escudo de ${nombre}`;
@@ -738,8 +858,16 @@ function crearEquipoQuiniela(nombre, logo) {
                 imagen.addEventListener("error", () => {
 
                     imagen.replaceWith(
-                        crearElemento("span", "", "⚽")
+
+                        crearConIcono(
+                            "span",
+                            "escudo-fallback",
+                            "shield"
+                        )
+
                     );
+
+                    actualizarIconos();
 
                 }, { once: true });
 
@@ -749,24 +877,25 @@ function crearEquipoQuiniela(nombre, logo) {
 
         } catch {
 
-            // Si la URL no es válida, mostrar solo el nombre.
+            // Si la URL no es válida, se muestra solo el nombre.
 
         }
 
     }
 
     equipo.appendChild(
+
         crearElemento(
             "span",
             "nombre-equipo",
             nombre
         )
+
     );
 
     return equipo;
 
 }
-
 
 /* ==========================================
    REALIZAR OTRA CONSULTA
