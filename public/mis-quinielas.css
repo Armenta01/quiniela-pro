@@ -1392,3 +1392,21 @@ body {
     }
 
 }
+
+/* LOGOTIPO EN LA CÁPSULA */
+
+.navegacion-quinielas .marca img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+
+    .navegacion-quinielas .marca img {
+        width: 34px;
+        height: 34px;
+    }
+
+}

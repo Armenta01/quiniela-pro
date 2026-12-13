@@ -15,6 +15,7 @@
 <link rel="icon" type="image/png" href="/logo.png">
 
 <script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&display=swap" rel="stylesheet">
 
 <style>
 
@@ -1001,6 +1002,147 @@ body.pagina-tabla #buscarJugador{
 
 }
 
+/* ==========================================
+   ENCABEZADO PREMIUM TIPO CÁPSULA
+   ========================================== */
+
+body.pagina-tabla .tabla-encabezado {
+
+    width: calc(100% - 12px);
+    max-width: 620px;
+
+    margin: 0 auto 18px;
+    padding: 8px 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    background: rgba(7,14,28,.94);
+
+    border: 1px solid #354661;
+    border-radius: 999px;
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    box-shadow:
+        0 10px 25px rgba(0,0,0,.35),
+        inset 0 1px 0 rgba(255,255,255,.06);
+
+}
+
+/* LOGOTIPO Y NOMBRE */
+
+body.pagina-tabla .tabla-marca {
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    min-width: 0;
+    gap: 8px;
+
+}
+
+body.pagina-tabla .tabla-marca img {
+
+    width: 42px;
+    height: 42px;
+
+    object-fit: contain;
+    flex-shrink: 0;
+
+}
+
+body.pagina-tabla .tabla-marca span {
+
+    font-family: 'Chakra Petch', Arial, sans-serif;
+
+    font-size: 18px;
+    font-style: italic;
+    font-weight: 700;
+
+    letter-spacing: .5px;
+    color: #f5c451;
+
+}
+
+/* BOTÓN DE INICIO */
+
+body.pagina-tabla .tabla-volver {
+
+    min-width: 0;
+    flex-shrink: 0;
+
+    padding: 9px 14px;
+
+    background: #1a2940;
+
+    border: 1px solid #354661;
+    border-radius: 999px;
+
+    font-size: 13px;
+    color: #f5c451;
+
+}
+
+body.pagina-tabla .tabla-volver svg {
+
+    width: 17px;
+    height: 17px;
+
+}
+
+/* CELULARES */
+
+@media (max-width: 768px) {
+
+    body.pagina-tabla .tabla-encabezado {
+
+        padding: 7px 10px;
+        gap: 8px;
+
+    }
+
+    body.pagina-tabla .tabla-marca img {
+
+        width: 34px;
+        height: 34px;
+
+    }
+
+    body.pagina-tabla .tabla-marca span {
+
+        font-size: 14px;
+        letter-spacing: .2px;
+
+    }
+
+    body.pagina-tabla .tabla-volver {
+
+        padding: 8px 10px;
+        font-size: 12px;
+
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    body.pagina-tabla .tabla-marca span {
+        font-size: 12px;
+    }
+
+    body.pagina-tabla .tabla-marca img {
+        width: 30px;
+        height: 30px;
+    }
+
+}
+
 </style>
 
 </head>
@@ -1013,21 +1155,23 @@ body.pagina-tabla #buscarJugador{
 
     <header class="tabla-encabezado">
 
-        <div class="tabla-marca">
+    <a href="/" class="tabla-volver">
 
-            <img src="/logo.png" alt="">
+        <i data-lucide="arrow-left"></i>
 
-            <span>QUINIELAS EL INGE</span>
+        <span>Inicio</span>
 
-        </div>
+    </a>
 
-        <a href="/" class="tabla-volver">
+    <div class="tabla-marca">
 
-            <i data-lucide="arrow-left"></i>
+        <img src="/logo2.png" alt="">
 
-            Inicio
+        <span>QUINIELAS EL INGE</span>
 
-        </a>
+    </div>
+
+</header>
 
     </header>
 
