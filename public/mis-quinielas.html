@@ -13,12 +13,98 @@
 
     <link rel="icon" type="image/png" href="/logo.png">
 
-    <link rel="stylesheet" href="/mis-quinielas.css">
-
+<link rel="stylesheet" href="/mis-quinielas.css?v=2">
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&display=swap"
           rel="stylesheet">
 
     <script src="https://unpkg.com/lucide@latest" defer></script>
+
+    <style>
+
+body.pagina-mis-quinielas .navegacion-quinielas {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    max-width: 620px;
+
+    margin: 0 auto 18px;
+    padding: 8px 14px;
+    gap: 10px;
+
+    background: rgba(7,14,28,.94);
+
+    border: 1px solid #354661;
+    border-radius: 999px;
+
+    box-shadow: 0 10px 25px rgba(0,0,0,.35);
+}
+
+body.pagina-mis-quinielas .navegacion-quinielas .marca {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+
+    min-width: 0;
+    margin: 0;
+
+    font-family: 'Chakra Petch', Arial, sans-serif;
+    font-style: italic;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: .5px;
+
+    color: #f5c451;
+}
+
+body.pagina-mis-quinielas .navegacion-quinielas .marca img {
+    width: 42px !important;
+    height: 42px !important;
+
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+body.pagina-mis-quinielas .navegacion-quinielas .btn-regresar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    flex-shrink: 0;
+
+    margin: 0;
+    padding: 9px 14px;
+
+    border-radius: 999px;
+    background: #1a2940;
+    color: #f5c451;
+}
+
+@media (max-width: 768px) {
+
+    body.pagina-mis-quinielas .navegacion-quinielas {
+        padding: 7px 10px;
+    }
+
+    body.pagina-mis-quinielas .navegacion-quinielas .marca {
+        font-size: 13px;
+        letter-spacing: .2px;
+    }
+
+    body.pagina-mis-quinielas .navegacion-quinielas .marca img {
+        width: 34px !important;
+        height: 34px !important;
+    }
+
+    body.pagina-mis-quinielas .navegacion-quinielas .btn-regresar {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+}
+
+</style>
 
 </head>
 
@@ -30,23 +116,23 @@
 
         <nav class="navegacion-quinielas">
 
-            <a href="/" class="btn-regresar">
+    <div class="marca">
 
-                <i data-lucide="arrow-left"></i>
+        <img src="/logo2.png" alt="">
 
-                <span>Inicio</span>
+        <span>QUINIELAS EL INGE</span>
 
-            </a>
+    </div>
 
-            <div class="marca">
+    <a href="/" class="btn-regresar">
 
-                <img src="/logo2.png" alt="">
+        <i data-lucide="arrow-left"></i>
 
-                <span>QUINIELAS EL INGE</span>
+        <span>Inicio</span>
 
-            </div>
+    </a>
 
-        </nav>
+</nav>
 
         <!-- ENCABEZADO -->
 
