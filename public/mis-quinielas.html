@@ -1,33 +1,61 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#101827">
+    <meta name="theme-color" content="#0b162d">
 
     <title>Mis quinielas | Quinielas El Inge</title>
 
+    <link rel="icon" type="image/png" href="/logo.png">
+
     <link rel="stylesheet" href="/mis-quinielas.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&display=swap"
+          rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
 </head>
 
-<body>
+<body class="pagina-mis-quinielas">
 
     <main class="contenedor-principal">
 
-        <!-- REGRESAR AL INICIO -->
-        <a href="/" class="btn-regresar">
-            ← Volver al inicio
-        </a>
+        <!-- BARRA SUPERIOR -->
 
-        <!-- ENCABEZADO -->
-        <header class="encabezado">
+        <nav class="navegacion-quinielas">
+
+            <a href="/" class="btn-regresar">
+
+                <i data-lucide="arrow-left"></i>
+
+                <span>Inicio</span>
+
+            </a>
 
             <div class="marca">
-                🏆 QUINIELAS EL INGE
+
+                <i data-lucide="trophy"></i>
+
+                <span>QUINIELAS EL INGE</span>
+
+            </div>
+
+        </nav>
+
+        <!-- ENCABEZADO -->
+
+        <header class="encabezado">
+
+            <div class="icono-encabezado">
+
+                <i data-lucide="clipboard-list"></i>
+
             </div>
 
             <h1>Mis quinielas</h1>
@@ -40,9 +68,16 @@
         </header>
 
         <!-- PANEL DE CONSULTA -->
+
         <section class="panel-consulta">
 
-            <h2>Encuentra tus quinielas</h2>
+            <h2>
+
+                <i data-lucide="search"></i>
+
+                Encuentra tus quinielas
+
+            </h2>
 
             <div class="selector-consulta">
 
@@ -52,7 +87,9 @@
                     class="opcion-consulta activa"
                     aria-pressed="true">
 
-                    📱 WhatsApp
+                    <i data-lucide="smartphone"></i>
+
+                    WhatsApp
 
                 </button>
 
@@ -62,7 +99,9 @@
                     class="opcion-consulta"
                     aria-pressed="false">
 
-                    🎟️ Folio único
+                    <i data-lucide="ticket"></i>
+
+                    Folio único
 
                 </button>
 
@@ -92,20 +131,25 @@
                     id="btnConsultar"
                     class="btn-consultar">
 
-                    🔍 Consultar mis quinielas
+                    <i data-lucide="search"></i>
+
+                    Consultar mis quinielas
 
                 </button>
 
             </form>
 
             <p class="texto-ayuda" id="textoAyuda">
+
                 Utiliza el número de WhatsApp con el que
                 registraste tus quinielas.
+
             </p>
 
         </section>
 
         <!-- MENSAJES DEL SISTEMA -->
+
         <div
             id="mensajeConsulta"
             class="mensaje-consulta"
@@ -115,6 +159,7 @@
         </div>
 
         <!-- ANIMACIÓN DE CARGA -->
+
         <section
             id="panelCarga"
             class="panel-carga"
@@ -128,23 +173,39 @@
         </section>
 
         <!-- RESULTADOS DE LA CONSULTA -->
+
         <section id="panelResultados" hidden>
 
             <div class="encabezado-resultados">
 
-                <h2>Mis participaciones</h2>
+                <h2>
+
+                    <i data-lucide="clipboard-list"></i>
+
+                    Mis participaciones
+
+                </h2>
 
                 <span class="consulta-exitosa">
-                    ✓ Consulta exitosa
+
+                    <i data-lucide="circle-check"></i>
+
+                    Consulta exitosa
+
                 </span>
 
             </div>
 
             <!-- SELECTOR DE SEMANAS -->
+
             <div class="panel-semanas">
 
                 <label for="selectorSemana">
-                    📅 Selecciona una semana
+
+                    <i data-lucide="calendar-days"></i>
+
+                    Selecciona una semana
+
                 </label>
 
                 <select id="selectorSemana"></select>
@@ -154,32 +215,53 @@
             </div>
 
             <!-- RESUMEN -->
+
             <div class="resumen-quinielas">
 
                 <article class="tarjeta-resumen">
 
+                    <div class="icono-resumen dorado">
+
+                        <i data-lucide="clipboard-list"></i>
+
+                    </div>
+
                     <span
                         id="totalSemana"
                         class="numero-resumen">
+
                         0
+
                     </span>
 
                     <span class="titulo-resumen">
+
                         Quinielas de la semana
+
                     </span>
 
                 </article>
 
                 <article class="tarjeta-resumen">
 
+                    <div class="icono-resumen azul">
+
+                        <i data-lucide="history"></i>
+
+                    </div>
+
                     <span
                         id="totalHistorial"
                         class="numero-resumen">
+
                         0
+
                     </span>
 
                     <span class="titulo-resumen">
+
                         Historial total
+
                     </span>
 
                 </article>
@@ -187,6 +269,7 @@
             </div>
 
             <!-- LEYENDA DE RESULTADOS -->
+
             <div
                 id="leyendaResultados"
                 class="leyenda-resultados"
@@ -214,7 +297,8 @@
 
             </div>
 
-            <!-- QUINIELAS DE LA SEMANA SELECCIONADA -->
+            <!-- QUINIELAS DE LA SEMANA -->
+
             <div id="listaQuinielas"
                  class="lista-quinielas">
             </div>
@@ -222,13 +306,16 @@
         </section>
 
         <!-- SIN PARTICIPACIONES -->
+
         <section
             id="panelSinResultados"
             class="panel-sin-resultados"
             hidden>
 
             <div class="icono-sin-resultados">
-                🎟️
+
+                <i data-lucide="ticket"></i>
+
             </div>
 
             <h2>No encontramos quinielas</h2>
@@ -243,6 +330,8 @@
                 id="btnNuevaConsulta"
                 class="btn-nueva-consulta">
 
+                <i data-lucide="refresh-cw"></i>
+
                 Realizar otra consulta
 
             </button>
@@ -250,14 +339,23 @@
         </section>
 
         <!-- PIE DE PÁGINA -->
+
         <footer class="pie-pagina">
 
-            <p>🏆 Quinielas El Inge</p>
+            <p class="marca-footer">
+
+                <i data-lucide="trophy"></i>
+
+                Quinielas El Inge
+
+            </p>
 
             <p>Tu pasión por el fútbol tiene premio.</p>
 
             <span>
+
                 © 2026 Quinielas El Inge
+
             </span>
 
         </footer>
@@ -265,6 +363,20 @@
     </main>
 
     <script src="/mis-quinielas.js" defer></script>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", () => {
+
+            if (window.lucide) {
+
+                lucide.createIcons();
+
+            }
+
+        });
+
+    </script>
 
 </body>
 </html>
