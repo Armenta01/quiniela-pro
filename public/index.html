@@ -173,27 +173,36 @@ body {
 
     border-radius: 10px !important;
 }
-
-/* BANNER COMPACTO */
+/* LOGOTIPO PRINCIPAL */
 
 #inicioBanner {
-    margin-top: 0 !important;
-    margin-bottom: 12px !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 8px !important;
+    margin-bottom: 16px !important;
 }
 
 #inicioBanner img {
-    width: 100% !important;
+    display: block;
+    width: 180px !important;
     height: auto !important;
-
-    border-radius: 16px !important;
-
     object-fit: contain;
-
-    box-shadow: 0 5px 20px rgba(0,0,0,.25);
+    margin: 0 auto;
+    filter: drop-shadow(0 5px 18px rgba(59,130,246,.30));
 }
 
-#inicioBanner img:hover {
-    transform: none !important;
+@media (max-width: 768px) {
+
+    #inicioBanner img {
+        width: 140px !important;
+    }
+
+    #inicioBanner {
+        margin-top: 5px !important;
+        margin-bottom: 12px !important;
+    }
+
 }
 
 /* SELECTOR DE SEMANA Y VER TABLA */
@@ -863,8 +872,8 @@ body {
 
 </div>
 
-<div class="banner" id="inicioBanner">
-    <img src="banner.jpg" alt="Quinielas El Inge">
+<div id="inicioBanner">
+    <img src="/logo2.png" alt="Quinielas El Inge">
 </div>
 
 <div id="menuLateral" class="menu-lateral">
