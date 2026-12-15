@@ -2097,7 +2097,7 @@ body h1{
             rgba(4, 12, 22, 0.45),
             rgba(4, 12, 22, 0.55)
         ),
-        url("estadio.jpg") center center / cover no-repeat;
+        url("estadio2.png") center center / cover no-repeat;
 
     display:flex;
     justify-content:center;
