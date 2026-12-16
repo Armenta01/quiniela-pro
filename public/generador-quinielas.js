@@ -286,6 +286,44 @@
 
     }
 
+    function dibujarVS(ctx, x, y, tam = 40) {
+
+    ctx.save();
+
+    ctx.font = 'italic 900 ' + tam + 'px "Arial Black", Arial, sans-serif';
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+
+    const dorado = ctx.createLinearGradient(
+        x, y - tam / 2,
+        x, y + tam / 2
+    );
+
+    dorado.addColorStop(0, "#fff4b0");
+    dorado.addColorStop(0.45, "#ffd54a");
+    dorado.addColorStop(1, "#c58a15");
+
+    ctx.shadowColor = "rgba(0,0,0,.65)";
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 3;
+
+    ctx.strokeStyle = "#07182e";
+    ctx.lineWidth = 5;
+
+    ctx.strokeText("VS", x, y);
+
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    ctx.fillStyle = dorado;
+    ctx.fillText("VS", x, y);
+
+    ctx.restore();
+
+}
+
     // ==========================================
     // DISEÑO ORIGINAL DE HISTORIAS 9:16
     // ==========================================
@@ -450,11 +488,11 @@
 
     ctx.save();
 
-    ctx.translate(W - 460, 22);
+    ctx.translate(W - (405 * 1.08), 22);
     ctx.scale(1.08, 1.08);
 
     ctx.beginPath();
-    ctx.roundRect(0, 0, 405, 148, 20);
+    ctx.roundRect(0, 0, 405, 148, [20, 0, 0, 20]);
     ctx.clip();
 
     // Extraer el diseño de la plantilla original
@@ -573,15 +611,9 @@
 
         // VS dorado
 
-        texto(
-            ctx,
-            "VS",
-            362,
-            centro,
-            80,
-            38,
-            "#ffda22"
-        );
+        // VS deportivo premium
+
+dibujarVS(ctx, 362, centro, 42);
 
         // Marcador visitante
 
@@ -767,7 +799,7 @@ let personaje;
               [fondo, logo, personaje] = await Promise.all([
     cargarImagen("/estadio2.png"),
     cargarImagen("/logo2.png"),
-    cargarImagen("/inge.PNG")
+    cargarImagen("/personaje.png")
 ]);  
 
             }
