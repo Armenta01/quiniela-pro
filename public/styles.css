@@ -7303,3 +7303,128 @@ body {
     }
 
 }
+
+/* ==========================================
+   CONTROLES LATERALES DE GOLES
+   QUINIELAS EL INGE
+========================================== */
+
+#partidos .partido-card .match.match-con-controles {
+    grid-template-columns:
+        40px minmax(0,1fr) 140px minmax(0,1fr) 40px;
+
+    gap: 8px;
+}
+
+#partidos .partido-card .match-con-controles .team {
+    box-sizing: border-box;
+    justify-self: center;
+}
+
+#partidos .partido-card .match-con-controles .score input {
+    box-sizing: border-box;
+    padding: 0;
+}
+
+#partidos .control-goles {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+
+/* BOTONES + Y - */
+
+#partidos .btn-ajuste-gol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+
+    margin: 0;
+    padding: 0;
+
+    box-sizing: border-box;
+
+    background: linear-gradient(
+        145deg,
+        #24354e,
+        #101b2d
+    ) !important;
+
+    color: #f5c451 !important;
+
+    border: 1px solid #40536f;
+    border-radius: 10px;
+
+    cursor: pointer;
+    touch-action: manipulation;
+
+    box-shadow: 0 4px 8px rgba(0,0,0,.25);
+
+    transition:
+        transform .15s ease,
+        box-shadow .2s ease,
+        border-color .2s ease;
+}
+
+#partidos .btn-ajuste-gol svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.8;
+}
+
+#partidos .btn-ajuste-gol:hover:not(:disabled) {
+    background: #354966 !important;
+    border-color: #f5c451;
+}
+
+#partidos .btn-ajuste-gol:active:not(:disabled) {
+    transform: scale(.88);
+    border-color: #f5c451;
+    box-shadow: 0 0 15px rgba(245,196,81,.45);
+}
+
+/* QUINIELA CERRADA */
+
+#partidos .btn-ajuste-gol:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* AJUSTES PARA CELULAR */
+
+@media (max-width: 600px) {
+
+    #partidos .partido-card .match.match-con-controles {
+        grid-template-columns:
+            34px minmax(0,1fr) 86px minmax(0,1fr) 34px !important;
+
+        gap: 4px !important;
+    }
+
+    #partidos .btn-ajuste-gol {
+        height: 34px;
+        border-radius: 8px;
+    }
+
+    #partidos .btn-ajuste-gol svg {
+        width: 16px;
+        height: 16px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    #partidos .partido-card .match-con-controles .team {
+        flex-direction: column !important;
+        gap: 3px !important;
+    }
+
+}

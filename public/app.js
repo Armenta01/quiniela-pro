@@ -265,6 +265,90 @@ function obtenerColorTextoEquipo(color) {
   return luminosidad > 150 ? "#000000" : "#FFFFFF";
 }
 
+// ==========================================
+// CONTROLES LATERALES DE GOLES
+// ==========================================
+
+function crearControlesMarcador(id, equipo) {
+
+    return `
+        <div class="control-goles">
+
+            <button
+                type="button"
+                class="btn-ajuste-gol"
+                aria-label="Aumentar goles del equipo ${equipo}"
+                aria-controls="${id}"
+                onclick="ajustarMarcador('${id}', 1)"
+                disabled>
+
+                <i data-lucide="plus"></i>
+
+            </button>
+
+            <button
+                type="button"
+                class="btn-ajuste-gol"
+                aria-label="Disminuir goles del equipo ${equipo}"
+                aria-controls="${id}"
+                onclick="ajustarMarcador('${id}', -1)"
+                disabled>
+
+                <i data-lucide="minus"></i>
+
+            </button>
+
+        </div>
+    `;
+}
+
+function ajustarMarcador(id, cambio) {
+
+    const input = document.getElementById(id);
+
+    if (
+        !input ||
+        input.disabled ||
+        quinielaCerrada ||
+        enviandoQuiniela ||
+        enviandoMultiples
+    ) return;
+
+    const actual = Number.parseInt(input.value, 10) || 0;
+
+    input.value = Math.max(0, Math.min(20, actual + cambio));
+
+    input.dispatchEvent(
+        new Event("input", { bubbles: true })
+    );
+
+    if (
+        input.animate &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+
+        const color =
+            input.style.getPropertyValue("--color-equipo").trim()
+            || "#f5c451";
+
+        input.animate([
+            {
+                boxShadow: "0 0 16px " + color,
+                transform: "scale(1.06)"
+            },
+            {
+                boxShadow: "0 5px 14px rgba(0,0,0,.28)",
+                transform: "scale(1)"
+            }
+        ], {
+            duration: 260,
+            easing: "ease-out"
+        });
+
+    }
+
+}
+
 
 // 🔥 PARTIDOS
 async function cargarPartidos() {
@@ -319,9 +403,11 @@ cont.innerHTML += `
         ${estado.texto}
     </div>
 
-      <div class="match">
+      <div class="match match-con-controles">
 
-        <div class="team left">
+    ${crearControlesMarcador("l" + p.id, "local")}
+
+    <div class="team left">
 
           <img src="${p.logo_local || ''}">
 
@@ -373,7 +459,9 @@ cont.innerHTML += `
             ${p.visitante}
           </div>
 
-        </div>
+       </div>
+
+        ${crearControlesMarcador("v" + p.id, "visitante")}
 
       </div>
 
@@ -1105,7 +1193,7 @@ if (estado && (
 
     // 🔥 Campos de marcadores
 
-    document.querySelectorAll(".score input").forEach(i => {
+    document.querySelectorAll(".score input, #partidos .btn-ajuste-gol").forEach(i => {
 
         i.disabled = bloqueado;
 
