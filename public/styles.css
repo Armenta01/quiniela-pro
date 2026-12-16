@@ -3626,8 +3626,9 @@ to{
 
 #partidos .partido-card .team img {
 
-    width: 76px;
-    height: 76px;
+    width: 88px;
+    height: 88px;
+    max-width: 100%;
 
     object-fit: contain;
 
