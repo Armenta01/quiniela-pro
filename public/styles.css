@@ -3866,8 +3866,9 @@ to{
 
     #partidos .partido-card .team img {
 
-        width: 62px;
-        height: 62px;
+        width: 88px;
+        height: 88px;
+        max-width: 100%;
 
     }
 
