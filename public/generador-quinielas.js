@@ -609,7 +609,7 @@ ctx.restore();
     // ==============================
 
     const inicio = 200;
-    const fin = H - 145;
+    const fin = H - 178;
 
     const altoFila = (fin - inicio) / 9;
 
@@ -712,52 +712,295 @@ dibujarVS(ctx, 362, centro, 42);
         altoPersonaje
     );
 
-    // ==============================
-    // REDES SOCIALES
-    // ==============================
+    // ==========================================
+// CONTACTOS - ESTILO DEPORTIVO PREMIUM
+// ==========================================
 
-    rect(
-        ctx,
-        25,
-        H - 132,
-        W - 50,
-        107,
-        20,
-        "rgba(7,24,46,.85)"
-    );
+ctx.save();
 
-    texto(
-        ctx,
-        "WHATSAPP: 453-133-6012 · 453-102-1052",
-        540,
-        H - 105,
-        1000,
-        27,
-        "#ffffff"
-    );
+const pieX = 25;
+const pieY = H - 164;
+const pieW = W - 50;
+const pieH = 146;
 
-    texto(
-        ctx,
-        "Instagram: quinielaselinge · Facebook: Quinielas el Inge",
-        540,
-        H - 73,
-        1000,
-        25,
-        "#ffffff"
-    );
+// FONDO PREMIUM
 
-    texto(
-        ctx,
-        "quinielasinge.com",
-        540,
-        H - 41,
-        1000,
-        29,
-        "#ffda22"
-    );
+const fondoPie = ctx.createLinearGradient(
+    pieX, pieY,
+    W - 25, H
+);
+
+fondoPie.addColorStop(0, "#152e50");
+fondoPie.addColorStop(1, "#061326");
+
+rect(
+    ctx,
+    pieX, pieY,
+    pieW, pieH,
+    16,
+    fondoPie
+);
+
+// DECORACIÓN DEPORTIVA
+
+ctx.save();
+
+ctx.beginPath();
+ctx.roundRect(pieX, pieY, pieW, pieH, 16);
+ctx.clip();
+
+ctx.fillStyle = "rgba(245,196,81,.08)";
+
+ctx.beginPath();
+ctx.moveTo(25, pieY + 25);
+ctx.lineTo(25, pieY + 110);
+ctx.lineTo(60, pieY + pieH);
+ctx.lineTo(180, pieY + pieH);
+ctx.closePath();
+ctx.fill();
+
+ctx.restore();
+
+// ==========================================
+// ICONO DE INTERNET
+// ==========================================
+
+ctx.save();
+
+ctx.translate(250, pieY + 42);
+
+ctx.strokeStyle = "#f5c451";
+ctx.lineWidth = 2.8;
+
+// Círculo exterior
+
+ctx.beginPath();
+ctx.arc(0, 0, 19, 0, Math.PI * 2);
+ctx.stroke();
+
+// Meridianos
+
+ctx.beginPath();
+ctx.ellipse(0, 0, 8, 19, 0, 0, Math.PI * 2);
+ctx.stroke();
+
+// Líneas horizontales
+
+ctx.beginPath();
+ctx.moveTo(-19, 0);
+ctx.lineTo(19, 0);
+
+ctx.moveTo(-15, -11);
+ctx.lineTo(15, -11);
+
+ctx.moveTo(-15, 11);
+ctx.lineTo(15, 11);
+
+ctx.stroke();
+
+ctx.restore();
+
+// ==========================================
+// PÁGINA WEB
+// ==========================================
+
+const doradoWeb = ctx.createLinearGradient(
+    0, pieY + 65,
+    0, pieY + 110
+);
+
+doradoWeb.addColorStop(0, "#fff2b0");
+doradoWeb.addColorStop(0.45, "#ffd54a");
+doradoWeb.addColorStop(1, "#c58a15");
+
+ctx.font = 'italic 900 36px "Arial Black", Arial, sans-serif';
+
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+ctx.fillStyle = doradoWeb;
+
+ctx.fillText(
+    "quinielasinge.com",
+    250,
+    pieY + 94,
+    410
+);
+
+// SEPARADOR VERTICAL
+
+ctx.fillStyle = "#40506a";
+
+ctx.fillRect(
+    490,
+    pieY + 20,
+    2,
+    pieH - 40
+);
+
+// ==========================================
+// FUNCIÓN PARA ICONOS SOCIALES
+// ==========================================
+
+function iconoSocial(x, y, color, tipo) {
+
+    ctx.save();
+
+    ctx.translate(x, y);
+
+    ctx.fillStyle = color;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (tipo === "whatsapp") {
+
+        // Burbuja de conversación
+
+        ctx.beginPath();
+        ctx.arc(0, -1, 10, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-8, 5);
+        ctx.lineTo(-11, 12);
+        ctx.lineTo(-3, 9);
+        ctx.stroke();
+
+        // Teléfono
+
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.lineTo(-5, -2);
+
+        ctx.quadraticCurveTo(
+            -3, 5,
+            4, 5
+        );
+
+        ctx.lineTo(6, 2);
+        ctx.lineTo(3, 0);
+        ctx.lineTo(1, 2);
+
+        ctx.quadraticCurveTo(
+            -2, 1,
+            -2, -2
+        );
+
+        ctx.stroke();
+
+    }
+
+    if (tipo === "instagram") {
+
+        ctx.beginPath();
+        ctx.roundRect(-10, -10, 20, 20, 5);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+
+        ctx.beginPath();
+        ctx.arc(6, -6, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+    }
+
+    if (tipo === "facebook") {
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 30px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText("f", 0, 2);
+
+    }
+
+    ctx.restore();
 
 }
 
+// ==========================================
+// WHATSAPP
+// ==========================================
+
+iconoSocial(
+    530,
+    pieY + 32,
+    "#25D366",
+    "whatsapp"
+);
+
+ctx.textAlign = "left";
+ctx.textBaseline = "middle";
+
+ctx.fillStyle = "#ffffff";
+ctx.font = "700 24px Arial";
+
+ctx.fillText(
+    "453-133-6012",
+    562,
+    pieY + 20
+);
+
+ctx.fillText(
+    "453-102-1052",
+    562,
+    pieY + 43
+);
+
+// ==========================================
+// INSTAGRAM
+// ==========================================
+
+iconoSocial(
+    530,
+    pieY + 79,
+    "#d83d84",
+    "instagram"
+);
+
+ctx.fillStyle = "#ffffff";
+ctx.font = "700 25px Arial";
+
+ctx.fillText(
+    "@quinielaselinge",
+    562,
+    pieY + 79
+);
+
+// ==========================================
+// FACEBOOK
+// ==========================================
+
+iconoSocial(
+    530,
+    pieY + 121,
+    "#1877F2",
+    "facebook"
+);
+
+ctx.fillStyle = "#ffffff";
+ctx.font = "700 25px Arial";
+
+ctx.fillText(
+    "Quinielas El Inge",
+    562,
+    pieY + 121
+);
+
+ctx.restore();
+
+}
     // ==========================================
     // GENERAR VISTA PREVIA
     // ==========================================
