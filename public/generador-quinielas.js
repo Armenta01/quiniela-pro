@@ -666,7 +666,7 @@
 
                 [fondo, logo] = await Promise.all([
 
-                    cargarImagen("/estadio-splash.webp"),
+                    cargarImagen("/estadio2.png"),
 
                     cargarImagen("/logo2.png")
 
