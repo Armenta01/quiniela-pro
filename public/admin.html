@@ -1882,6 +1882,249 @@ body:has(#modalPartido[open]) {
 
 }
 
+/* ==========================================
+   GENERADOR DE IMÁGENES
+   QUINIELAS EL INGE
+========================================== */
+
+#btnGeneradorQuiniela {
+    grid-column: 1 / -1;
+    flex-direction: row !important;
+    min-height: 70px !important;
+}
+
+#modalGeneradorQuiniela {
+    width: calc(100% - 24px);
+    max-width: 620px;
+
+    max-height: 90vh;
+    max-height: 90dvh;
+
+    margin: auto;
+    padding: 22px;
+
+    box-sizing: border-box;
+
+    background: #152238;
+    color: #e2e8f0;
+
+    border: 1px solid #40516b;
+    border-radius: 22px;
+
+    box-shadow: 0 25px 80px rgba(0,0,0,.5);
+
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#modalGeneradorQuiniela::backdrop {
+    background: rgba(4,10,23,.80);
+    backdrop-filter: blur(5px);
+}
+
+html:has(#modalGeneradorQuiniela[open]),
+body:has(#modalGeneradorQuiniela[open]) {
+    overflow: hidden;
+}
+
+/* BOTÓN CERRAR */
+
+#modalGeneradorQuiniela .generador-cerrar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    width: 36px;
+    height: 36px;
+
+    padding: 0;
+    margin: 0;
+
+    background: #24344d !important;
+    color: #cbd5e1 !important;
+
+    border: 1px solid #40516b;
+    border-radius: 10px;
+
+    cursor: pointer;
+}
+
+/* SEMANA Y TIPO */
+
+.generador-semana,
+.generador-tipo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    background: #1c2c44;
+    border: 1px solid #354661;
+    border-radius: 12px;
+
+    padding: 14px;
+    margin-bottom: 16px;
+}
+
+.generador-semana svg,
+.generador-tipo svg {
+    color: #f5c451;
+    flex-shrink: 0;
+}
+
+.generador-semana strong {
+    margin-left: auto;
+    color: #f5c451;
+}
+
+.generador-tipo small {
+    display: block;
+    margin-top: 5px;
+    color: #94a3b8;
+}
+
+/* FORMATOS */
+
+.generador-formatos {
+    border: none;
+    padding: 0;
+    margin: 0 0 20px;
+    min-width: 0;
+}
+
+.generador-formatos legend {
+    margin-bottom: 12px;
+    font-weight: 700;
+    color: #cbd5e1;
+}
+
+.generador-opcion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 14px;
+    margin-bottom: 8px;
+
+    background: #19283e;
+    border: 1px solid #354661;
+    border-radius: 12px;
+
+    cursor: pointer;
+}
+
+.generador-opcion:has(input:checked) {
+    border-color: #f5c451;
+    background: rgba(245,196,81,.08);
+}
+
+.generador-opcion input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #f5c451;
+}
+
+.generador-opcion svg {
+    color: #f5c451;
+    flex-shrink: 0;
+}
+
+.generador-opcion small {
+    display: block;
+    margin-top: 4px;
+    color: #94a3b8;
+}
+
+/* VISTA PREVIA */
+
+.generador-preview {
+    padding: 14px;
+    margin: 18px 0;
+
+    text-align: center;
+
+    background: #0b1628;
+    border: 1px dashed #40516b;
+    border-radius: 14px;
+}
+
+#estadoGeneradorQuiniela {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+#canvasGeneradorQuiniela {
+    display: block;
+    max-width: 100%;
+    max-height: 550px;
+    width: auto;
+    height: auto;
+
+    margin: 12px auto 0;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+#canvasGeneradorQuiniela[hidden] {
+    display: none !important;
+}
+
+/* ACCIONES */
+
+.generador-acciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 10px;
+}
+
+#modalGeneradorQuiniela .generador-acciones button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-width: 0;
+    margin: 0;
+    padding: 12px 8px;
+
+    border-radius: 12px;
+
+    background: #24354e !important;
+    color: #ffffff !important;
+
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#modalGeneradorQuiniela #btnDescargarImagenQuiniela {
+    background: linear-gradient(
+        135deg,
+        #ffe18a,
+        #dca83e
+    ) !important;
+
+    color: #101827 !important;
+}
+
+#modalGeneradorQuiniela button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+
+    #modalGeneradorQuiniela {
+        padding: 14px;
+    }
+
+    .generador-acciones {
+        grid-template-columns: 1fr;
+    }
+
+}
+
 </style>
 
 
@@ -2095,6 +2338,18 @@ body:has(#modalPartido[open]) {
     <i data-lucide="circle-plus"></i>
 
     <span>Crear Partido</span>
+
+</button>
+
+<button
+    type="button"
+    id="btnGeneradorQuiniela"
+    class="admin-accion admin-icono-dorado"
+    onclick="abrirGeneradorQuiniela()">
+
+    <i data-lucide="image-down"></i>
+
+    <span>Generar imagen de jornada</span>
 
 </button>
 
@@ -6341,6 +6596,172 @@ function volverPanelAdmin() {
         });
 
 </script>
+
+<!-- ==========================================
+     GENERADOR DE IMÁGENES DE QUINIELAS
+=========================================== -->
+
+<dialog
+    id="modalGeneradorQuiniela"
+    aria-labelledby="tituloGeneradorQuiniela">
+
+    <div class="modal-partido-header">
+
+        <div class="modal-partido-icono">
+            <i data-lucide="image-down"></i>
+        </div>
+
+        <div class="modal-partido-identidad">
+
+            <h2 id="tituloGeneradorQuiniela">
+                Generador de imágenes
+            </h2>
+
+            <small>Quinielas El Inge</small>
+
+        </div>
+
+        <button
+            type="button"
+            class="generador-cerrar"
+            aria-label="Cerrar generador"
+            onclick="cerrarGeneradorQuiniela()">
+
+            <i data-lucide="x"></i>
+
+        </button>
+
+    </div>
+
+    <!-- SEMANA -->
+
+    <div class="generador-semana">
+
+        <i data-lucide="calendar-days"></i>
+
+        <span>Semana seleccionada:</span>
+
+        <strong id="semanaGeneradorQuiniela">---</strong>
+
+    </div>
+
+    <!-- FORMATO -->
+
+    <fieldset class="generador-formatos">
+
+        <legend>Formato de imagen</legend>
+
+        <label class="generador-opcion">
+
+            <input
+                type="radio"
+                name="formatoGeneradorQuiniela"
+                value="9x16"
+                checked>
+
+            <i data-lucide="smartphone"></i>
+
+            <div>
+                <strong>Historias</strong>
+                <small>1080 × 1920 px (9:16)</small>
+            </div>
+
+        </label>
+
+        <label class="generador-opcion">
+
+            <input
+                type="radio"
+                name="formatoGeneradorQuiniela"
+                value="4x5">
+
+            <i data-lucide="rectangle-vertical"></i>
+
+            <div>
+                <strong>Publicaciones</strong>
+                <small>1080 × 1350 px (4:5)</small>
+            </div>
+
+        </label>
+
+        <label class="generador-opcion">
+
+            <input
+                type="radio"
+                name="formatoGeneradorQuiniela"
+                value="1x1">
+
+            <i data-lucide="square"></i>
+
+            <div>
+                <strong>Cuadrado</strong>
+                <small>1080 × 1080 px (1:1)</small>
+            </div>
+
+        </label>
+
+    </fieldset>
+
+    <!-- TIPO DE IMAGEN -->
+
+    <div class="generador-tipo">
+
+        <i data-lucide="clipboard-list"></i>
+
+        <div>
+
+            <strong>Quiniela para participar</strong>
+
+            <small>Marcadores vacíos</small>
+
+        </div>
+
+    </div>
+
+    <!-- VISTA PREVIA -->
+
+    <div class="generador-preview">
+
+        <p id="estadoGeneradorQuiniela" role="status">
+            Selecciona un formato para generar la imagen.
+        </p>
+
+        <canvas id="canvasGeneradorQuiniela" hidden></canvas>
+
+    </div>
+
+    <!-- ACCIONES -->
+
+    <div class="generador-acciones">
+
+        <button
+            type="button"
+            id="btnVistaPreviaQuiniela"
+            onclick="generarVistaPreviaQuiniela()">
+
+            <i data-lucide="image"></i>
+
+            Generar vista previa
+
+        </button>
+
+        <button
+            type="button"
+            id="btnDescargarImagenQuiniela"
+            onclick="descargarImagenQuiniela()"
+            disabled>
+
+            <i data-lucide="download"></i>
+
+            Descargar PNG
+
+        </button>
+
+    </div>
+
+</dialog>
+
+<script src="/generador-quinielas.js"></script>
 
 </body>
 </html>
