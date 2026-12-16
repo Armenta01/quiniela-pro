@@ -474,7 +474,7 @@ plataSemana.addColorStop(0.5, "#e2e8f0");
 plataSemana.addColorStop(1, "#8495ad");
 
 ctx.fillStyle = plataSemana;
-ctx.fillText("SEMANA", 365, 43);
+ctx.fillText("SEMANA", 265, 43);
 
 // NÚMERO DORADO
 
@@ -495,7 +495,7 @@ ctx.shadowColor = "rgba(0,0,0,.5)";
 ctx.shadowBlur = 12;
 ctx.shadowOffsetY = 4;
 
-ctx.fillText(semana, 365, 105);
+ctx.fillText(semana, 265, 105);
 
 ctx.restore();
 
