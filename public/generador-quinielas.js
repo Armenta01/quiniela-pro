@@ -383,192 +383,291 @@
     // ==========================================
 
     function pintarPublicacion(
-        ctx, fondo, plantilla, logo,
-        escudos, semana, cierre, precio
-    ) {
+    ctx,
+    fondo,
+    plantilla,
+    logo,
+    escudos,
+    semana,
+    cierre,
+    precio,
+    personaje
+) {
 
-        const W = ctx.canvas.width;
-        const H = ctx.canvas.height;
+    const W = ctx.canvas.width;
+    const H = ctx.canvas.height;
 
-        // Fondo de estadio.
+    // ==============================
+    // FONDO DEL ESTADIO
+    // ==============================
 
-        const escala = Math.max(
-            W / fondo.naturalWidth,
-            H / fondo.naturalHeight
-        );
+    const escala = Math.max(
+        W / fondo.naturalWidth,
+        H / fondo.naturalHeight
+    );
 
-        const w = fondo.naturalWidth * escala;
-        const h = fondo.naturalHeight * escala;
+    const w = fondo.naturalWidth * escala;
+    const h = fondo.naturalHeight * escala;
 
-        ctx.drawImage(
-            fondo,
-            (W - w) / 2,
-            (H - h) / 2,
-            w,
-            h
-        );
+    ctx.drawImage(
+        fondo,
+        (W - w) / 2,
+        (H - h) / 2,
+        w,
+        h
+    );
 
-        ctx.fillStyle = "rgba(3,15,35,.38)";
-        ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(3,15,35,.15)";
+    ctx.fillRect(0, 0, W, H);
 
-        // Encabezado.
+    // ==============================
+    // LOGO Y SEMANA
+    // ==============================
+
+    centrarImagen(
+        ctx,
+        logo,
+        30, 25,
+        115, 115
+    );
+
+    texto(
+        ctx,
+        "SEMANA " + semana,
+        365,
+        85,
+        390,
+        60,
+        "#ffdc25"
+    );
+
+    // ==============================
+    // COSTO Y CIERRE ORIGINAL
+    // ==============================
+
+    const sx = plantilla.naturalWidth / 941;
+    const sy = plantilla.naturalHeight / 1672;
+
+    ctx.save();
+
+    ctx.translate(W - 460, 22);
+    ctx.scale(1.08, 1.08);
+
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 405, 148, 20);
+    ctx.clip();
+
+    // Extraer el diseño de la plantilla original
+
+    ctx.drawImage(
+        plantilla,
+        536 * sx,
+        192 * sy,
+        405 * sx,
+        148 * sy,
+        0,
+        0,
+        405,
+        148
+    );
+
+    // Actualizar precio si cambia
+
+    if (precio !== 50) {
 
         rect(
-            ctx, 25, 25, 1030, 155, 24,
-            "rgba(5,20,42,.90)"
-        );
-
-        centrarImagen(
-            ctx, logo,
-            42, 40, 226, 92
-        );
-
-        texto(
-            ctx, "SEMANA " + semana,
-            520, 77, 470, 54,
-            "#f5c451"
+            ctx,
+            19, 11,
+            150, 74,
+            10,
+            "#061a36"
         );
 
         texto(
-            ctx, "$" + precio + " MXN",
-            887, 77, 260, 48,
-            "#ffdd36"
+            ctx,
+            "$" + precio,
+            94,
+            48,
+            145,
+            63,
+            "#ffdf00"
         );
 
-        texto(
-            ctx, "CIERRA: " + cierre,
-            650, 139, 770, 31,
-            "#ffffff"
-        );
+    }
 
-        // Distribución de partidos.
+    // Fecha de cierre automática
 
-        const inicio = 200;
-        const fin = H - 145;
-        const altoFila = (fin - inicio) / 9;
+    texto(
+        ctx,
+        cierre,
+        294,
+        114,
+        195,
+        19,
+        "#101827"
+    );
 
-        escudos.forEach((par, i) => {
+    ctx.restore();
 
-            const y = inicio + i * altoFila;
-            const centro = y + (altoFila - 7) / 2;
+    // ==============================
+    // DISTRIBUCIÓN DE PARTIDOS
+    // ==============================
 
-            rect(
-                ctx,
-                28, y,
-                665, altoFila - 7,
-                15,
-                "rgba(8,26,52,.86)"
-            );
+    const inicio = 200;
+    const fin = H - 145;
 
-            const tam = Math.min(88, altoFila - 15);
+    const altoFila = (fin - inicio) / 9;
 
-            centrarImagen(
-                ctx,
-                par[0],
-                113 - tam / 2,
-                centro - tam / 2,
-                tam, tam
-            );
+    // Cuadros de marcadores inclinados
 
-            centrarImagen(
-                ctx,
-                par[1],
-                610 - tam / 2,
-                centro - tam / 2,
-                tam, tam
-            );
-
-            // Marcadores vacíos.
-
-            rect(
-                ctx,
-                220, centro - 26,
-                91, 52,
-                12,
-                "#ffffff"
-            );
-
-            rect(
-                ctx,
-                413, centro - 26,
-                91, 52,
-                12,
-                "#ffffff"
-            );
-
-            texto(
-                ctx, "VS",
-                362, centro,
-                86, 36,
-                "#f5c451"
-            );
-
-        });
-
-        // Personaje tomado de la plantilla original.
-
-        const sx = plantilla.naturalWidth / 941;
-        const sy = plantilla.naturalHeight / 1672;
-
-        const ancho = 322;
-        const alto = ancho * 612 / 414;
-        const destY = fin - alto;
+    function cuadroMarcador(x, y) {
 
         ctx.save();
 
-        ctx.beginPath();
-        ctx.roundRect(727, destY, ancho, alto, 24);
-        ctx.clip();
+        ctx.translate(x, y);
 
-        ctx.drawImage(
-            plantilla,
-            527 * sx,
-            1060 * sy,
-            414 * sx,
-            612 * sy,
-            727,
-            destY,
-            ancho,
-            alto
+        ctx.transform(
+            1, 0,
+            -0.40, 1,
+            0, 0
+        );
+
+        rect(
+            ctx,
+            -44,
+            -26,
+            88,
+            52,
+            12,
+            "#ffffff"
         );
 
         ctx.restore();
 
-        // Datos de contacto.
-
-        rect(
-            ctx,
-            25, H - 132,
-            1030, 107,
-            20,
-            "#07182e"
-        );
-
-        texto(
-            ctx,
-            "WHATSAPP: 453-133-6012 · 453-102-1052",
-            540, H - 105,
-            1000, 27,
-            "#ffffff"
-        );
-
-        texto(
-            ctx,
-            "Instagram: quinielaselinge · Facebook: Quinielas el Inge",
-            540, H - 73,
-            1000, 25,
-            "#ffffff"
-        );
-
-        texto(
-            ctx,
-            "quinielasinge.com",
-            540, H - 41,
-            1000, 29,
-            "#f5c451"
-        );
-
     }
+
+    escudos.forEach((par, i) => {
+
+        const centro =
+            inicio + i * altoFila + altoFila / 2;
+
+        const tam = Math.min(
+            100,
+            altoFila - 10
+        );
+
+        // Escudo local
+
+        centrarImagen(
+            ctx,
+            par[0],
+            113 - tam / 2,
+            centro - tam / 2,
+            tam,
+            tam
+        );
+
+        // Marcador local
+
+        cuadroMarcador(265, centro);
+
+        // VS dorado
+
+        texto(
+            ctx,
+            "VS",
+            362,
+            centro,
+            80,
+            38,
+            "#ffda22"
+        );
+
+        // Marcador visitante
+
+        cuadroMarcador(459, centro);
+
+        // Escudo visitante
+
+        centrarImagen(
+            ctx,
+            par[1],
+            610 - tam / 2,
+            centro - tam / 2,
+            tam,
+            tam
+        );
+
+    });
+
+    // ==============================
+    // PERSONAJE SIN FONDO
+    // ==============================
+
+    const escalaPersonaje = Math.min(
+        350 / personaje.naturalWidth,
+        (fin - inicio) / personaje.naturalHeight
+    );
+
+    const anchoPersonaje =
+        personaje.naturalWidth * escalaPersonaje;
+
+    const altoPersonaje =
+        personaje.naturalHeight * escalaPersonaje;
+
+    ctx.drawImage(
+        personaje,
+        W - anchoPersonaje - 15,
+        fin - altoPersonaje,
+        anchoPersonaje,
+        altoPersonaje
+    );
+
+    // ==============================
+    // REDES SOCIALES
+    // ==============================
+
+    rect(
+        ctx,
+        25,
+        H - 132,
+        W - 50,
+        107,
+        20,
+        "rgba(7,24,46,.85)"
+    );
+
+    texto(
+        ctx,
+        "WHATSAPP: 453-133-6012 · 453-102-1052",
+        540,
+        H - 105,
+        1000,
+        27,
+        "#ffffff"
+    );
+
+    texto(
+        ctx,
+        "Instagram: quinielaselinge · Facebook: Quinielas el Inge",
+        540,
+        H - 73,
+        1000,
+        25,
+        "#ffffff"
+    );
+
+    texto(
+        ctx,
+        "quinielasinge.com",
+        540,
+        H - 41,
+        1000,
+        29,
+        "#ffda22"
+    );
+
+}
 
     // ==========================================
     // GENERAR VISTA PREVIA
@@ -660,17 +759,16 @@
             );
 
             let fondo;
-            let logo;
+let logo;
+let personaje;
 
             if (formato !== "9x16") {
 
-                [fondo, logo] = await Promise.all([
-
-                    cargarImagen("/estadio2.png"),
-
-                    cargarImagen("/logo2.png")
-
-                ]);
+              [fondo, logo, personaje] = await Promise.all([
+    cargarImagen("/estadio2.png"),
+    cargarImagen("/logo2.png"),
+    cargarImagen("/inge.PNG")
+]);  
 
             }
 
@@ -692,10 +790,7 @@
 
             } else {
 
-                pintarPublicacion(
-                    ctx, fondo, plantilla, logo,
-                    escudos, semana, cierre, precio
-                );
+                pintarPublicacion(ctx, fondo, plantilla, logo, escudos, semana, cierre, precio, personaje);
 
             }
 
