@@ -345,23 +345,117 @@
 
         // Número de semana.
 
-        texto(
-            ctx,
-            "SEMANA " + semana,
-            115, 62,
-            205, 35,
-            "#082344"
-        );
+     // ==============================
+// SEMANA DEPORTIVA PREMIUM
+// ==============================
+
+ctx.save();
+
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+
+// SEMANA EN PLATA METÁLICA
+
+ctx.font = 'italic 900 38px Impact, "Arial Black", sans-serif';
+
+const plataSemana = ctx.createLinearGradient(
+    0, 24,
+    0, 62
+);
+
+plataSemana.addColorStop(0, "#ffffff");
+plataSemana.addColorStop(0.5, "#e2e8f0");
+plataSemana.addColorStop(1, "#8495ad");
+
+ctx.fillStyle = plataSemana;
+
+ctx.fillText("SEMANA", 365, 43);
+
+// NÚMERO EN DORADO METÁLICO
+
+const doradoSemana = ctx.createLinearGradient(
+    0, 65,
+    0, 145
+);
+
+doradoSemana.addColorStop(0, "#fff4b0");
+doradoSemana.addColorStop(0.45, "#ffd54a");
+doradoSemana.addColorStop(1, "#c58a15");
+
+ctx.font = 'italic 900 95px "Arial Black", Arial, sans-serif';
+
+ctx.fillStyle = doradoSemana;
+
+ctx.shadowColor = "rgba(0,0,0,.5)";
+ctx.shadowBlur = 12;
+ctx.shadowOffsetY = 4;
+
+ctx.fillText(semana, 365, 105);
+
+ctx.restore();
 
         // Fecha de cierre.
 
-        texto(
-            ctx,
-            cierre,
-            830, 306,
-            205, 19,
-            "#101827"
-        );
+        // ==============================
+// CIERRE DE REGISTROS PREMIUM
+// ==============================
+
+const [diaCierre, horaCierre = ""] =
+    cierre.split(" · ");
+
+// Fondo gris metálico
+
+const grisCierre = ctx.createLinearGradient(
+    184, 0,
+    405, 148
+);
+
+grisCierre.addColorStop(0, "#e2e8f0");
+grisCierre.addColorStop(1, "#a8b4c4");
+
+ctx.fillStyle = grisCierre;
+
+ctx.fillRect(184, 0, 221, 148);
+
+// Encabezado
+
+texto(
+    ctx,
+    "CIERRE DE REGISTROS",
+    294, 26,
+    207, 17,
+    "#334155"
+);
+
+// Fecha
+
+texto(
+    ctx,
+    diaCierre,
+    294, 60,
+    200, 25,
+    "#08182e"
+);
+
+// Fondo de la hora
+
+rect(
+    ctx,
+    196, 83,
+    197, 50,
+    12,
+    "#08182e"
+);
+
+// Hora en dorado
+
+texto(
+    ctx,
+    horaCierre,
+    294, 108,
+    179, 31,
+    "#f5c451"
+);
 
         // El precio de $50 ya aparece en el boceto.
         // Si cambia, se actualiza automáticamente.
