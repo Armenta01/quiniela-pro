@@ -682,10 +682,11 @@ body {
 }
 
 /* ==========================================
-   BARRA FLOTANTE PREMIUM - ESTILO CÁPSULA
+   BARRA FLOTANTE - LIQUID GLASS EL INGE
    ========================================== */
 
 #inicioCabecera {
+
     position: sticky !important;
 
     top: 10px !important;
@@ -697,20 +698,53 @@ body {
     margin: 12px auto 18px !important;
     padding: 8px 14px !important;
 
-    background: rgba(7, 14, 28, .94) !important;
+    /* CRISTAL TRANSLÚCIDO */
 
-    border: 1px solid rgba(255,255,255,.12);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(214,233,255,.17),
+            rgba(145,181,229,.05) 43%,
+            rgba(8,18,33,.38)
+        ),
+        rgba(8,18,34,.28) !important;
+
+    /* EFECTO ÓPTICO */
+
+    backdrop-filter:
+        blur(7px)
+        saturate(165%)
+        brightness(1.12);
+
+    -webkit-backdrop-filter:
+        blur(7px)
+        saturate(165%)
+        brightness(1.12);
+
+    /* BORDES DE CRISTAL */
+
+    border: 1px solid rgba(196,219,255,.25);
+
+    border-top-color: rgba(255,255,255,.40);
+
     border-radius: 999px !important;
 
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    /* REFLEJOS Y PROFUNDIDAD */
 
     box-shadow:
-        0 10px 25px rgba(0,0,0,.45),
-        inset 0 1px 0 rgba(255,255,255,.06);
+
+        inset 0 1px 2px rgba(255,255,255,.35),
+
+        inset 0 -2px 4px rgba(140,190,255,.22),
+
+        inset 2px 0 5px rgba(255,255,255,.08),
+
+        0 8px 25px rgba(0,0,0,.30);
 
     z-index: 1200 !important;
+
 }
+
 
 /* BOTÓN DE MENÚ CIRCULAR */
 
