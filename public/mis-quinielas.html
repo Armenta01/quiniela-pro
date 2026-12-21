@@ -20,115 +20,243 @@
     <script src="https://unpkg.com/lucide@latest" defer></script>
 
     <style>
+/* ==========================================
+   MIS QUINIELAS - LIQUID GLASS DOBLE BURBUJA
+   ========================================== */
 
 body.pagina-mis-quinielas .navegacion-quinielas {
-    display: flex !important;
-    align-items: center;
-    justify-content: space-between;
 
-    width: 100%;
+    --alto-burbuja: 60px;
+
+    display: flex;
+    align-items: center;
+
+    width: calc(100% - 12px);
     max-width: 620px;
 
     margin: 0 auto 18px;
-    padding: 8px 14px;
-    gap: 10px;
+    padding: 0;
 
-    background: rgba(7,14,28,.94);
+    gap: 7px;
 
-    border: 1px solid #354661;
-    border-radius: 999px;
+    background: transparent;
 
-    box-shadow: 0 10px 25px rgba(0,0,0,.35);
+    border: none;
+
+    box-shadow: none;
+
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+
 }
 
-body.pagina-mis-quinielas .navegacion-quinielas .marca {
-    display: flex !important;
-    align-items: center;
-    gap: 8px;
+/* CRISTAL DE AMBAS BURBUJAS */
 
+body.pagina-mis-quinielas .navegacion-quinielas .marca,
+body.pagina-mis-quinielas .navegacion-quinielas .btn-regresar {
+
+    height: var(--alto-burbuja);
+
+    box-sizing: border-box;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.10),
+            rgba(145,181,229,.02) 43%,
+            rgba(8,18,33,.12)
+        ),
+        rgba(8,18,34,.08) !important;
+
+    backdrop-filter:
+        blur(4px)
+        saturate(180%)
+        brightness(1.15);
+
+    -webkit-backdrop-filter:
+        blur(4px)
+        saturate(180%)
+        brightness(1.15);
+
+    border: 1px solid rgba(196,219,255,.25);
+
+    border-top-color: rgba(255,255,255,.40);
+
+    border-radius: 999px;
+
+    box-shadow:
+
+        inset 0 1px 2px rgba(255,255,255,.35),
+
+        inset 0 -2px 4px rgba(140,190,255,.22),
+
+        inset 2px 0 5px rgba(255,255,255,.08),
+
+        0 8px 25px rgba(0,0,0,.30);
+
+}
+
+/* BURBUJA DEL LOGOTIPO Y TEXTO */
+
+body.pagina-mis-quinielas .navegacion-quinielas .marca {
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    flex: 1;
     min-width: 0;
+
     margin: 0;
 
+    gap: 8px;
+    padding: 0 14px;
+
     font-family: 'Chakra Petch', Arial, sans-serif;
-    font-style: italic;
+
     font-size: 18px;
+    font-style: italic;
     font-weight: 700;
+
     letter-spacing: .5px;
 
     color: #f5c451;
+
 }
 
+/* LOGOTIPO PEQUEÑO */
+
 body.pagina-mis-quinielas .navegacion-quinielas .marca img {
+
     width: 42px !important;
     height: 42px !important;
 
     object-fit: contain;
+
     flex-shrink: 0;
+
 }
 
+/* BOTÓN INICIO INDEPENDIENTE */
+
 body.pagina-mis-quinielas .navegacion-quinielas .btn-regresar {
+
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
 
     flex-shrink: 0;
 
     margin: 0;
-    padding: 9px 14px;
 
-    border-radius: 999px;
-    background: #1a2940;
+    gap: 8px;
+    padding: 0 16px;
+
     color: #f5c451;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition:
+        transform .25s ease,
+        border-color .25s ease;
+
 }
+
+body.pagina-mis-quinielas .btn-regresar svg {
+
+    width: 20px;
+    height: 20px;
+
+}
+
+body.pagina-mis-quinielas .navegacion-quinielas .btn-regresar:hover {
+
+    transform: translateY(-2px);
+
+    border-color: #f5c451;
+
+}
+
+body.pagina-mis-quinielas .navegacion-quinielas .btn-regresar:active {
+
+    transform: scale(.94);
+
+}
+
+/* CELULARES */
 
 @media (max-width: 768px) {
 
     body.pagina-mis-quinielas .navegacion-quinielas {
-        padding: 7px 10px;
+
+        --alto-burbuja: 48px;
+
     }
 
     body.pagina-mis-quinielas .navegacion-quinielas .marca {
-        font-size: 13px;
+
+        font-size: 14px;
+
         letter-spacing: .2px;
+
+        padding: 0 10px;
+
+        gap: 7px;
+
     }
 
     body.pagina-mis-quinielas .navegacion-quinielas .marca img {
+
         width: 34px !important;
         height: 34px !important;
+
     }
 
     body.pagina-mis-quinielas .navegacion-quinielas .btn-regresar {
-        padding: 8px 10px;
+
+        padding: 0 12px;
+
         font-size: 12px;
+
+    }
+
+    body.pagina-mis-quinielas .btn-regresar svg {
+
+        width: 17px;
+        height: 17px;
+
     }
 
 }
-/* ORDEN DEL ENCABEZADO */
 
-body.pagina-mis-quinielas .navegacion-quinielas {
-    flex-direction: row !important;
-    direction: ltr !important;
+/* CELULARES PEQUEÑOS */
+
+@media (max-width: 360px) {
+
+    body.pagina-mis-quinielas .navegacion-quinielas .marca {
+
+        font-size: 12px;
+
+    }
+
+    body.pagina-mis-quinielas .navegacion-quinielas .marca img {
+
+        width: 30px !important;
+        height: 30px !important;
+
+    }
+
+    body.pagina-mis-quinielas .navegacion-quinielas .btn-regresar {
+
+        padding: 0 10px;
+
+    }
+
 }
 
-body.pagina-mis-quinielas .navegacion-quinielas .marca {
-    order: 1 !important;
-    flex: 1;
-    flex-direction: row !important;
-    justify-content: flex-start !important;
-}
-
-body.pagina-mis-quinielas .navegacion-quinielas .marca img {
-    order: 1 !important;
-}
-
-body.pagina-mis-quinielas .navegacion-quinielas .marca span {
-    order: 2 !important;
-}
-
-body.pagina-mis-quinielas .navegacion-quinielas .btn-regresar {
-    order: 2 !important;
-    margin-left: auto !important;
-}
 </style>
 
 </head>
