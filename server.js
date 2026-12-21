@@ -10701,10 +10701,47 @@ app.get('/estadisticas', async (req, res) => {
       FROM users
     `);
 
-    const quinielas = await pool.query(`
-      SELECT COUNT(*) total
-      FROM predicciones
-    `);
+   // ==========================================
+// QUINIELAS Y PRONÓSTICOS
+// ==========================================
+
+const quinielas = await pool.query(`
+    SELECT
+
+        COUNT(DISTINCT (jornada, envio_id))
+        FILTER (
+            WHERE jornada > 0
+            AND envio_id IS NOT NULL
+            AND TRIM(envio_id) <> ''
+        ) AS total,
+
+        COUNT(*) AS pronosticos,
+
+        COUNT(*) FILTER (
+            WHERE jornada IS NULL
+            OR jornada <= 0
+            OR envio_id IS NULL
+            OR TRIM(envio_id) = ''
+        ) AS pronosticos_sin_identificador
+
+    FROM predicciones
+`);
+
+// ==========================================
+// SEMANAS Y PARTIDOS PROGRAMADOS
+// ==========================================
+
+const jornadas = await pool.query(`
+    SELECT
+
+        COUNT(DISTINCT jornada) AS semanas,
+
+        COUNT(*) AS partidos
+
+    FROM partidos
+
+    WHERE jornada > 0
+`); 
 
     const campeones = await pool.query(`
       SELECT COUNT(*) total
@@ -10741,10 +10778,23 @@ const mejorRacha = await pool.query(`
   LIMIT 1
 `);
 
-    res.json({
-  usuarios: parseInt(usuarios.rows[0].total),
-  quinielas: parseInt(quinielas.rows[0].total),
-  campeones: parseInt(campeones.rows[0].total),
+res.json({
+
+  usuarios: Number(usuarios.rows[0].total),
+
+  quinielas: Number(quinielas.rows[0].total),
+
+  campeones: Number(campeones.rows[0].total),
+
+  semanas: Number(jornadas.rows[0].semanas),
+
+  partidos: Number(jornadas.rows[0].partidos),
+
+  pronosticos: Number(quinielas.rows[0].pronosticos),
+
+  pronosticosSinIdentificador:
+    Number(quinielas.rows[0].pronosticos_sin_identificador),
+    
 
   recordNombre: record.rows[0]?.nombre || "-",
   recordPuntos: record.rows[0]?.puntos || 0,
