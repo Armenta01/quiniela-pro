@@ -7696,11 +7696,15 @@ body {
 
     margin: 12px auto;
 
-    font-family: 'Chakra Petch', Arial, sans-serif;
+    font-family: "Arial Black", Arial, sans-serif;
 
-    font-size: 42px;
-    font-weight: 700;
-    font-style: normal;
+font-size: 42px;
+font-weight: 900;
+font-style: normal;
+
+letter-spacing: .5px;
+
+-webkit-text-stroke: .6px currentColor;
 
     font-variant-numeric: tabular-nums;
 
@@ -7756,6 +7760,7 @@ body {
 
 }
 
+
 .premio-premium-cantidad small {
 
     font-size: 15px;
@@ -7763,6 +7768,10 @@ body {
     font-weight: 700;
 
     color: #142033;
+
+    -webkit-text-stroke: 0;
+
+    letter-spacing: normal;
 
 }
 
