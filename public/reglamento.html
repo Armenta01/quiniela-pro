@@ -11,6 +11,9 @@
 
     <link rel="icon" type="image/png" href="/logo.png">
 
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&display=swap"
+      rel="stylesheet">
+
     <title>Reglamento Oficial | Quinielas El Inge</title>
 
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -44,63 +47,226 @@
             padding: 20px;
         }
 
-        /* NAVEGACIÓN */
+        /* ==========================================
+   NAVEGACIÓN LIQUID GLASS - DOS BURBUJAS
+   ========================================== */
 
-        .reglamento-nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
+.reglamento-nav {
 
-        .btn-volver {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 11px 15px;
-            border: 1px solid #40516b;
-            border-radius: 11px;
-            background: #1b2b45;
-            color: #f5c451;
-            font-size: 13px;
-            font-weight: 700;
-            text-decoration: none;
-            transition: .2s;
-        }
+    --alto-burbuja: 60px;
 
-        .btn-volver:hover {
-            background: #263b59;
-        }
+    display: flex;
+    align-items: center;
 
-        .btn-volver svg {
-            width: 18px;
-            height: 18px;
-        }
+    width: 100%;
+    max-width: 620px;
 
-        .reglamento-marca {
-            color: #f5c451;
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: .5px;
-            text-align: right;
-        }
+    margin: 0 auto 25px;
 
-        /* BANNER */
+    gap: 7px;
 
-        .reglamento-banner {
-            margin-bottom: 24px;
-        }
+}
 
-        .reglamento-banner img {
-            display: block;
-            width: 100%;
-            max-width: 850px;
-            height: auto;
-            margin: auto;
-            border-radius: 18px;
-            box-shadow: 0 15px 35px rgba(0,0,0,.30);
-        }
+/* EFECTO DE CRISTAL */
+
+.reglamento-nav .reglamento-marca,
+.reglamento-nav .btn-volver {
+
+    height: var(--alto-burbuja);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.10),
+            rgba(145,181,229,.02) 43%,
+            rgba(8,18,33,.12)
+        ),
+        rgba(8,18,34,.08);
+
+    backdrop-filter:
+        blur(4px)
+        saturate(180%)
+        brightness(1.15);
+
+    -webkit-backdrop-filter:
+        blur(4px)
+        saturate(180%)
+        brightness(1.15);
+
+    border: 1px solid rgba(196,219,255,.25);
+
+    border-top-color: rgba(255,255,255,.40);
+
+    border-radius: 999px;
+
+    box-shadow:
+        inset 0 1px 2px rgba(255,255,255,.35),
+        inset 0 -2px 4px rgba(140,190,255,.22),
+        inset 2px 0 5px rgba(255,255,255,.08),
+        0 8px 25px rgba(0,0,0,.30);
+
+}
+
+/* BURBUJA DEL LOGO Y TEXTO */
+
+.reglamento-nav .reglamento-marca {
+
+    display: flex;
+    align-items: center;
+
+    flex: 1;
+    min-width: 0;
+
+    gap: 8px;
+    padding: 0 14px;
+
+    font-family: 'Chakra Petch', Arial, sans-serif;
+
+    font-size: 18px;
+    font-weight: 700;
+    font-style: italic;
+
+    letter-spacing: .5px;
+
+    color: #f5c451;
+
+}
+
+/* LOGOTIPO */
+
+.reglamento-nav .reglamento-marca img {
+
+    width: 42px;
+    height: 42px;
+
+    object-fit: contain;
+
+    flex-shrink: 0;
+
+}
+
+/* BURBUJA INDEPENDIENTE DE INICIO */
+
+.reglamento-nav .btn-volver {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    gap: 8px;
+
+    padding: 0 16px;
+
+    color: #f5c451;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition:
+        transform .25s ease,
+        border-color .25s ease;
+
+}
+
+.reglamento-nav .btn-volver svg {
+
+    width: 19px;
+    height: 19px;
+
+    flex-shrink: 0;
+
+}
+
+.reglamento-nav .btn-volver:hover {
+
+    transform: translateY(-2px);
+
+    border-color: #f5c451;
+
+}
+
+.reglamento-nav .btn-volver:active {
+
+    transform: scale(.94);
+
+}
+
+/* CELULARES */
+
+@media (max-width: 768px) {
+
+    .reglamento-nav {
+
+        --alto-burbuja: 48px;
+
+    }
+
+    .reglamento-nav .reglamento-marca {
+
+        font-size: 14px;
+
+        letter-spacing: .2px;
+
+        padding: 0 10px;
+
+        gap: 7px;
+
+    }
+
+    .reglamento-nav .reglamento-marca img {
+
+        width: 34px;
+        height: 34px;
+
+    }
+
+    .reglamento-nav .btn-volver {
+
+        padding: 0 12px;
+
+        font-size: 12px;
+
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .reglamento-nav .reglamento-marca {
+
+        font-size: 12px;
+
+    }
+
+    .reglamento-nav .reglamento-marca img {
+
+        width: 30px;
+        height: 30px;
+
+    }
+
+    .reglamento-nav .btn-volver {
+
+        padding: 0 10px;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .reglamento-nav .btn-volver {
+
+        transition: none;
+
+    }
+
+}
 
         /* ENCABEZADO */
 
@@ -352,18 +518,6 @@
             margin-top: 25px;
         }
 
-        .reglamento-final .btn-volver {
-            background: linear-gradient(
-                135deg,
-                #ffe08a,
-                #f5c451,
-                #dca83e
-            );
-
-            color: #142038;
-            border-color: #ffe08a;
-        }
-
         footer {
             text-align: center;
             padding: 25px 0 10px;
@@ -427,14 +581,27 @@
 
 <main class="reglamento-container">
 
-    <!-- BANNER -->
+ <!-- NAVEGACIÓN LIQUID GLASS -->
 
-    <div class="reglamento-banner">
+<nav class="reglamento-nav" aria-label="Navegación principal">
 
-        <img src="/banner.jpg"
-             alt="Quinielas El Inge">
+    <div class="reglamento-marca">
+
+        <img src="/logo2.png" alt="">
+
+        <span>QUINIELAS EL INGE</span>
 
     </div>
+
+    <a href="/" class="btn-volver">
+
+        <i data-lucide="arrow-left"></i>
+
+        <span>Inicio</span>
+
+    </a>
+
+</nav>
 
     <!-- ENCABEZADO -->
 
@@ -799,15 +966,6 @@
             Consulta el horario de cierre de cada jornada
             antes de registrar tus quinielas.
         </div>
-
-    </div>
-
-    <div class="reglamento-final">
-
-        <a href="/" class="btn-volver">
-            <i data-lucide="arrow-left"></i>
-            Volver a la página principal
-        </a>
 
     </div>
 
