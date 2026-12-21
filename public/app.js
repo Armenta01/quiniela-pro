@@ -1552,70 +1552,111 @@ async function cargarBolsa(jornada) {
     const icono = nombre =>
         `<i data-lucide="${nombre}" class="icono-inline"></i>`;
 
-    // JORNADA TERMINADA
-
     if (bolsa.jornadaTerminada && bolsa.campeones.length > 0) {
 
-        const nombres = bolsa.campeones
-            .map(c => `
-                <div class="nombre-campeon">
-                    ${icono("crown")} ${c.nombre}
+    const cantidad = bolsa.campeones.length;
+
+    const formatoPremio = valor =>
+        Number(valor).toLocaleString("es-MX", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });
+
+    const nombres = bolsa.campeones.map(c => `
+
+        <div class="campeon-premium-card">
+
+            <div class="campeon-premium-icono">
+                ${icono("crown")}
+            </div>
+
+            <div class="campeon-premium-nombre">
+                ${escaparHTML(c.nombre)}
+            </div>
+
+            <div class="campeon-premium-etiqueta">
+                CAMPEÓN
+            </div>
+
+            ${c.puntos != null ? `
+                <div class="campeon-premium-puntos">
+                    ${escaparHTML(c.puntos)} puntos
                 </div>
-            `)
-            .join("<br>");
+            ` : ""}
 
-        const titulo = bolsa.campeones.length === 1
-            ? `${icono("trophy")} CAMPEÓN SEMANA ${jornada}`
-            : `${icono("trophy")} CAMPEONES SEMANA ${jornada}`;
+        </div>
 
-        let premios = "";
+    `).join("");
 
-        if (bolsa.segundoLugar === 0) {
+    const titulo = cantidad === 1
+        ? `${icono("trophy")} CAMPEÓN SEMANA ${escaparHTML(jornada)}`
+        : `${icono("trophy")} CAMPEONES SEMANA ${escaparHTML(jornada)}`;
 
-            premios = `
-                ${icono("wallet")} <strong>Premio ganado</strong>
-                <br>
-                <span class="premio-campeon">
-                    $${Math.round(bolsa.primerLugar)} MXN
-                </span>
-            `;
+    document.getElementById("bolsaInfo").innerHTML = `
 
-        } else {
+        <div class="bolsa-box">
 
-            premios = `
-                ${icono("medal")} 1er Lugar:
-                <strong>$${Math.round(bolsa.primerLugar)} MXN</strong>
-                <br>
-                ${icono("medal")} 2do Lugar:
-                <strong>$${Math.round(bolsa.segundoLugar)} MXN</strong>
-            `;
+            <div class="bolsa-titulo">
+                ${titulo}
+            </div>
 
-        }
+            <div class="premios campeones-premium">
 
-        const mensaje = bolsa.campeones.length === 1
-            ? `${icono("party-popper")} ¡Muchas felicidades al campeón!`
-            : `${icono("party-popper")} ¡Muchas felicidades a los campeones!`;
+                <div class="premio-premium">
 
-        document.getElementById("bolsaInfo").innerHTML = `
-            <div class="bolsa-box">
+                    <div class="premio-premium-icono">
+                        ${icono("trophy")}
+                    </div>
 
-                <div class="bolsa-titulo">
-                    ${titulo}
+                    <div class="premio-premium-titulo">
+                        Premio del primer lugar
+                    </div>
+
+                    <div class="premio-premium-cantidad">
+                        $${formatoPremio(bolsa.primerLugar)}
+                        <small>MXN</small>
+                    </div>
+
+                    ${cantidad > 1 ? `
+                        <div class="premio-premium-reparto">
+                            Premio compartido entre ${cantidad} campeones
+                        </div>
+                    ` : ""}
+
                 </div>
 
-                <div class="premios">
-                    ${premios}
-                    ${mensaje}
-                    <br>
+                ${Number(bolsa.segundoLugar) > 0 ? `
+
+                    <div class="premio-premium premio-segundo">
+
+                        ${icono("medal")}
+
+                        <div class="premio-premium-titulo">
+                            Premio del segundo lugar
+                        </div>
+
+                        <div class="premio-premium-cantidad">
+                            $${formatoPremio(bolsa.segundoLugar)}
+                            <small>MXN</small>
+                        </div>
+
+                    </div>
+
+                ` : ""}
+
+                <div class="campeones-premium-lista">
                     ${nombres}
                 </div>
 
             </div>
-        `;
 
-    } else {
+        </div>
 
-        let contenido = "";
+    `;
+
+} else {
+
+    let contenido = "";
 
         // JORNADA CERRADA
 
