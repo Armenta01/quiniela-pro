@@ -1003,47 +1003,93 @@ body.pagina-tabla #buscarJugador{
 }
 
 /* ==========================================
-   ENCABEZADO PREMIUM TIPO CÁPSULA
+   TABLA - LIQUID GLASS DOBLE BURBUJA
    ========================================== */
 
 body.pagina-tabla .tabla-encabezado {
+
+    --alto-burbuja: 60px;
 
     width: calc(100% - 12px);
     max-width: 620px;
 
     margin: 0 auto 18px;
-    padding: 8px 14px;
+    padding: 0;
 
     display: flex;
     align-items: center;
-    justify-content: space-between;
 
-    gap: 10px;
+    gap: 7px;
 
-    background: rgba(7,14,28,.94);
+    background: transparent;
+    border: none;
 
-    border: 1px solid #354661;
-    border-radius: 999px;
+    box-shadow: none;
 
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-
-    box-shadow:
-        0 10px 25px rgba(0,0,0,.35),
-        inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 
 }
 
-/* LOGOTIPO Y NOMBRE */
+/* EFECTO CRISTAL EN AMBAS BURBUJAS */
+
+body.pagina-tabla .tabla-marca,
+body.pagina-tabla .tabla-volver {
+
+    height: var(--alto-burbuja);
+
+    box-sizing: border-box;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.10),
+            rgba(145,181,229,.02) 43%,
+            rgba(8,18,33,.12)
+        ),
+        rgba(8,18,34,.08) !important;
+
+    backdrop-filter:
+        blur(4px)
+        saturate(180%)
+        brightness(1.15);
+
+    -webkit-backdrop-filter:
+        blur(4px)
+        saturate(180%)
+        brightness(1.15);
+
+    border: 1px solid rgba(196,219,255,.25);
+
+    border-top-color: rgba(255,255,255,.40);
+
+    border-radius: 999px;
+
+    box-shadow:
+
+        inset 0 1px 2px rgba(255,255,255,.35),
+
+        inset 0 -2px 4px rgba(140,190,255,.22),
+
+        inset 2px 0 5px rgba(255,255,255,.08),
+
+        0 8px 25px rgba(0,0,0,.30);
+
+}
+
+/* BURBUJA DEL LOGOTIPO Y TEXTO */
 
 body.pagina-tabla .tabla-marca {
 
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
 
+    flex: 1;
     min-width: 0;
+
     gap: 8px;
+    padding: 0 14px;
 
 }
 
@@ -1066,33 +1112,56 @@ body.pagina-tabla .tabla-marca span {
     font-weight: 700;
 
     letter-spacing: .5px;
+
     color: #f5c451;
 
 }
 
-/* BOTÓN DE INICIO */
+/* BURBUJA INDEPENDIENTE DE INICIO */
 
 body.pagina-tabla .tabla-volver {
 
-    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     flex-shrink: 0;
 
-    padding: 9px 14px;
+    gap: 8px;
 
-    background: #1a2940;
+    padding: 0 16px;
 
-    border: 1px solid #354661;
-    border-radius: 999px;
-
-    font-size: 13px;
     color: #f5c451;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition:
+        transform .25s ease,
+        border-color .25s ease;
 
 }
 
 body.pagina-tabla .tabla-volver svg {
 
-    width: 17px;
-    height: 17px;
+    width: 20px;
+    height: 20px;
+
+}
+
+body.pagina-tabla .tabla-volver:hover {
+
+    transform: translateY(-2px);
+
+    border-color: #f5c451;
+
+}
+
+body.pagina-tabla .tabla-volver:active {
+
+    transform: scale(.94);
 
 }
 
@@ -1102,8 +1171,14 @@ body.pagina-tabla .tabla-volver svg {
 
     body.pagina-tabla .tabla-encabezado {
 
-        padding: 7px 10px;
-        gap: 8px;
+        --alto-burbuja: 48px;
+
+    }
+
+    body.pagina-tabla .tabla-marca {
+
+        padding: 0 10px;
+        gap: 7px;
 
     }
 
@@ -1123,8 +1198,15 @@ body.pagina-tabla .tabla-volver svg {
 
     body.pagina-tabla .tabla-volver {
 
-        padding: 8px 10px;
+        padding: 0 12px;
         font-size: 12px;
+
+    }
+
+    body.pagina-tabla .tabla-volver svg {
+
+        width: 17px;
+        height: 17px;
 
     }
 
@@ -1133,12 +1215,22 @@ body.pagina-tabla .tabla-volver svg {
 @media (max-width: 360px) {
 
     body.pagina-tabla .tabla-marca span {
+
         font-size: 12px;
+
     }
 
     body.pagina-tabla .tabla-marca img {
+
         width: 30px;
         height: 30px;
+
+    }
+
+    body.pagina-tabla .tabla-volver {
+
+        padding: 0 10px;
+
     }
 
 }
