@@ -682,54 +682,67 @@ body {
 }
 
 /* ==========================================
-   BARRA FLOTANTE - LIQUID GLASS EL INGE
+   LIQUID GLASS - DOBLE BURBUJA EL INGE
    ========================================== */
 
 #inicioCabecera {
 
+    --alto-burbuja: 60px;
+
     position: sticky !important;
 
-    top: 10px !important;
     top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
 
     width: calc(100% - 36px) !important;
     max-width: 620px !important;
 
     margin: 12px auto 18px !important;
-    padding: 8px 14px !important;
+    padding: 0 !important;
 
-    /* CRISTAL TRANSLÚCIDO */
+    display: flex;
+    align-items: center;
+
+    gap: 7px !important;
+
+    background: transparent !important;
+
+    border: none !important;
+    box-shadow: none !important;
+
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+
+    z-index: 1200 !important;
+
+}
+
+/* CRISTAL COMPARTIDO POR AMBAS BURBUJAS */
+
+#inicioCabecera .menu-btn,
+#inicioCabecera .inicio-burbuja {
 
     background:
         linear-gradient(
             145deg,
-            rgba(214,233,255,.17),
-            rgba(145,181,229,.05) 43%,
-            rgba(8,18,33,.38)
+            rgba(255,255,255,.10),
+            rgba(145,181,229,.02) 43%,
+            rgba(8,18,33,.12)
         ),
-        rgba(8,18,34,.28) !important;
-
-    /* EFECTO ÓPTICO */
+        rgba(8,18,34,.08) !important;
 
     backdrop-filter:
-        blur(7px)
-        saturate(165%)
-        brightness(1.12);
+        blur(4px)
+        saturate(180%)
+        brightness(1.15);
 
     -webkit-backdrop-filter:
-        blur(7px)
-        saturate(165%)
-        brightness(1.12);
+        blur(4px)
+        saturate(180%)
+        brightness(1.15);
 
-    /* BORDES DE CRISTAL */
+    border: 1px solid rgba(196,219,255,.25) !important;
 
-    border: 1px solid rgba(196,219,255,.25);
-
-    border-top-color: rgba(255,255,255,.40);
-
-    border-radius: 999px !important;
-
-    /* REFLEJOS Y PROFUNDIDAD */
+    border-top-color: rgba(255,255,255,.40) !important;
 
     box-shadow:
 
@@ -739,12 +752,68 @@ body {
 
         inset 2px 0 5px rgba(255,255,255,.08),
 
-        0 8px 25px rgba(0,0,0,.30);
+        0 8px 25px rgba(0,0,0,.30) !important;
 
-    z-index: 1200 !important;
+    box-sizing: border-box;
 
 }
 
+/* BURBUJA INDEPENDIENTE DEL MENÚ */
+
+#inicioCabecera .menu-btn {
+
+    width: var(--alto-burbuja) !important;
+    min-width: var(--alto-burbuja) !important;
+    height: var(--alto-burbuja) !important;
+
+    border-radius: 50% !important;
+
+    flex-shrink: 0;
+
+}
+
+/* BURBUJA DEL TEXTO Y REDES SOCIALES */
+
+#inicioCabecera .inicio-burbuja {
+
+    display: flex;
+    align-items: center;
+
+    flex: 1;
+    min-width: 0;
+
+    height: var(--alto-burbuja);
+
+    gap: 10px;
+    padding: 0 14px;
+
+    border-radius: 999px;
+
+}
+
+/* ADAPTACIÓN PARA CELULARES */
+
+@media (max-width: 600px) {
+
+    #inicioCabecera {
+        --alto-burbuja: 48px;
+    }
+
+    #inicioCabecera .inicio-burbuja {
+        gap: 5px;
+        padding: 0 9px;
+    }
+
+    #inicioCabecera .inicio-burbuja .inicio-marca {
+
+        font-size: clamp(11px, 3.5vw, 15px) !important;
+
+        letter-spacing: .2px;
+        line-height: 1.05;
+
+    }
+
+}
 
 /* BOTÓN DE MENÚ CIRCULAR */
 
@@ -764,7 +833,7 @@ body {
 
     #inicioCabecera {
         width: calc(100% - 20px) !important;
-        padding: 7px 9px !important;
+        padding: 0 !important;
         gap: 6px !important;
     }
 
@@ -907,6 +976,8 @@ body {
 
     </button>
 
+    <div class="inicio-burbuja">
+
     <div class="inicio-marca">
         QUINIELAS EL INGE
     </div>
@@ -940,6 +1011,8 @@ body {
     </div>
 
 </div>
+
+</div><!-- Inicio cabecera -->
 
 <div id="inicioBanner">
     <img src="/logo2.png" alt="Quinielas El Inge">
