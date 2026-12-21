@@ -3882,10 +3882,7 @@ async function obtenerResumenFinanciero(
                 AND COUNT(q.envio_id) = c.cantidad
                 AS pagada,
 
-                CASE
-                    WHEN c.ahorro > 0 THEN 0
-                    ELSE ROUND(c.precio_final * 0.20, 2)
-                END AS comision
+                ROUND(c.precio_final * 0.20, 2) AS comision
 
             FROM compras_quinielas c
 
@@ -4055,12 +4052,11 @@ async function calcularBolsaPremios(jornada) {
   const compras = await pool.query(`
     SELECT
       COALESCE(SUM(precio_final), 0) AS recaudado,
+
       COALESCE(SUM(
-        CASE
-          WHEN ahorro > 0 THEN 0
-          ELSE precio_final * 0.20
-        END
-      ), 0) AS administracion
+    ROUND(precio_final * 0.20, 2)
+    ), 0) AS administracion
+
     FROM compras_quinielas
     WHERE jornada = $1
   `, [jornada]);
@@ -10794,7 +10790,7 @@ res.json({
 
   pronosticosSinIdentificador:
     Number(quinielas.rows[0].pronosticos_sin_identificador),
-    
+
 
   recordNombre: record.rows[0]?.nombre || "-",
   recordPuntos: record.rows[0]?.puntos || 0,
