@@ -14,6 +14,9 @@
 
 <link rel="icon" type="image/png" href="/logo.png">
 
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&display=swap"
+      rel="stylesheet">
+
 <script src="https://unpkg.com/lucide@latest"></script>
 
 <style>
@@ -54,96 +57,216 @@ body.pagina-pagos{
     padding:20px;
 }
 
-/* ENCABEZADO */
+/* ==========================================
+   NAVEGACIÓN LIQUID GLASS - DOS BURBUJAS
+   ========================================== */
 
-.pagos-encabezado{
+.pagos-encabezado {
 
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
+    --alto-burbuja: 60px;
 
-    gap:12px;
+    display: flex;
+    align-items: center;
 
-    margin-bottom:20px;
+    width: 100%;
+    max-width: 620px;
+
+    margin: 0 auto;
+    gap: 7px;
+
 }
 
-.pagos-marca{
+/* EFECTO DE CRISTAL */
 
-    display:flex;
-    align-items:center;
-    gap:10px;
+.pagos-marca,
+.pagos-inicio {
+
+    height: var(--alto-burbuja);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.10),
+            rgba(145,181,229,.02) 43%,
+            rgba(8,18,33,.12)
+        ),
+        rgba(8,18,34,.08);
+
+    backdrop-filter:
+        blur(4px)
+        saturate(180%)
+        brightness(1.15);
+
+    -webkit-backdrop-filter:
+        blur(4px)
+        saturate(180%)
+        brightness(1.15);
+
+    border: 1px solid rgba(196,219,255,.25);
+
+    border-top-color: rgba(255,255,255,.40);
+
+    border-radius: 999px;
+
+    box-shadow:
+        inset 0 1px 2px rgba(255,255,255,.35),
+        inset 0 -2px 4px rgba(140,190,255,.22),
+        inset 2px 0 5px rgba(255,255,255,.08),
+        0 8px 25px rgba(0,0,0,.30);
+
 }
 
-.pagos-marca img{
+/* BURBUJA DEL LOGO Y TEXTO */
 
-    width:52px;
-    height:52px;
+.pagos-marca {
 
-    object-fit:contain;
+    display: flex;
+    align-items: center;
+
+    flex: 1;
+    min-width: 0;
+
+    gap: 8px;
+    padding: 0 14px;
+
+    font-family: 'Chakra Petch', Arial, sans-serif;
+
+    font-size: 18px;
+    font-weight: 700;
+    font-style: italic;
+
+    letter-spacing: .5px;
+
+    color: #f5c451;
+
 }
 
-.pagos-marca span{
+/* LOGOTIPO */
 
-    color:#f5c451;
+.pagos-marca img {
 
-    font-size:17px;
-    font-weight:800;
+    width: 42px;
+    height: 42px;
+
+    object-fit: contain;
+
+    flex-shrink: 0;
+
 }
 
-.pagos-inicio{
+/* BURBUJA INDEPENDIENTE DE INICIO */
 
-    display:flex;
-    align-items:center;
-    justify-content:center;
+.pagos-inicio {
 
-    gap:8px;
+    display: flex;
 
-    padding:12px 16px;
+    align-items: center;
+    justify-content: center;
 
-    background:#19283e;
-    border:1px solid #354661;
-    border-radius:12px;
+    flex-shrink: 0;
 
-    color:#f5c451;
+    gap: 8px;
 
-    text-decoration:none;
-    font-weight:bold;
+    padding: 0 16px;
 
-    transition:.25s;
+    color: #f5c451;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition:
+        transform .25s ease,
+        border-color .25s ease;
+
 }
 
-.pagos-inicio:hover{
+.pagos-inicio svg {
 
-    border-color:#f5c451;
+    width: 19px;
+    height: 19px;
 
-    background:#25344d;
+    flex-shrink: 0;
+
 }
 
-.pagos-inicio svg{
-    width:19px;
-    height:19px;
+.pagos-inicio:hover {
+
+    transform: translateY(-2px);
+
+    border-color: #f5c451;
+
 }
 
-/* BANNER */
+.pagos-inicio:active {
 
-.pagina-pagos .banner{
+    transform: scale(.94);
 
-    margin:0;
-    width:100%;
 }
 
-.pagina-pagos .banner img{
+/* CELULARES */
 
-    display:block;
+@media (max-width: 768px) {
 
-    width:100%;
-    max-width:100%;
+    .pagos-encabezado {
 
-    border-radius:18px;
-    border:1px solid #354661;
+        --alto-burbuja: 48px;
 
-    box-shadow:0 8px 25px rgba(0,0,0,.3);
+    }
+
+    .pagos-marca {
+
+        font-size: 14px;
+
+        letter-spacing: .2px;
+
+        padding: 0 10px;
+
+        gap: 7px;
+
+    }
+
+    .pagos-marca img {
+
+        width: 34px;
+        height: 34px;
+
+    }
+
+    .pagos-inicio {
+
+        padding: 0 12px;
+
+        font-size: 12px;
+
+    }
+
 }
+
+@media (max-width: 360px) {
+
+    .pagos-marca {
+
+        font-size: 12px;
+
+    }
+
+    .pagos-marca img {
+
+        width: 30px;
+        height: 30px;
+
+    }
+
+    .pagos-inicio {
+
+        padding: 0 10px;
+
+    }
+
+}
+
 
 /* ==========================================
    PRESENTACIÓN
@@ -583,40 +706,6 @@ body.pagina-pagos{
     );
 }
 
-/* ==========================================
-   VOLVER AL INICIO
-   ========================================== */
-
-.pagos-volver{
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    gap:8px;
-
-    max-width:320px;
-
-    margin:20px auto 0;
-
-    padding:14px;
-
-    background:#19283e;
-
-    border:1px solid #354661;
-    border-radius:12px;
-
-    color:#f5c451;
-
-    font-weight:bold;
-    text-decoration:none;
-}
-
-.pagos-volver svg{
-
-    width:19px;
-    height:19px;
-}
 
 /* PIE DE PÁGINA */
 
@@ -690,24 +779,6 @@ body.pagina-pagos{
     .pagina-pagos .contenedor-pagos{
 
         padding:14px;
-    }
-
-    .pagos-marca img{
-
-        width:44px;
-        height:44px;
-    }
-
-    .pagos-marca span{
-
-        font-size:13px;
-    }
-
-    .pagos-inicio{
-
-        padding:10px 12px;
-
-        font-size:13px;
     }
 
     .pagos-presentacion{
@@ -805,16 +876,28 @@ body.pagina-pagos{
 
 <main class="contenedor-pagos">
 
-    <!-- ENCABEZADO -->
-    <!-- BANNER -->
+    <!-- NAVEGACIÓN LIQUID GLASS -->
 
-    <div class="banner">
+<nav class="pagos-encabezado"
+     aria-label="Navegación principal">
 
-        <img
-            src="/banner.jpg"
-            alt="Quinielas El Inge">
+    <div class="pagos-marca">
+
+        <img src="/logo2.png" alt="">
+
+        <span>QUINIELAS EL INGE</span>
 
     </div>
+
+    <a href="/" class="pagos-inicio">
+
+        <i data-lucide="arrow-left"></i>
+
+        <span>Inicio</span>
+
+    </a>
+
+</nav>
 
     <!-- PRESENTACIÓN -->
 
@@ -1029,15 +1112,6 @@ body.pagina-pagos{
 
     </button>
 
-    <!-- VOLVER -->
-
-    <a href="/" class="pagos-volver">
-
-        <i data-lucide="house"></i>
-
-        Volver al inicio
-
-    </a>
 
     <!-- PIE DE PÁGINA -->
 
