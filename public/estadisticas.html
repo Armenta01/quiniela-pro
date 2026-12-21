@@ -327,10 +327,10 @@ body{
 
 /* TARJETAS GENERALES */
 
-.stats-container{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:15px;
+.stats-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
 }
 
 .stat-card{
@@ -673,10 +673,10 @@ body{
     height:38px;
   }
 
-  .stats-container{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px;
-  }
+  .stats-container {
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
 
   .stat-card{
     padding:17px 10px;
@@ -811,77 +811,37 @@ body{
 
   <!-- ESTADÍSTICAS GENERALES -->
 
-  <h2 class="seccion-titulo">
+<h2 class="seccion-titulo">
 
     <i data-lucide="chart-column"></i>
 
     ESTADÍSTICAS GENERALES
 
-  </h2>
+</h2>
 
-  <div class="stats-container">
-
-    <!-- USUARIOS -->
-
-    <div class="stat-card">
-
-      <div class="stat-icono">
-
-        <i data-lucide="users-round"></i>
-
-      </div>
-
-      <div class="stat-numero" id="usuarios">
-        —
-      </div>
-
-      <div class="stat-texto">
-        Usuarios Registrados
-      </div>
-
-    </div>
-
-    <!-- QUINIELAS -->
-
-    <div class="stat-card verde">
-
-      <div class="stat-icono">
-
-        <i data-lucide="clipboard-list"></i>
-
-      </div>
-
-      <div class="stat-numero" id="quinielas">
-        —
-      </div>
-
-      <div class="stat-texto">
-        Quinielas Capturadas
-      </div>
-
-    </div>
-
-    <!-- CAMPEONATOS -->
+<div class="stats-container">
 
     <div class="stat-card dorado">
 
-      <div class="stat-icono">
+        <div class="stat-icono">
 
-        <i data-lucide="trophy"></i>
+            <i data-lucide="trophy"></i>
 
-      </div>
+        </div>
 
-      <div class="stat-numero" id="campeones">
-        —
-      </div>
+        <div class="stat-numero" id="campeones">
+            —
+        </div>
 
-      <div class="stat-texto">
-        Campeonatos Entregados
-      </div>
+        <div class="stat-texto">
+
+            Campeonatos entregados
+
+        </div>
 
     </div>
 
-  </div>
+</div>
 
   <!-- RÉCORDS HISTÓRICOS -->
 
@@ -1159,15 +1119,6 @@ async function cargarEstadisticas(){
 
     // ESTADÍSTICAS GENERALES
 
-    mostrarDato(
-      "usuarios",
-      formatoNumero(data.usuarios)
-    );
-
-    mostrarDato(
-      "quinielas",
-      formatoNumero(data.quinielas)
-    );
 
     mostrarDato(
       "campeones",
