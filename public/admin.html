@@ -2824,10 +2824,132 @@ body:has(#modalGeneradorQuiniela[open]) {
 
 }
 
+
+/* VENTANA DE ADMINISTRACIÓN DE ANUNCIOS */
+
+#modalAnuncioAdmin:not([open]) {
+    display: none !important;
+}
+
+#modalAnuncioAdmin[open] {
+    display: block !important;
+}
+
+#modalAnuncioAdmin {
+
+    position: fixed;
+
+    margin: auto;
+
+    width: calc(100% - 30px);
+
+    max-width: 650px;
+
+    max-height: 90vh;
+
+    padding: 0;
+
+    border: 1px solid #43546c;
+
+    border-radius: 22px;
+
+    background: #142034;
+
+    color: #f8fafc;
+
+    overflow-y: auto;
+
+    box-shadow: 0 25px 100px rgba(0,0,0,.5);
+
+}
+
+#modalAnuncioAdmin::backdrop {
+
+    background: rgba(3,8,18,.80);
+
+    backdrop-filter: blur(7px);
+
+}
+
+#modalAnuncioAdmin #panelAnuncio {
+
+    margin: 0;
+
+    padding: 30px 22px;
+
+    border: none;
+
+}
+
+.pa-cerrar {
+
+    position: absolute;
+
+    top: 12px;
+
+    right: 12px;
+
+    z-index: 10;
+
+    width: 36px;
+
+    height: 36px;
+
+    display: grid;
+
+    place-items: center;
+
+    background: #392333;
+
+    color: #f87171;
+
+    border: 1px solid #713642;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+
+}
+
+.pa-cerrar:hover {
+
+    background: #7f1d1d;
+
+}
+
+#modalAnuncioAdmin .admin-modulo-titulo {
+
+    padding-right: 35px;
+
+}
+
+@media (max-width: 600px) {
+
+    #modalAnuncioAdmin #panelAnuncio {
+
+        padding: 24px 15px;
+
+    }
+
+}
+
+
 </style>
 
 
-<section id="panelAnuncio" class="admin-modulo">
+<dialog id="modalAnuncioAdmin" aria-label="Administrar anuncios">
+
+    <button
+        type="button"
+        class="pa-cerrar"
+        aria-label="Cerrar ventana"
+        onclick="document.getElementById('modalAnuncioAdmin').close()">
+
+        <i data-lucide="x"></i>
+
+    </button>
+
+    <section id="panelAnuncio" class="admin-modulo">
 
     <h2 class="admin-modulo-titulo">
 
@@ -2984,14 +3106,16 @@ body:has(#modalGeneradorQuiniela[open]) {
 
         <i data-lucide="refresh-cw"></i>
 
-        Actualizar configuración
+               Actualizar configuración
 
     </button>
 
 </section>
 
+</dialog>
 
 <script>
+
 
 (function () {
 
