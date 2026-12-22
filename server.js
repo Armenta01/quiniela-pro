@@ -22,6 +22,47 @@ const PgSession = require('connect-pg-simple')(session);
 const app = express();
 app.use(express.json());
 
+
+/* ==========================================
+   🔒 MANTENIMIENTO DURANTE RESET
+========================================== */
+
+app.use((req, res, next) => {
+
+    if (process.env.RESET_TOTAL_HABILITADO !== 'SI') {
+        return next();
+    }
+
+    const ruta = req.path
+        .toLowerCase()
+        .replace(/\/+$/, '') || '/';
+
+    const lectura = [
+        'GET',
+        'HEAD',
+        'OPTIONS'
+    ].includes(req.method);
+
+    const excepciones = [
+        '/admin/login',
+        '/admin/logout',
+        '/reset'
+    ];
+
+    if (
+        (lectura && !['/campeon', '/bolsa'].includes(ruta)) ||
+        (req.method === 'POST' && excepciones.includes(ruta))
+    ) {
+        return next();
+    }
+
+    return res.status(503).json({
+        error: 'Sistema en mantenimiento por reinicio de temporada.'
+    });
+
+});
+
+
 app.use((req, res, next) => {
   if (req.path.toLowerCase() === '/admin.html') {
     return res.redirect('/admin');
@@ -8297,21 +8338,26 @@ else {
 
 }
 
-// Revisar si todos los partidos ya tienen resultado
+// Una jornada vacía no se considera finalizada
+
 const pendientes = await pool.query(`
-  SELECT COUNT(*) AS pendientes
-  FROM partidos
-  WHERE jornada = $1
-    AND (
-      goles_local IS NULL
-      OR goles_visitante IS NULL
-    )
+    SELECT COUNT(*) AS total,
+           COUNT(*) FILTER (
+               WHERE goles_local IS NULL
+                  OR goles_visitante IS NULL
+           ) AS pendientes
+    FROM partidos
+    WHERE jornada = $1
 `, [jornada]);
+
+const jornadaTerminada =
+    Number(pendientes.rows[0].total) > 0 &&
+    Number(pendientes.rows[0].pendientes) === 0;
 
 let campeones = [];
 
-if (parseInt(pendientes.rows[0].pendientes) === 0) {
-  campeones = await obtenerCampeon(jornada);
+if (jornadaTerminada) {
+    campeones = await obtenerCampeon(jornada);
 }
 
     res.json({
@@ -8322,8 +8368,7 @@ if (parseInt(pendientes.rows[0].pendientes) === 0) {
   primerLugar,
   segundoLugar,
 
-  jornadaTerminada:
-    parseInt(pendientes.rows[0].pendientes) === 0,
+  jornadaTerminada,
 
   campeones
 });
@@ -9310,33 +9355,181 @@ app.get('/limite', async (req, res) => {
 });
 
 
+
+/* ==========================================
+   🚨 RESET TOTAL - CONSERVAR USUARIOS
+========================================== */
+
+const TABLAS_RESET_TOTAL = [
+    'compras_quinielas_envios',
+    'compras_quinielas',
+    'compras_admin_unicas',
+    'finanzas_premios',
+    'quinielas_folios',
+    'control_cierre_jornadas',
+    'predicciones',
+    'partidos',
+    'campeones',
+    'promociones',
+    'liguilla_pagos_auditoria',
+    'liguilla_comprobantes',
+    'liguilla_participantes',
+    'liguilla_sorteos',
+    'liguilla_equipos',
+    'liguilla_grupos'
+];
+
 app.post('/reset', verificarAdmin, async (req, res) => {
 
-  const { password } = req.body;
+    if (process.env.RESET_TOTAL_HABILITADO !== 'SI') {
+        return res.status(403).json({
+            ok: false,
+            error: 'RESET deshabilitado.'
+        });
+    }
 
-  // 🔐 contraseña segura (cámbiala tú)
-  const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+    const password = req.body?.password;
 
-  if (
-    !ADMIN_PASSWORD ||
-    typeof password !== "string" ||
-    password !== ADMIN_PASSWORD
-) {
-    return res.status(403).json({ error: "Contraseña incorrecta" });
-  }
+    if (
+        !process.env.ADMIN_PASSWORD ||
+        typeof password !== 'string' ||
+        password !== process.env.ADMIN_PASSWORD
+    ) {
+        return res.status(403).json({
+            ok: false,
+            error: 'Contraseña incorrecta.'
+        });
+    }
 
-  try {
+    // 🔒 Confirmación obligatoria de reinicio
 
-    await pool.query('DELETE FROM predicciones');
-    await pool.query('DELETE FROM partidos');
+if (req.body?.confirmacion !== 'REINICIAR TEMPORADA') {
 
-    res.json({ ok: true });
+    return res.status(400).json({
+        ok: false,
+        error: 'Confirmación de reinicio incorrecta.'
+    });
 
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Error al resetear" });
-  }
+}
+
+    let client;
+
+    try {
+
+        client = await pool.connect();
+
+        await client.query('BEGIN');
+
+        await client.query(
+            "SET LOCAL lock_timeout = '10s'"
+        );
+
+        // 🔒 Proteger los usuarios durante el RESET
+        await client.query(
+            'LOCK TABLE users IN SHARE ROW EXCLUSIVE MODE'
+        );
+
+        // 📲 Contabilizar usuarios y teléfonos
+        const contarContactos = async () => {
+
+            const r = await client.query(`
+                SELECT COUNT(*) AS usuarios,
+                       COUNT(*) FILTER (
+                           WHERE telefono IS NOT NULL
+                             AND TRIM(telefono) <> ''
+                       ) AS telefonos
+                FROM users
+            `);
+
+            return r.rows[0];
+
+        };
+
+        const antes = await contarContactos();
+
+        // 🧹 Eliminar información de temporada.
+        // La tabla users NO se elimina.
+
+        await client.query(
+            'TRUNCATE TABLE ' +
+            TABLAS_RESET_TOTAL.join(', ') +
+            ' RESTART IDENTITY RESTRICT'
+        );
+
+        // 🏆 Preparar nuevamente Liguilla
+
+        await client.query(`
+            INSERT INTO liguilla_grupos
+                (id, nombre, cupos, precio, premio, estado)
+            VALUES
+                (
+                    1,
+                    'Liguilla El Inge - Grupo 1',
+                    8,
+                    200,
+                    1600,
+                    'preparacion'
+                )
+        `);
+
+        // 📲 Preparar nuevos recordatorios.
+        // Conservar nombres, teléfonos e IDs.
+
+        await client.query(`
+            UPDATE users
+            SET recordatorio_enviado = FALSE,
+                fecha_recordatorio = NULL
+        `);
+
+        // 🔒 Verificar que los contactos siguen intactos
+
+        const despues = await contarContactos();
+
+        if (
+            antes.usuarios !== despues.usuarios ||
+            antes.telefonos !== despues.telefonos
+        ) {
+            throw new Error(
+                'Los conteos de contactos cambiaron.'
+            );
+        }
+
+        await client.query('COMMIT');
+
+        console.log(
+            '✅ RESET COMPLETADO. Contactos conservados:',
+            despues
+        );
+
+        return res.json({
+            ok: true,
+            mensaje: 'Reinicio de temporada completado.',
+            jornada: 1,
+            usuarios_conservados: Number(despues.usuarios),
+            telefonos_conservados: Number(despues.telefonos)
+        });
+
+    } catch (err) {
+
+        if (client) {
+            await client.query('ROLLBACK').catch(() => {});
+        }
+
+        console.error('❌ Error en RESET:', err);
+
+        return res.status(500).json({
+            ok: false,
+            error: 'No se pudo completar el reinicio.'
+        });
+
+    } finally {
+
+        if (client) client.release();
+
+    }
+
 });
+
 
 app.post('/admin/partidos', async (req, res) => {
   let {
@@ -9412,26 +9605,67 @@ if (!Number.isInteger(orden) || orden <= 0) {
   }
 });
 
+
+/* ==========================================
+   💾 RESPALDO COMPLETO - QUINIELAS EL INGE
+========================================== */
+
 app.get('/backup', verificarAdmin, async (req, res) => {
-  try {
 
-    const users = await pool.query(`SELECT * FROM users`);
-    const partidos = await pool.query(`SELECT * FROM partidos`);
-    const predicciones = await pool.query(`SELECT * FROM predicciones`);
+    let client;
 
-    const backup = {
-      //fecha: new Date(),
-      users: users.rows,
-      partidos: partidos.rows,
-      predicciones: predicciones.rows
-    };
+    try {
 
-    res.json(backup);
+        client = await pool.connect();
 
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: err.message });
-  }
+        await client.query(
+            'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY'
+        );
+
+        const backup = {
+            fecha: new Date().toISOString(),
+            formato: 'inge-backup-v2'
+        };
+
+        for (const tabla of ['users', ...TABLAS_RESET_TOTAL]) {
+
+            const sql = tabla === 'liguilla_comprobantes'
+                ? `SELECT id, participante_id,
+                          encode(imagen, 'base64') AS imagen_base64,
+                          tipo_archivo, tamano_bytes, creado_en
+                   FROM liguilla_comprobantes`
+                : 'SELECT * FROM ' + tabla;
+
+            const resultado = await client.query(sql);
+
+            backup[tabla] = resultado.rows;
+
+        }
+
+        await client.query('COMMIT');
+
+        res.set('Cache-Control', 'no-store');
+
+        return res.json(backup);
+
+    } catch (err) {
+
+        if (client) {
+            await client.query('ROLLBACK').catch(() => {});
+        }
+
+        console.error('Error de respaldo:', err);
+
+        return res.status(500).json({
+            error: 'No se pudo generar el respaldo.'
+        });
+
+    } finally {
+
+        if (client) client.release();
+
+    }
+
 });
 
 

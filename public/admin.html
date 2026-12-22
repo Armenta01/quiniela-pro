@@ -1521,6 +1521,38 @@ button.admin-header-salir:hover {
     transition: filter .2s ease;
 }
 
+.admin-zona-peligro button.admin-btn-respaldo {
+    background: linear-gradient(
+        135deg, #075985, #0c4a6e
+    ) !important;
+    border: 1px solid #38bdf8 !important;
+    margin-bottom: 12px !important;
+}
+
+.admin-zona-peligro button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    filter: none;
+}
+
+.admin-zona-peligro #passwordResetTemporada {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0 14px;
+    padding: 12px;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #fff;
+}
+
+.admin-zona-peligro label {
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+
 .admin-btn-reset:hover {
     filter: brightness(1.20);
 }
@@ -2589,39 +2621,76 @@ body:has(#modalGeneradorQuiniela[open]) {
 
         </summary>
 
-        <div class="admin-peligro-contenido">
+     
+<div class="admin-peligro-contenido">
 
-            <h3>Reiniciar temporada</h3>
+    <h3>Reiniciar temporada</h3>
 
-            <p>
-                Esta operación elimina la información
-                de la temporada.
-            </p>
+    <p>
+        Se eliminarán quinielas, partidos, compras,
+        premios, estadísticas, promociones y Liguilla.
 
-            <div class="admin-peligro-advertencia">
+        <strong>
+            Los usuarios, nombres y teléfonos de la
+            tabla de clientes se conservarán.
+        </strong>
+    </p>
 
-                <i data-lucide="triangle-alert"></i>
+    <div class="admin-peligro-advertencia">
 
-                <span>
-                    Realiza una copia de seguridad antes
-                    de continuar. Esta operación no se
-                    puede deshacer desde el administrador.
-                </span>
+        <i data-lucide="triangle-alert"></i>
 
-            </div>
+        <span>
+            Finaliza los pagos pendientes y verifica el
+            respaldo antes de continuar. No podrás
+            deshacer esta operación desde el administrador.
+        </span>
 
-            <button
-                type="button"
-                class="admin-btn-reset"
-                onclick="resetearTodo()">
+    </div>
 
-                <i data-lucide="trash-2"></i>
+    <button
+        id="btnRespaldoReset"
+        type="button"
+        class="admin-btn-reset admin-btn-respaldo"
+        onclick="descargarRespaldoReset()">
 
-                Reiniciar temporada
+        <i data-lucide="download"></i>
 
-            </button>
+        Descargar respaldo completo
 
-        </div>
+    </button>
+
+    <p id="estadoRespaldoReset" role="status">
+        Descarga y verifica el respaldo para habilitar
+        el reinicio.
+    </p>
+
+    <label for="passwordResetTemporada">
+        Contraseña administrativa
+    </label>
+
+    <input
+        id="passwordResetTemporada"
+        type="password"
+        autocomplete="off"
+        placeholder="Ingresa la contraseña"
+        disabled>
+
+    <button
+        id="btnResetTemporada"
+        type="button"
+        class="admin-btn-reset"
+        onclick="resetearTodo()"
+        disabled>
+
+        <i data-lucide="trash-2"></i>
+
+        Reiniciar temporada
+
+    </button>
+
+</div>
+
 
     </details>
 
@@ -5066,46 +5135,288 @@ async function crearPartido() {
 
 }
 
+
+/* ==========================================
+   💾 RESPALDO Y RESET DE TEMPORADA
+========================================== */
+
+let respaldoResetListo = false;
+let operacionResetEnCurso = false;
+
+function actualizarBotonesReset() {
+
+    document.getElementById('btnRespaldoReset').disabled =
+        operacionResetEnCurso;
+
+    document.getElementById('btnResetTemporada').disabled =
+        operacionResetEnCurso || !respaldoResetListo;
+
+    document.getElementById('passwordResetTemporada').disabled =
+        operacionResetEnCurso || !respaldoResetListo;
+
+}
+
+
+// 💾 DESCARGAR RESPALDO COMPLETO
+
+async function descargarRespaldoReset() {
+
+    if (operacionResetEnCurso) return;
+
+    operacionResetEnCurso = true;
+    respaldoResetListo = false;
+
+    actualizarBotonesReset();
+
+    const estado =
+        document.getElementById('estadoRespaldoReset');
+
+    estado.textContent = 'Generando respaldo...';
+
+    try {
+
+        const res = await fetch('/backup', {
+            cache: 'no-store',
+            credentials: 'same-origin'
+        });
+
+        if (!res.ok) {
+            throw new Error(
+                'No se pudo generar el respaldo.'
+            );
+        }
+
+        const archivo = await res.blob();
+
+        const datos = JSON.parse(await archivo.text());
+
+        // Verificar las 17 tablas del respaldo.
+
+        const tablas = [
+            'users',
+            'partidos',
+            'predicciones',
+            'campeones',
+            'quinielas_folios',
+            'promociones',
+            'compras_quinielas',
+            'compras_quinielas_envios',
+            'compras_admin_unicas',
+            'finanzas_premios',
+            'control_cierre_jornadas',
+            'liguilla_grupos',
+            'liguilla_equipos',
+            'liguilla_participantes',
+            'liguilla_comprobantes',
+            'liguilla_pagos_auditoria',
+            'liguilla_sorteos'
+        ];
+
+        if (
+            datos.formato !== 'inge-backup-v2' ||
+            !tablas.every(
+                tabla => Array.isArray(datos[tabla])
+            )
+        ) {
+            throw new Error(
+                'El respaldo está incompleto.'
+            );
+        }
+
+        const fecha = new Date()
+            .toISOString()
+            .replace(/[:.]/g, '-');
+
+        const url = URL.createObjectURL(archivo);
+
+        const enlace = document.createElement('a');
+
+        enlace.href = url;
+
+        enlace.download =
+            'Quinielas-El-Inge-Respaldo-' + fecha + '.json';
+
+        document.body.appendChild(enlace);
+
+        enlace.click();
+
+        enlace.remove();
+
+        setTimeout(
+            () => URL.revokeObjectURL(url),
+            60000
+        );
+
+        respaldoResetListo = true;
+
+        estado.textContent =
+            'Descarga iniciada. Usuarios respaldados: ' +
+            datos.users.length +
+            '. Comprueba que el archivo se guardó correctamente.';
+
+    } catch (error) {
+
+        console.error(error);
+
+        estado.textContent =
+            'No se pudo preparar el respaldo.';
+
+        mostrarMensaje(
+            'Error de respaldo',
+            error.message,
+            '❌'
+        );
+
+    } finally {
+
+        operacionResetEnCurso = false;
+
+        actualizarBotonesReset();
+
+    }
+
+}
+
+
+// 🚨 RESET CON DOBLE CONFIRMACIÓN
+
 async function resetearTodo() {
 
-  const password = prompt("🔐 Ingresa la contraseña:");
+    if (
+        operacionResetEnCurso ||
+        !respaldoResetListo
+    ) return;
 
-  if (!password) return;
+    const campo =
+        document.getElementById('passwordResetTemporada');
 
-  const confirmacion = await mostrarConfirmacion(
-    "Reset de temporada",
-    "Esto borrará toda la información de la temporada. ¿Deseas continuar?"
-);
+    if (!campo.value) {
 
-if (!confirmacion) return;
+        mostrarMensaje(
+            'Contraseña',
+            'Ingresa tu contraseña administrativa.',
+            '⚠️'
+        );
 
+        return;
 
-  const res = await fetch('/reset', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ password })
-  });
+    }
 
-  const data = await res.json();
+    operacionResetEnCurso = true;
 
-  if (!res.ok) {
-    mostrarMensaje(
-    "Error",
-    data.error || "No fue posible resetear.",
-    "❌"
-);
+    actualizarBotonesReset();
 
-    return;
-  }
+    let enviado = false;
 
-  mostrarToast(
-    "Sistema reiniciado correctamente",
-    "🔥"
-);
+    try {
 
-  location.reload();
+        // Primera confirmación
+
+        const confirmar = await mostrarConfirmacion(
+            'Reinicio de temporada',
+            '¿Confirmas que guardaste y verificaste el respaldo, ' +
+            'liquidaste los pagos pendientes y deseas borrar la temporada? ' +
+            'Tus clientes y sus teléfonos se conservarán.'
+        );
+
+        if (!confirmar) return;
+
+        // Segunda confirmación
+
+        const frase = window.prompt(
+            'Escribe exactamente REINICIAR TEMPORADA para continuar:'
+        );
+
+        if (frase !== 'REINICIAR TEMPORADA') {
+
+            mostrarMensaje(
+                'Reinicio cancelado',
+                'No se borró ningún dato.',
+                '⚠️'
+            );
+
+            return;
+
+        }
+
+        const password = campo.value;
+
+        campo.value = '';
+
+        // Exigir un respaldo nuevo si se vuelve a intentar.
+
+        respaldoResetListo = false;
+        enviado = true;
+
+        const res = await fetch('/reset', {
+
+            method: 'POST',
+
+            credentials: 'same-origin',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                password,
+                confirmacion: frase
+            })
+
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+
+            mostrarMensaje(
+                'Reinicio no completado',
+                data.error || 'No se pudo confirmar el reinicio.',
+                '❌'
+            );
+
+            return;
+
+        }
+
+        document.getElementById(
+            'estadoRespaldoReset'
+        ).textContent =
+            'Reinicio completado. Desactiva el mantenimiento en Render.';
+
+        window.alert(
+            '✅ REINICIO COMPLETADO\n\n' +
+            'Usuarios conservados: ' +
+            data.usuarios_conservados + '\n' +
+            'Registros con teléfono: ' +
+            data.telefonos_conservados + '\n' +
+            'Semana inicial: ' +
+            data.jornada + '\n\n' +
+            'Desactiva el mantenimiento en Render antes de registrar partidos.'
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        mostrarMensaje(
+            'No se pudo confirmar la operación',
+            enviado
+                ? 'Comprueba el estado de la base de datos antes de reintentar.'
+                : 'El reinicio no se envió.',
+            '⚠️'
+        );
+
+    } finally {
+
+        campo.value = '';
+
+        operacionResetEnCurso = false;
+
+        actualizarBotonesReset();
+
+    }
+
 }
 
 async function cargarEstadoJornada() {
