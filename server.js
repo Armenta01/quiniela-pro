@@ -7075,35 +7075,197 @@ app.post('/admin/resultado/restablecer', verificarAdmin, async (req, res) => {
 
 });
 
+
+function normalizarTelefonoRecordatorioSQL(columna) {
+    const d = `regexp_replace(COALESCE(${columna}, ''), '[^0-9]', '', 'g')`;
+
+    return `(CASE
+        WHEN ${d} ~ '^[0-9]{10}$' THEN ${d}
+        WHEN ${d} ~ '^52[0-9]{10}$' THEN RIGHT(${d}, 10)
+        WHEN ${d} ~ '^521[0-9]{10}$' THEN RIGHT(${d}, 10)
+        ELSE NULL
+    END)`;
+}
+
+function consultaRecordatoriosSQL() {
+    return `
+        WITH contactos AS (
+            SELECT
+                u.id,
+                u.nombre,
+                u.telefono,
+                u.recordatorio_enviado,
+                u.fecha_recordatorio,
+                u.ocultar_recordatorio,
+                ${normalizarTelefonoRecordatorioSQL('u.telefono')}
+                    AS numero
+            FROM users u
+        ),
+
+        estado_numero AS (
+            SELECT
+                numero,
+                BOOL_OR(
+                    COALESCE(recordatorio_enviado, FALSE)
+                ) AS recordatorio_enviado,
+                MAX(fecha_recordatorio) AS fecha_recordatorio
+            FROM contactos
+            WHERE numero IS NOT NULL
+            GROUP BY numero
+        ),
+
+        registrados AS (
+            SELECT DISTINCT
+                p.user_id,
+                ${normalizarTelefonoRecordatorioSQL('p.telefono')}
+                    AS numero_envio,
+                c.numero AS numero_usuario
+            FROM predicciones p
+            LEFT JOIN contactos c
+                ON c.id = p.user_id
+            WHERE p.jornada = $1
+        ),
+
+        elegibles AS (
+            SELECT
+                c.id,
+                c.nombre,
+                c.numero AS telefono,
+                e.recordatorio_enviado,
+                e.fecha_recordatorio
+            FROM contactos c
+            JOIN estado_numero e
+                ON e.numero = c.numero
+
+            WHERE COALESCE(
+                c.ocultar_recordatorio, FALSE
+            ) = FALSE
+
+            AND NOT EXISTS (
+                SELECT 1
+                FROM registrados r
+                WHERE r.user_id = c.id
+                   OR r.numero_envio = c.numero
+                   OR r.numero_usuario = c.numero
+            )
+        )
+    `;
+}
+
+
 app.post('/recordatorio/enviado', verificarAdmin, async (req, res) => {
-  const { id } = req.body;
 
-  try {
+    const id = Number(req.body?.id);
+    const jornada = Number(req.body?.jornada);
 
-    await pool.query(
-      `
-      UPDATE users
-      SET
-        recordatorio_enviado = TRUE,
-        fecha_recordatorio = NOW()
-      WHERE id = $1
-      `,
-      [id]
-    );
+    if (
+        !Number.isInteger(id) ||
+        id <= 0 ||
+        id > 2147483647 ||
+        !Number.isInteger(jornada) ||
+        jornada <= 0 ||
+        jornada > 2147483647
+    ) {
+        return res.status(400).json({
+            error: 'Datos inválidos.'
+        });
+    }
 
-    res.json({ ok: true });
+    let client;
 
-  } catch (err) {
+    try {
 
-    console.error(err);
+        client = await pool.connect();
 
-    res.status(500).json({
-      error: 'No se pudo actualizar'
-    });
+        await client.query('BEGIN');
 
-  }
+        await client.query(
+            'SELECT pg_advisory_xact_lock(72601, $1::INTEGER)',
+            [jornada]
+        );
 
+        const actual = await client.query(`
+            SELECT MAX(jornada) AS jornada
+            FROM partidos
+        `);
+
+        const estado =
+            await obtenerEstadoCierreJornada(jornada, client);
+
+        if (
+            Number(actual.rows[0].jornada) !== jornada ||
+            !estado.tiene_partidos ||
+            estado.bloqueada
+        ) {
+
+            await client.query('ROLLBACK');
+
+            return res.status(409).json({
+                error: 'La jornada no está disponible para enviar recordatorios.'
+            });
+        }
+
+        const resultado = await client.query(
+
+            consultaRecordatoriosSQL() + `
+                SELECT *
+                FROM elegibles
+                WHERE id = $2
+            `,
+
+            [jornada, id]
+        );
+
+        const usuario = resultado.rows[0];
+
+        if (!usuario || usuario.recordatorio_enviado) {
+
+            await client.query('ROLLBACK');
+
+            return res.status(409).json({
+                error: 'Este número ya registró su quiniela, ya fue avisado o ya no está disponible.'
+            });
+        }
+
+        // Marcar todos los registros del mismo teléfono.
+
+        await client.query(`
+            UPDATE users
+            SET
+                recordatorio_enviado = TRUE,
+                fecha_recordatorio = NOW()
+
+            WHERE ${normalizarTelefonoRecordatorioSQL('telefono')} = $1
+        `, [usuario.telefono]);
+
+        await client.query('COMMIT');
+
+        return res.json({
+            ok: true,
+            nombre: usuario.nombre,
+            telefono: usuario.telefono,
+            limite: estado.limite
+        });
+
+    } catch (error) {
+
+        if (client) {
+            await client.query('ROLLBACK').catch(() => {});
+        }
+
+        console.error('Error en recordatorio:', error);
+
+        return res.status(500).json({
+            error: 'No se pudo preparar el recordatorio.'
+        });
+
+    } finally {
+
+        if (client) client.release();
+
+    }
 });
+
 
 app.post('/recordatorios/quitar', verificarAdmin, async (req, res) => {
     const { ids } = req.body;
@@ -11053,47 +11215,51 @@ res.json({
 });
 
 // 📲 Usuarios que aún no han enviado su quiniela
+
 app.get('/recordatorios', verificarAdmin, async (req, res) => {
-  try {
 
-    const { jornada } = req.query;
+    const jornada = Number(req.query.jornada);
 
-    const result = await pool.query(`
-      SELECT
-        u.id,
-        u.nombre,
-        u.telefono,
-        u.recordatorio_enviado,
-        u.fecha_recordatorio
-      FROM users u
-        WHERE u.telefono IS NOT NULL
-        AND TRIM(u.telefono) <> ''
-        AND u.ocultar_recordatorio = FALSE
-        AND NOT EXISTS (
+    if (
+        !Number.isInteger(jornada) ||
+        jornada <= 0 ||
+        jornada > 2147483647
+    ) {
+        return res.status(400).json({
+            error: 'Jornada inválida.'
+        });
+    }
 
-          SELECT 1
-          FROM predicciones p
-          WHERE p.user_id = u.id
-            AND p.jornada = $1
+    try {
 
-        )
+        const resultado = await pool.query(
 
-      ORDER BY u.nombre
-    `, [jornada]);
+            consultaRecordatoriosSQL() + `
+                SELECT *
+                FROM elegibles
+                ORDER BY nombre, id
+            `,
 
-    res.json(result.rows);
+            [jornada]
+        );
 
-  } catch (err) {
+        res.set('Cache-Control', 'no-store');
 
-    console.error(err);
+        return res.json(resultado.rows);
 
-    res.status(500).json({
-      error: err.message
-    });
+    } catch (error) {
 
-  }
+        console.error(
+            'Error consultando recordatorios:',
+            error
+        );
 
+        return res.status(500).json({
+            error: 'No se pudieron consultar los recordatorios.'
+        });
+    }
 });
+
 
 app.post('/recordatorios/reiniciar', verificarAdmin, async (req, res) => {
   try {

@@ -1,648 +1,1034 @@
-let modoSeleccion = false;
 
-let seleccionados = [];
+let usuarios = [];
+let jornadaActual = null;
+let estadoJornada = null;
+let seleccionados = new Set();
 
-async function cargarRecordatorios(){
+let cargando = false;
+let ocupado = false;
+let avisoTimer;
 
-    // Obtener jornada
-    const j = await fetch('/jornada-actual');
-    const jornada = (await j.json()).jornada;
+const $ = id => document.getElementById(id);
 
-    // Obtener participantes
-    const r = await fetch(`/recordatorios?jornada=${jornada}`);
-    const usuarios = await r.json();
+const iconos = () => window.lucide?.createIcons();
 
-    document.getElementById("cantidad").innerHTML =
-        `Pendientes: <strong>${usuarios.length}</strong>`;
 
-    const lista = document.getElementById("lista");
+// ==========================================
+// CONSULTAS AL SERVIDOR
+// ==========================================
 
-    lista.innerHTML = "";
+async function api(url, opciones = {}) {
 
-    usuarios.forEach(u=>{
+    const res = await fetch(url, {
+        cache: 'no-store',
+        credentials: 'same-origin',
+        ...opciones
+    });
 
-        const card = document.createElement("div");
+    const data = await res.json().catch(() => ({}));
 
-        card.className = "card";
+    if (!res.ok) {
+        throw new Error(
+            data.error ||
+            'No fue posible consultar el servidor.'
+        );
+    }
 
-        card.dataset.id = u.id;
-
-        const textoBoton =
-            u.recordatorio_enviado
-            ? "✅ Enviado"
-            : "📲 WhatsApp";
-
-        const color =
-            u.recordatorio_enviado
-            ? "#64748b"
-            : "#22c55e";
-
-        const fecha =
-            u.fecha_recordatorio
-            ? new Date(u.fecha_recordatorio).toLocaleString("es-MX")
-            : "";
-            
-            card.innerHTML = `
-
-<div class="nombre">
-👤 ${u.nombre}
-</div>
-
-<div class="telefono">
-📱 ${u.telefono}
-</div>
-
-<button
-id="btn-${u.id}"
-style="background:${color}"
-${u.recordatorio_enviado ? "disabled" : ""}
->
-
-${textoBoton}
-
-</button>
-
-${
-u.recordatorio_enviado
-?
-`<div class="fecha-recordatorio">
-🕒 ${fecha}
-</div>`
-:
-`<div class="estado-pendiente">
-🟢 Pendiente
-</div>`
+    return data;
 }
 
-`;
+
+function post(url, body = {}) {
+
+    return api(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+    });
+
+}
 
 
-        // BOTÓN WHATSAPP
-        const boton = card.querySelector("button");
+// ==========================================
+// NOTIFICACIONES
+// ==========================================
 
-        boton.onclick = ()=>{
+function aviso(texto, error = false) {
 
-            enviarWhatsApp(
-                u.id,
-                u.nombre,
-                u.telefono
+    $('toastTexto').textContent = texto;
+
+    $('toast').classList.toggle('error', error);
+
+    $('toast').classList.add('mostrar');
+
+    clearTimeout(avisoTimer);
+
+    avisoTimer = setTimeout(() => {
+
+        $('toast').classList.remove('mostrar');
+
+    }, 5000);
+
+}
+
+
+// ==========================================
+// MODAL DE CONFIRMACIÓN
+// ==========================================
+
+function confirmar(titulo, texto) {
+
+    const modal = $('modalConfirmacion');
+
+    $('modalTitulo').textContent = titulo;
+    $('modalMensaje').textContent = texto;
+
+    modal.returnValue = 'cancelar';
+
+    return new Promise(resolve => {
+
+        modal.addEventListener('close', () => {
+
+            resolve(modal.returnValue === 'aceptar');
+
+        }, { once: true });
+
+        modal.showModal();
+
+    });
+
+}
+
+
+// ==========================================
+// ESTADO DE LA JORNADA
+// ==========================================
+
+function puedeAvisar() {
+
+    return !!estadoJornada?.tiene_partidos &&
+        !estadoJornada.bloqueada;
+
+}
+
+
+// ==========================================
+// SELECCIÓN MÚLTIPLE
+// ==========================================
+
+function actualizarSeleccion() {
+
+    $('contadorSeleccion').textContent =
+        seleccionados.size + ' seleccionados';
+
+    $('barraSeleccion').hidden =
+        seleccionados.size === 0;
+
+    [
+        'btnQuitarSeleccion',
+        'btnEliminarSeleccion',
+        'btnCancelarSeleccion'
+
+    ].forEach(id => {
+
+        $(id).disabled = ocupado || cargando;
+
+    });
+
+}
+
+
+function actualizarControles() {
+
+    [
+        'btnActualizar',
+        'btnReiniciar'
+
+    ].forEach(id => {
+
+        $(id).disabled = ocupado || cargando;
+
+    });
+
+    actualizarSeleccion();
+
+    document.querySelectorAll('.btn-wa')
+        .forEach(b => {
+
+            b.disabled =
+                ocupado ||
+                cargando ||
+                !puedeAvisar() ||
+                b.dataset.enviado === 'true';
+
+        });
+
+    document.querySelectorAll('.r-check')
+        .forEach(b => {
+
+            b.disabled = ocupado || cargando;
+
+        });
+
+}
+
+
+// ==========================================
+// MOSTRAR PARTICIPANTES
+// ==========================================
+
+function renderizar() {
+
+    // Contar teléfonos únicos.
+
+    const telefonos = new Set(
+        usuarios.map(u => u.telefono)
+    );
+
+    const pendientes = new Set(
+        usuarios
+            .filter(u => !u.recordatorio_enviado)
+            .map(u => u.telefono)
+    );
+
+    const avisados = new Set(
+        usuarios
+            .filter(u => u.recordatorio_enviado)
+            .map(u => u.telefono)
+    );
+
+    $('cantidad').textContent = telefonos.size;
+
+    $('cantidadPendientes').textContent =
+        pendientes.size;
+
+    $('cantidadAvisados').textContent =
+        avisados.size;
+
+
+    // Buscador por nombre y teléfono.
+
+    const busqueda = $('buscar')
+        .value.trim().toLowerCase();
+
+    const digitos = busqueda.replace(/[^0-9]/g, '');
+
+    const filtro = $('filtroEstado').value;
+
+    const lista = $('lista');
+
+    lista.replaceChildren();
+
+
+    const visibles = usuarios.filter(u => {
+
+        const coincide =
+            String(u.nombre)
+                .toLowerCase()
+                .includes(busqueda) ||
+
+            (
+                digitos &&
+                u.telefono.includes(digitos)
             );
 
-        };
+        return coincide && (
 
-        // --------- SELECCIÓN ---------
+            filtro === 'todos' ||
 
-        let timer;
+            (
+                filtro === 'pendientes' &&
+                !u.recordatorio_enviado
+            ) ||
 
-        card.addEventListener("mousedown",()=>{
+            (
+                filtro === 'avisados' &&
+                u.recordatorio_enviado
+            )
 
-            timer = setTimeout(()=>{
-
-                modoSeleccion = true;
-
-                seleccionar(card,u.id);
-
-            },500);
-
-        });
-
-        card.addEventListener("mouseup",()=>{
-
-            clearTimeout(timer);
-
-        });
-
-        card.addEventListener("mouseleave",()=>{
-
-            clearTimeout(timer);
-
-        });
-
-        card.addEventListener("touchstart",()=>{
-
-            timer = setTimeout(()=>{
-
-                modoSeleccion = true;
-
-                seleccionar(card,u.id);
-
-            },500);
-
-        });
-
-        card.addEventListener("touchend",()=>{
-
-            clearTimeout(timer);
-
-        });
-
-        card.addEventListener("click",(e)=>{
-
-            if(!modoSeleccion) return;
-
-            if(e.target.tagName==="BUTTON") return;
-
-            seleccionar(card,u.id);
-
-        });
-
-        lista.appendChild(card);
-
+        );
 
     });
 
 
+    $('resultadoBusqueda').textContent =
+        visibles.length +
+        ' de ' +
+        usuarios.length +
+        ' registros';
 
-}
 
-async function enviarWhatsApp(id, nombre, telefono) {
-    // ⏰ OBTENER HORA DE CIERRE AUTOMÁTICAMENTE
-    let textoCierre = "⏰ *Recuerda enviar tu quiniela a tiempo*";
+    // Estado vacío.
 
-    try {
+    if (!visibles.length) {
 
-        const respuestaJornada = await fetch("/jornada-actual");
+        const vacio = document.createElement('div');
 
-        if (!respuestaJornada.ok) {
-            throw new Error("Error consultando jornada");
-        }
+        vacio.className = 'r-vacio';
 
-        const datosJornada = await respuestaJornada.json();
+        vacio.innerHTML = `
+            <i data-lucide="inbox"></i>
+            <strong>No hay registros para mostrar</strong>
+        `;
 
-        const respuestaLimite = await fetch(
-            `/limite?jornada=${encodeURIComponent(datosJornada.jornada)}`,
-            { cache: "no-store" }
+        lista.append(vacio);
+
+    }
+
+
+    // Tarjetas de participantes.
+
+    for (const u of visibles) {
+
+        const id = String(u.id);
+
+        const card = document.createElement('article');
+
+        card.className = 'r-card';
+
+        card.classList.toggle(
+            'seleccionada',
+            seleccionados.has(id)
         );
 
-        if (!respuestaLimite.ok) {
-            throw new Error("Error consultando cierre");
-        }
+        card.innerHTML = `
 
-        const datosLimite = await respuestaLimite.json();
+            <input class="r-check" type="checkbox">
 
-        if (datosLimite.limite) {
+            <div class="r-avatar">
 
-            const cierre = new Date(datosLimite.limite);
+                <i data-lucide="user-round"></i>
 
-            if (!Number.isNaN(cierre.getTime())) {
+            </div>
 
-                const opcionesHora = {
-                    timeZone: "America/Mexico_City",
-                    hour: "numeric",
-                    minute: "2-digit",
-                    hour12: true
-                };
+            <div class="r-datos">
 
-                const hora = cierre.toLocaleTimeString(
-                    "es-MX",
-                    opcionesHora
-                );
+                <h3 class="nombre"></h3>
 
-                const fechaCierre = cierre.toLocaleDateString(
-                    "en-CA",
-                    { timeZone: "America/Mexico_City" }
-                );
+                <div class="telefono">
 
-                const fechaHoy = new Date().toLocaleDateString(
-                    "en-CA",
-                    { timeZone: "America/Mexico_City" }
-                );
+                    <i data-lucide="phone"></i>
 
-                const fechaTexto = cierre.toLocaleDateString(
-                    "es-MX",
+                    <span></span>
+
+                </div>
+
+                <span class="r-estado"></span>
+
+            </div>
+
+            <button type="button"
+                    class="r-btn btn-wa">
+
+                <i data-lucide="message-circle"></i>
+                <span></span>
+
+            </button>
+
+        `;
+
+        card.querySelector('.nombre').textContent =
+            u.nombre;
+
+        card.querySelector('.telefono span').textContent =
+            u.telefono;
+
+
+        // Selección mediante casillas.
+
+        const check = card.querySelector('.r-check');
+
+        check.setAttribute(
+            'aria-label',
+            'Seleccionar ' + u.nombre
+        );
+
+        check.checked = seleccionados.has(id);
+
+        check.addEventListener('change', () => {
+
+            if (check.checked) {
+
+                seleccionados.add(id);
+
+            } else {
+
+                seleccionados.delete(id);
+
+            }
+
+            card.classList.toggle(
+                'seleccionada',
+                check.checked
+            );
+
+            actualizarSeleccion();
+
+        });
+
+
+        // Estado del aviso.
+
+        const estado = card.querySelector('.r-estado');
+
+        estado.classList.toggle(
+            'avisado',
+            u.recordatorio_enviado
+        );
+
+        estado.textContent = u.recordatorio_enviado
+            ? 'Aviso preparado'
+            : 'Pendiente';
+
+
+        if (
+            u.recordatorio_enviado &&
+            u.fecha_recordatorio
+        ) {
+
+            const fecha = new Date(
+                u.fecha_recordatorio
+            );
+
+            if (!Number.isNaN(fecha.getTime())) {
+
+                estado.title = fecha.toLocaleString(
+                    'es-MX',
                     {
-                        timeZone: "America/Mexico_City",
-                        day: "numeric",
-                        month: "long"
+                        timeZone: 'America/Mexico_City'
                     }
                 );
 
-                if (datosLimite.bloqueada) {
-
-                    textoCierre =
-                        "⏰ *El registro de esta jornada ya cerró*";
-
-                } else if (fechaCierre === fechaHoy) {
-
-                    textoCierre =
-                        `⏰ *Recuerda que cierra hoy a las ${hora}*`;
-
-                } else {
-
-                    textoCierre =
-                        `⏰ *Recuerda que cierra el ${fechaTexto} a las ${hora}*`;
-
-                }
-            }
-        }
-
-    } catch (error) {
-
-        console.error("Error obteniendo hora de cierre:", error);
-
-    }
-
-    const mensajeNormal =
-`👋 Hola *${nombre}*.
-
-🏆 Ya está disponible una nueva jornada de *Quinielas El Inge*.
-
-${textoCierre}
-
-💰 ¡No te quedes fuera de la oportunidad de ganar!
-
-📲 *Registra tus pronósticos aquí:*
-
-https://quinielasinge.com
-
-🍀 *¡Mucho éxito!*`;
-
-    let mensaje = mensajeNormal;
-
-    try {
-
-        const respuesta = await fetch("/promociones/activas", {
-            cache: "no-store"
-        });
-
-        if (!respuesta.ok) {
-            throw new Error("No se pudieron consultar las promociones");
-        }
-
-        const promociones = await respuesta.json();
-
-        if (Array.isArray(promociones) && promociones.length > 0) {
-
-            const moneda = valor =>
-                Number(valor).toLocaleString("es-MX", {
-                    style: "currency",
-                    currency: "MXN",
-                    maximumFractionDigits: 2
-                });
-
-            const detalles = [];
-
-            for (const promo of promociones) {
-
-                let detalle = "";
-
-                if (
-                    promo.tipo === "paquete" &&
-                    Number(promo.cantidad_paquete) > 0 &&
-                    Number.isFinite(Number(promo.precio_paquete))
-                ) {
-
-                    detalle =
-`🎟️ *${promo.cantidad_paquete} quinielas por ${moneda(promo.precio_paquete)}*`;
-
-                } else if (
-                    promo.tipo === "porcentaje" &&
-                    Number(promo.descuento) > 0
-                ) {
-
-                    detalle =
-`💸 *${promo.descuento}% de descuento*` +
-                    (Number(promo.cantidad_min) > 1
-                        ? ` al comprar ${promo.cantidad_min} quinielas o más`
-                        : "");
-
-                }
-
-                if (detalle) {
-
-                    detalles.push(
-`🎁 *${promo.nombre}*
-${detalle}`
-                    );
-
-                }
             }
 
-            if (detalles.length > 0) {
-
-                const bloquePromociones =
-`🔥 *¡PROMOCIÓN ESPECIAL ACTIVA!* 🔥
-
-${detalles.join("\n\n")}
-
-⚡ ¡Aprovecha antes de que termine!`;
-
-                mensaje = mensajeNormal.replace(
-                    "💰 ¡No te quedes fuera de la oportunidad de ganar!",
-                    bloquePromociones +
-                    "\n\n💰 ¡No te quedes fuera de la oportunidad de ganar!"
-                );
-            }
         }
 
-    } catch (error) {
 
-        console.error("Error consultando promociones:", error);
+        // Botón WhatsApp.
 
-        // Si falla la consulta, utilizar el mensaje normal.
+        const boton = card.querySelector('.btn-wa');
+
+        boton.dataset.enviado =
+            String(!!u.recordatorio_enviado);
+
+        boton.querySelector('span').textContent =
+            u.recordatorio_enviado
+                ? 'Avisado'
+                : 'WhatsApp';
+
+        boton.onclick = () => enviarWhatsApp(u);
+
+        lista.append(card);
+
     }
 
-    const url =
-        `https://wa.me/52${telefono}?text=${encodeURIComponent(mensaje)}`;
+    actualizarControles();
 
-    const ventana = window.open(url, "_blank");
+    iconos();
 
-    if (!ventana) {
-        mostrarMensaje(
-            "WhatsApp",
-            "No se pudo abrir WhatsApp. Permite las ventanas emergentes.",
-            "⚠️"
-        );
-        return;
-    }
-
-    try {
-
-        const respuesta = await fetch("/recordatorio/enviado", {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({ id })
-
-        });
-
-        if (!respuesta.ok) {
-            throw new Error("No se pudo actualizar el recordatorio");
-        }
-
-        const boton = document.getElementById(`btn-${id}`);
-
-        if (boton) {
-            boton.innerHTML = "✅ Enviado";
-            boton.style.background = "#64748b";
-            boton.disabled = true;
-        }
-
-    } catch (error) {
-
-        console.error("Error marcando recordatorio:", error);
-
-        mostrarToast(
-            "WhatsApp abierto, pero no se pudo actualizar el estado.",
-            "⚠️"
-        );
-    }
 }
 
+
+// ==========================================
+// CARGAR Y ACTUALIZAR RECORDATORIOS
+// ==========================================
+
+async function cargarRecordatorios() {
+
+    if (cargando || ocupado) return;
+
+    cargando = true;
+
+    actualizarControles();
+
+    try {
+
+        const j = await api('/jornada-actual');
+
+        const jornada = Number(j.jornada);
+
+        if (
+            !Number.isInteger(jornada) ||
+            jornada <= 0
+        ) {
+
+            throw new Error(
+                'No se encontró una jornada válida.'
+            );
+
+        }
+
+
+        const [datos, estado] = await Promise.all([
+
+            api(
+                '/recordatorios?jornada=' +
+                encodeURIComponent(jornada)
+            ),
+
+            api(
+                '/limite?jornada=' +
+                encodeURIComponent(jornada)
+            )
+
+        ]);
+
+
+        if (!Array.isArray(datos)) {
+
+            throw new Error('Respuesta inválida.');
+
+        }
+
+
+        if (jornadaActual !== jornada) {
+
+            seleccionados.clear();
+
+        }
+
+        jornadaActual = jornada;
+
+        estadoJornada = estado;
+
+        usuarios = datos;
+
+
+        // Retirar de la selección a quienes
+        // ya registraron su quiniela.
+
+        const ids = new Set(
+            usuarios.map(u => String(u.id))
+        );
+
+        seleccionados = new Set(
+            [...seleccionados].filter(id => ids.has(id))
+        );
+
+
+        $('semanaActual').textContent =
+            'Semana ' + jornada;
+
+
+        $('estadoJornada').textContent =
+            !estado.tiene_partidos
+
+                ? 'Aún no hay partidos registrados'
+
+                : estado.bloqueada
+
+                    ? 'Registro cerrado'
+
+                    : 'Registro abierto';
+
+
+        $('estadoJornada').classList.toggle(
+            'abierto',
+            puedeAvisar()
+        );
+
+
+        $('actualizacion').textContent =
+            'Actualizado a las ' +
+
+            new Date().toLocaleTimeString(
+                'es-MX',
+                {
+                    timeZone: 'America/Mexico_City',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }
+            );
+
+
+        renderizar();
+
+
+    } catch (error) {
+
+        estadoJornada = null;
+
+        $('actualizacion').textContent =
+            'No se pudo actualizar. Reintenta.';
+
+        $('estadoJornada').textContent =
+            'Sin conexión';
+
+        $('estadoJornada').classList.remove('abierto');
+
+        console.error(error);
+
+    } finally {
+
+        cargando = false;
+
+        actualizarControles();
+
+    }
+
+}
+
+
+// ==========================================
+// CONSTRUIR MENSAJE DE WHATSAPP
+// ==========================================
+
+function construirMensaje(
+    nombre,
+    limite,
+    promociones,
+    jornada
+) {
+
+    let cierre =
+        'Recuerda registrar tu quiniela a tiempo.';
+
+
+    // Hora de cierre automática.
+
+    if (limite) {
+
+        const fecha = new Date(limite);
+
+        if (!Number.isNaN(fecha.getTime())) {
+
+            const tz = 'America/Mexico_City';
+
+            const dia = d => d.toLocaleDateString(
+                'es-MX',
+                { timeZone: tz }
+            );
+
+            const hora = fecha.toLocaleTimeString(
+                'es-MX',
+                {
+                    timeZone: tz,
+                    hour: 'numeric',
+                    minute: '2-digit'
+                }
+            );
+
+            const cuando =
+                dia(fecha) === dia(new Date())
+
+                ? 'hoy'
+
+                : 'el ' + fecha.toLocaleDateString(
+                    'es-MX',
+                    {
+                        timeZone: tz,
+                        day: 'numeric',
+                        month: 'long'
+                    }
+                );
+
+
+            cierre =
+                '*Recuerda que cierra ' +
+                cuando +
+                ' a las ' +
+                hora +
+                '.*';
+
+        }
+
+    }
+
+
+    // Promociones activas.
+
+    const moneda = n => Number(n).toLocaleString(
+        'es-MX',
+        {
+            style: 'currency',
+            currency: 'MXN'
+        }
+    );
+
+    const detalles = [];
+
+
+    for (
+        const p of
+        Array.isArray(promociones) ? promociones : []
+    ) {
+
+        if (
+            p.tipo === 'paquete' &&
+            Number(p.cantidad_paquete) > 0 &&
+            Number.isFinite(Number(p.precio_paquete))
+        ) {
+
+            detalles.push(
+
+                '*' + p.nombre + '*\n' +
+
+                p.cantidad_paquete +
+
+                ' quinielas por ' +
+
+                moneda(p.precio_paquete)
+
+            );
+
+        } else if (
+
+            p.tipo === 'porcentaje' &&
+            Number(p.descuento) > 0
+
+        ) {
+
+            detalles.push(
+
+                '*' + p.nombre + '*\n' +
+
+                p.descuento +
+
+                '% de descuento' +
+
+                (
+                    Number(p.cantidad_min) > 1
+
+                    ? ' al comprar ' +
+                      p.cantidad_min +
+                      ' quinielas o más'
+
+                    : ''
+                )
+
+            );
+
+        }
+
+    }
+
+
+    const promocion = detalles.length
+
+        ? '\n\n*PROMOCIONES ACTIVAS*\n\n' +
+          detalles.join('\n\n')
+
+        : '';
+
+
+    return (
+
+        'Hola *' + nombre + '*.\n\n' +
+
+        'Ya está disponible la semana ' +
+        jornada +
+        ' de *Quinielas El Inge*.\n\n' +
+
+        cierre +
+
+        promocion +
+
+        '\n\nRegistra tus pronósticos aquí:\n' +
+
+        'https://quinielasinge.com\n\n' +
+
+        '¡Mucho éxito!'
+
+    );
+
+}
+
+
+// ==========================================
+// ENVIAR RECORDATORIO POR WHATSAPP
+// ==========================================
+
+async function enviarWhatsApp(usuario) {
+
+    if (
+        ocupado ||
+        cargando ||
+        !puedeAvisar() ||
+        usuario.recordatorio_enviado
+    ) return;
+
+
+    // Abrir la ventana antes de consultar el servidor.
+
+    const ventana = window.open(
+        'about:blank',
+        '_blank'
+    );
+
+    if (!ventana) {
+
+        return aviso(
+            'Permite las ventanas emergentes para abrir WhatsApp.',
+            true
+        );
+
+    }
+
+    ventana.opener = null;
+
+    ocupado = true;
+
+    actualizarControles();
+
+
+    try {
+
+        const promociones = await api(
+            '/promociones/activas'
+        ).catch(() => []);
+
+
+        if (ventana.closed) {
+
+            throw new Error(
+                'Se cerró la ventana de WhatsApp.'
+            );
+
+        }
+
+
+        // Verificación del número en tiempo real.
+        // El servidor impide continuar si ya participó.
+
+        const datos = await post(
+            '/recordatorio/enviado',
+            {
+                id: usuario.id,
+                jornada: jornadaActual
+            }
+        );
+
+
+        if (!datos.ok) {
+
+            throw new Error(
+                'No se pudo preparar el recordatorio.'
+            );
+
+        }
+
+
+        const mensaje = construirMensaje(
+
+            datos.nombre,
+            datos.limite,
+            promociones,
+            jornadaActual
+
+        );
+
+
+        ventana.location.replace(
+
+            'https://wa.me/52' +
+
+            datos.telefono +
+
+            '?text=' +
+
+            encodeURIComponent(mensaje)
+
+        );
+
+
+        aviso(
+            'WhatsApp abierto. Envía el mensaje desde WhatsApp.'
+        );
+
+
+    } catch (error) {
+
+        ventana.close();
+
+        aviso(error.message, true);
+
+    } finally {
+
+        ocupado = false;
+
+        await cargarRecordatorios();
+
+    }
+
+}
+
+
+// ==========================================
+// ACCIONES ADMINISTRATIVAS
+// ==========================================
+
+async function accionConfirmada(
+    titulo,
+    texto,
+    ruta,
+    datos = {}
+) {
+
+    if (ocupado || cargando) return;
+
+    ocupado = true;
+
+    actualizarControles();
+
+
+    try {
+
+        if (!(await confirmar(titulo, texto))) {
+
+            return;
+
+        }
+
+
+        const respuesta = await post(ruta, datos);
+
+        if (!respuesta.ok) {
+
+            throw new Error(
+                respuesta.error ||
+                'No se completó la operación.'
+            );
+
+        }
+
+        seleccionados.clear();
+
+        aviso('Operación realizada correctamente.');
+
+
+    } catch (error) {
+
+        aviso(error.message, true);
+
+    } finally {
+
+        ocupado = false;
+
+        actualizarControles();
+
+        await cargarRecordatorios();
+
+    }
+
+}
+
+
+// ==========================================
+// EVENTOS
+// ==========================================
+
+$('btnActualizar').onclick = cargarRecordatorios;
+
+
+$('buscar').addEventListener(
+    'input',
+    renderizar
+);
+
+
+$('filtroEstado').addEventListener(
+    'change',
+    renderizar
+);
+
+
+// Reiniciar únicamente las marcas de aviso.
+
+$('btnReiniciar').onclick = () => accionConfirmada(
+
+    'Reiniciar avisos',
+
+    'Se borrarán las marcas de aviso, no los usuarios ni las quinielas. Quienes ya participaron seguirán fuera de la lista.',
+
+    '/recordatorios/reiniciar'
+
+);
+
+
+// Cancelar selección.
+
+$('btnCancelarSeleccion').onclick = () => {
+
+    seleccionados.clear();
+
+    renderizar();
+
+};
+
+
+// Ocultar participantes sin eliminar usuarios.
+
+$('btnQuitarSeleccion').onclick = () => accionConfirmada(
+
+    'Quitar de recordatorios',
+
+    '¿Ocultar los ' +
+    seleccionados.size +
+    ' registros seleccionados? No se eliminarán sus datos.',
+
+    '/recordatorios/quitar',
+
+    {
+        ids: [...seleccionados].map(Number)
+    }
+
+);
+
+
+// Eliminar participantes definitivamente.
+
+$('btnEliminarSeleccion').onclick = () => accionConfirmada(
+
+    'Eliminar definitivamente',
+
+    'Se eliminarán los ' +
+    seleccionados.size +
+    ' usuarios seleccionados y sus quinielas asociadas. Esta acción no se puede deshacer.',
+
+    '/recordatorios/eliminar',
+
+    {
+        ids: [...seleccionados].map(Number)
+    }
+
+);
+
+
+// ==========================================
+// INICIAR Y ACTUALIZAR AUTOMÁTICAMENTE
+// ==========================================
+
+iconos();
 
 cargarRecordatorios();
 
-function actualizarSeleccion(){
 
-    document.getElementById("contadorSeleccion").innerHTML =
-        `${seleccionados.length} seleccionados`;
+// Actualizar cada 15 segundos.
 
-    document.getElementById("barraSeleccion").style.display =
-        seleccionados.length
-        ? "flex"
-        : "none";
+setInterval(() => {
 
-}
-
-function filtrarParticipantes(){
-
-    const texto =
-        document.getElementById("buscar")
-        .value
-        .toLowerCase();
-
-    const tarjetas =
-        document.querySelectorAll(".card");
-
-    tarjetas.forEach(card=>{
-
-        const nombre =
-            card.querySelector(".nombre")
-            .innerText
-            .toLowerCase();
-
-        if(nombre.includes(texto)){
-
-            card.style.display="block";
-
-        }else{
-
-            card.style.display="none";
-
-        }
-
-    });
-
-}
-
-async function reiniciarRecordatorios(){
-
-    const confirmar = await mostrarConfirmacion(
-        "Reiniciar recordatorios",
-        "¿Deseas reiniciar todos los recordatorios para una nueva jornada?"
-    );
-
-    if(!confirmar) return;
-
-    try{
-
-        const r = await fetch('/recordatorios/reiniciar',{
-
-            method:'POST'
-
-        });
-
-        const data = await r.json();
-
-        if(data.ok){
-
-            mostrarToast("Recordatorios reiniciados correctamente", "✅");
-
-            cargarRecordatorios();
-
-        }else{
-
-            mostrarMensaje(
-                "Error",
-                "No fue posible reiniciar los recordatorios.",
-                "❌"
-            );
-
-        }
-
-    }catch(err){
-
-        console.error(err);
-
-        mostrarMensaje(
-            "Error de conexión",
-            "No fue posible comunicarse con el servidor.",
-            "📡"
-        );
-
-    }
-
-}
-
-function seleccionar(card,id){
-
-    if(seleccionados.includes(id)){
-
-        seleccionados =
-            seleccionados.filter(x=>x!==id);
-
-        card.style.border="none";
-
-    }else{
-
-        seleccionados.push(id);
-
-        card.style.border="4px solid #22c55e";
-
-    }
-
-    actualizarSeleccion();
-
-}
-
-function cancelarSeleccion(){
-
-    modoSeleccion = false;
-
-    seleccionados = [];
-
-    document
-        .querySelectorAll(".card")
-        .forEach(card=>{
-
-            card.style.border = "none";
-
-        });
-
-    actualizarSeleccion();
-
-}
-
-document.getElementById("btnQuitarSeleccion")
-.addEventListener("click", async ()=>{
-
-    if(seleccionados.length===0) return;
-
-    const ok = await mostrarConfirmacion(
-        "Quitar participantes",
-        `¿Deseas quitar ${seleccionados.length} participante(s) de Recordatorios?`
-    );
-
-    if(!ok) return;
-
-    const r = await fetch("/recordatorios/quitar",{
-
-        method:"POST",
-
-        headers:{
-            "Content-Type":"application/json"
-        },
-
-        body:JSON.stringify({
-
-            ids: seleccionados
-
-        })
-
-    });
-
-    const data = await r.json();
-
-    if(data.ok){
-
-        mostrarToast(
-            "Participantes quitados.",
-            "✅"
-        );
-
-        cancelarSeleccion();
+    if (!document.hidden) {
 
         cargarRecordatorios();
 
-    }else{
-
-        mostrarMensaje(
-            "Error",
-            data.error,
-            "❌"
-        );
-
     }
 
-});
+}, 15000);
 
-document.getElementById("btnEliminarSeleccion")
-.addEventListener("click", async ()=>{
 
-    if(seleccionados.length === 0) return;
+// Actualizar al regresar de WhatsApp.
 
-    const ok = await mostrarConfirmacion(
-        "Eliminar participantes",
-        `¿Eliminar definitivamente ${seleccionados.length} participante(s)?\n\nTambién se eliminarán sus quinielas si existen.\n\nEsta acción no se puede deshacer.`
-    );
+document.addEventListener(
+    'visibilitychange',
+    () => {
 
-    if(!ok) return;
-
-    try{
-
-        const r = await fetch("/recordatorios/eliminar",{
-
-            method:"POST",
-
-            headers:{
-                "Content-Type":"application/json"
-            },
-
-            body:JSON.stringify({
-
-                ids: seleccionados
-
-            })
-
-        });
-
-        const data = await r.json();
-
-        if(data.ok){
-
-            mostrarToast(
-                "Participantes eliminados.",
-                "🗑"
-            );
-
-            cancelarSeleccion();
+        if (!document.hidden) {
 
             cargarRecordatorios();
 
-        }else{
-
-            mostrarMensaje(
-                "Error",
-                data.error,
-                "❌"
-            );
-
         }
 
-    }catch(err){
-
-        console.error(err);
-
-        mostrarMensaje(
-            "Error",
-            "No fue posible eliminar.",
-            "❌"
-        );
-
     }
-
-});
+);

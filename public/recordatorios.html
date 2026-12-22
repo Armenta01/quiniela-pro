@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -6,671 +7,667 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Recordatorios</title>
+<title>Recordatorios | Quinielas El Inge</title>
 
-<link rel="stylesheet" href="styles.css">
-<link rel="icon" href="logo.png">
+<link rel="icon" href="/logo.png">
+
+<script defer src="https://unpkg.com/lucide@latest"></script>
+<script defer src="recordatorios.js"></script>
 
 <style>
 
-body{
-    background:#0f172a;
-    color:white;
-    font-family:Arial;
-    margin:0;
-    padding:20px;
+:root {
+    --fondo: #0b1220;
+    --panel: #142034;
+    --borde: #2b3b51;
+    --dorado: #f5c65a;
+    --texto: #f1f5f9;
+    --secundario: #94a3b8;
+    --verde: #4ade80;
+    --rojo: #f87171;
 }
 
-h1{
-    text-align:center;
-    color:#22c55e;
+* {
+    box-sizing: border-box;
 }
 
-#cantidad{
-
-    text-align:center;
-
-    font-size:18px;
-
-    margin:20px;
-
+body {
+    margin: 0;
+    padding: 28px 16px;
+    background: radial-gradient(
+        ellipse at top,
+        #192b45 0%,
+        var(--fondo) 60%
+    );
+    background-attachment: fixed;
+    color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
 }
 
-.card{
-
-    background:#1e293b;
-
-    padding:15px;
-
-    border-radius:12px;
-
-    margin-bottom:12px;
-
+[hidden] {
+    display: none !important;
 }
 
-.nombre{
-
-    font-size:20px;
-
-    font-weight:bold;
-
+button, input, select {
+    font: inherit;
 }
 
-.telefono{
-
-    color:#cbd5e1;
-
-    margin:8px 0;
-
+button, a {
+    -webkit-tap-highlight-color: transparent;
 }
 
-button{
-
-    background:#22c55e;
-
-    color:white;
-
-    border:none;
-
-    padding:10px 18px;
-
-    border-radius:10px;
-
-    cursor:pointer;
-
+button, a, input, select {
+    outline-offset: 4px;
 }
 
-button:hover{
-
-    opacity:.9;
-
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--dorado);
 }
 
-.reiniciar-btn{
-
-    background:#f59e0b;
-
-    color:white;
-
-    border:none;
-
-    padding:14px 24px;
-
-    border-radius:12px;
-
-    font-size:18px;
-
-    font-weight:bold;
-
-    cursor:pointer;
-
-    margin:20px auto;
-
-    display:block;
-
+button {
+    cursor: pointer;
 }
 
-.reiniciar-btn:hover{
-
-    background:#d97706;
-
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
 }
 
-.fecha-recordatorio{
-
-    margin-top:10px;
-
-    color:#94a3b8;
-
-    font-size:14px;
-
-    font-weight:bold;
-
+svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
 }
 
-.estado-pendiente{
-
-    margin-top:10px;
-
-    color:#22c55e;
-
-    font-size:15px;
-
-    font-weight:bold;
-
+.contenedor {
+    max-width: 1000px;
+    margin: auto;
 }
 
 
-/* ===========================
-   MODAL PERSONALIZADO
-=========================== */
+/* ENCABEZADO */
 
-.modal-personalizado{
-
-    position:fixed;
-    inset:0;
-
-    background:rgba(0,0,0,.65);
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-
-    opacity:0;
-    visibility:hidden;
-
-    transition:.25s;
-
-    z-index:99999;
-
+.encabezado {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: var(--panel);
+    border: 1px solid var(--borde);
+    padding: 24px;
+    border-radius: 20px;
+    margin-bottom: 22px;
 }
 
-.modal-personalizado.activo{
-
-    opacity:1;
-    visibility:visible;
-
+.logo {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
 }
 
-.modal-box{
-
-    width:90%;
-    max-width:420px;
-
-    background:#132a4f;
-
-    border-radius:18px;
-
-    padding:30px;
-
-    text-align:center;
-
-    border:2px solid #facc15;
-
-    box-shadow:0 0 25px rgba(0,0,0,.45);
-
-    transform:scale(.75) translateY(30px);
-
-    opacity:0;
-
-    transition:
-      transform .30s ease,
-      opacity .30s ease;
-
+.marca {
+    color: var(--dorado);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    margin: 0 0 7px;
 }
 
-.modal-personalizado.activo .modal-box{
-
-    transform:scale(1) translateY(0);
-
-    opacity:1;
-
+h1 {
+    font-size: 30px;
+    margin: 0 0 6px;
 }
 
-.modal-icono{
-
-    font-size:60px;
-
-    margin-bottom:15px;
-
-    transition:.25s;
-
+.semana {
+    color: var(--secundario);
+    font-size: 14px;
 }
 
-.modal-icono.error{
-
-    color:#ef4444;
-
-}
-
-.modal-icono.warning{
-
-    color:#facc15;
-
-}
-
-.modal-icono.success{
-
-    color:#22c55e;
-
-}
-
-.modal-icono.info{
-
-    color:#3b82f6;
-
-}
-
-.modal-box h2{
-
-    color:#facc15;
-
-    margin-bottom:10px;
-
-}
-
-.modal-box p{
-
-    color:white;
-
-    font-size:17px;
-
-    line-height:1.5;
-
-    margin-bottom:25px;
-
-}
-
-.modal-botones{
-
-    display:flex;
-
-    justify-content:center;
-
-    gap:15px;
-
-}
-
-.btn-modal{
-
-    border:none;
-
-    border-radius:10px;
-
-    padding:12px 22px;
-
-    font-size:16px;
-
-    font-weight:bold;
-
-    cursor:pointer;
-
-    transition:.25s;
-
-}
-
-.btn-modal:hover{
-
-    transform:translateY(-2px);
-
-}
-
-.btn-modal.aceptar{
-
-    background:#22c55e;
-
-    color:white;
-
-}
-
-.btn-modal.cancelar{
-
-    background:#dc2626 !important;
-
-    color:#fff !important;
-
-    border:1px solid #b91c1c !important;
-
-}
-
-/* ===========================
-   TOAST
-=========================== */
-
-.toast{
-
-    position:fixed;
-
-    top:20px;
-
-    right:20px;
-
-    background:#22c55e;
-
-    color:white;
-
-    padding:15px 20px;
-
-    border-radius:12px;
-
-    display:flex;
-
-    align-items:center;
-
-    gap:12px;
-
-    font-size:16px;
-
-    font-weight:bold;
-
-    box-shadow:0 10px 25px rgba(0,0,0,.35);
-
-    z-index:999999;
-
-    opacity:0;
-
-    transform:translateX(120%);
-
-    transition:
-        opacity .35s ease,
-        transform .35s ease;
-
-}
-
-.toast.mostrar{
-
-    opacity:1;
-
-    transform:translateX(0);
-
-}
-
-#toastIcono{
-
-    font-size:22px;
-
-}
-
-/*=========================
- MODAL
-=========================*/
-
-.modal-overlay{
-
-position:fixed;
-
-left:0;
-top:0;
-
-width:100%;
-height:100%;
-
-background:rgba(0,0,0,.55);
-
-display:none;
-
-justify-content:center;
-align-items:center;
-
-z-index:999999;
-
-backdrop-filter:blur(6px);
-
-}
-
-.modal-overlay.activo{
-
-display:flex;
-
-animation:fade .18s;
-
-}
-
-.modal{
-
-background:#fff;
-
-width:420px;
-
-max-width:92%;
-
-padding:28px;
-
-border-radius:18px;
-
-text-align:center;
-
-box-shadow:0 20px 60px rgba(0,0,0,.25);
-
-}
-
-.modal h2{
-
-margin-top:15px;
-
-font-size:26px;
-
-color:#111827;
-
-}
-
-.modal p{
-
-margin-top:12px;
-
-color:#4b5563;
-
-font-size:17px;
-
-line-height:1.5;
-
-}
-
-.modal-icono{
-
-font-size:70px;
-
-}
-
-.modal-icono.success{
-
-color:#16a34a;
-
-}
-
-.modal-icono.error{
-
-color:#dc2626;
-
-}
-
-.modal-icono.warning{
-
-color:#d97706;
-
-}
-
-.modal-icono.info{
-
-color:#2563eb;
-
-}
-
-.modal-input{
-
-width:100%;
-
-padding:14px;
-
-margin-top:20px;
-
-border-radius:10px;
-
-border:1px solid #ddd;
-
-font-size:18px;
-
-}
-
-.modal-botones{
-
-margin-top:25px;
-
-display:flex;
-
-gap:12px;
-
-justify-content:center;
-
-}
-
-.btn-modal{
-
-border:none;
-
-padding:12px 24px;
-
-border-radius:10px;
-
-cursor:pointer;
-
-font-size:17px;
-
-font-weight:bold;
-
-transition:.25s;
-
-}
-
-.btn-modal:hover{
-
-transform:translateY(-2px);
-
-}
-
-.aceptar{
-
-background:#16a34a;
-
-color:#fff;
-
-}
-
-.cancelar{
-
-background:#e5e7eb;
-
-color:#111827;
-
+.volver {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--borde);
+    text-decoration: none;
+    color: var(--texto);
 }
 
 
-/*=========================
- TOAST
-=========================*/
+/* ESTADÍSTICAS */
 
-.toast{
+.estadisticas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
 
-position:fixed;
+.estadistica {
+    background: var(--panel);
+    padding: 20px;
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+}
 
-right:25px;
+.estadistica-icono {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    background: rgba(245, 198, 90, .09);
+    color: var(--dorado);
+    border-radius: 10px;
+}
 
-bottom:25px;
+.estadistica strong {
+    display: block;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--dorado);
+    margin: 12px 0 4px;
+    font-variant-numeric: tabular-nums;
+}
 
-background:#111827;
+.estadistica span {
+    color: var(--secundario);
+    font-size: 13px;
+}
 
-color:white;
+.estadistica.verde strong,
+.estadistica.verde .estadistica-icono {
+    color: var(--verde);
+}
 
-padding:16px 22px;
+.estadistica.verde .estadistica-icono {
+    background: rgba(74, 222, 128, .08);
+}
 
-border-radius:12px;
 
-display:flex;
+/* CONTROLES */
 
-gap:10px;
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    padding: 22px;
+}
 
-align-items:center;
+.panel-superior {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--borde);
+}
 
-font-size:17px;
+.estado-jornada {
+    display: inline-block;
+    background: rgba(248, 113, 113, .10);
+    color: #fca5a5;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
 
-opacity:0;
+.estado-jornada.abierto {
+    color: var(--verde);
+    background: rgba(74, 222, 128, .10);
+}
 
-transform:translateY(20px);
+.actualizacion {
+    font-size: 12px;
+    color: var(--secundario);
+    margin: 8px 0 0;
+}
 
-transition:.30s;
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
 
-z-index:999999;
+.r-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 15px;
+    min-height: 42px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: #1e2e44;
+    color: var(--texto);
+    font-weight: 700;
+    font-size: 13px;
+    transition: background .2s, border-color .2s;
+}
+
+.r-btn:hover:not(:disabled) {
+    background: #2b3d55;
+    border-color: #52647b;
+}
+
+.r-btn.dorado {
+    background: rgba(245, 198, 90, .09);
+    color: var(--dorado);
+    border-color: rgba(245, 198, 90, .3);
+}
+
+
+/* BÚSQUEDA */
+
+.filtros {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0 12px;
+}
+
+.buscador {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.buscador svg {
+    position: absolute;
+    left: 13px;
+    top: 14px;
+    color: var(--secundario);
+}
+
+#buscar,
+#filtroEstado {
+    width: 100%;
+    min-height: 48px;
+    background: #0e192b;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    color: var(--texto);
+    font-size: 15px;
+    padding: 12px;
+}
+
+#buscar {
+    padding-left: 42px;
+}
+
+#buscar::placeholder {
+    color: var(--secundario);
+}
+
+#filtroEstado {
+    width: 175px;
+}
+
+.resultados {
+    font-size: 13px;
+    color: var(--secundario);
+    margin-bottom: 16px;
+}
+
+
+/* SELECCIÓN MÚLTIPLE */
+
+.barra-seleccion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #496b96;
+    background: #1c3350;
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+#contadorSeleccion {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.r-btn.peligro {
+    color: var(--rojo);
+    background: rgba(220, 38, 38, .10);
+    border-color: rgba(248, 113, 113, .25);
+}
+
+
+/* PARTICIPANTES */
+
+#lista {
+    display: grid;
+    gap: 10px;
+}
+
+.r-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #101c2e;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 16px;
+    transition: border-color .2s, background .2s;
+}
+
+.r-card:hover {
+    border-color: #4b5f79;
+}
+
+.r-card.seleccionada {
+    border-color: var(--dorado);
+    background: #202b38;
+}
+
+.r-check {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--dorado);
+    cursor: pointer;
+    margin: 0;
+}
+
+.r-avatar {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    background: #20314a;
+    color: var(--dorado);
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+}
+
+.r-avatar svg {
+    width: 23px;
+    height: 23px;
+}
+
+.r-datos {
+    flex: 1;
+    min-width: 0;
+}
+
+.nombre {
+    font-size: 16px;
+    font-weight: 750;
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+}
+
+.telefono {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--secundario);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.telefono svg {
+    width: 13px;
+    height: 13px;
+}
+
+.r-estado {
+    color: var(--dorado);
+    background: rgba(245, 198, 90, .08);
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.r-estado.avisado {
+    color: var(--verde);
+    background: rgba(74, 222, 128, .08);
+}
+
+.btn-wa {
+    color: #bbf7d0;
+    background: #164b37;
+    border-color: #24734e;
+    min-width: 115px;
+}
+
+.btn-wa:hover:not(:disabled) {
+    background: #166534;
+    border-color: #4ade80;
+}
+
+.btn-wa:disabled {
+    background: #233146;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+.r-vacio {
+    display: grid;
+    place-items: center;
+    gap: 14px;
+    min-height: 150px;
+    color: var(--secundario);
+    background: #0e192b;
+    border: 1px dashed var(--borde);
+    border-radius: 12px;
+    text-align: center;
+    padding: 20px;
+}
+
+.r-vacio svg {
+    width: 38px;
+    height: 38px;
+}
+
+
+/* VENTANA DE CONFIRMACIÓN */
+
+#modalConfirmacion {
+    width: calc(100% - 32px);
+    max-width: 440px;
+    padding: 28px;
+    border-radius: 18px;
+    border: 1px solid #46546a;
+    background: #162338;
+    color: var(--texto);
+    box-shadow: 0 25px 90px rgba(0, 0, 0, .5);
+}
+
+#modalConfirmacion::backdrop {
+    background: rgba(3, 8, 18, .78);
+    backdrop-filter: blur(5px);
+}
+
+.modal-icono {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    color: var(--dorado);
+    background: rgba(245, 198, 90, .1);
+    border-radius: 14px;
+}
+
+.modal-icono svg {
+    width: 28px;
+    height: 28px;
+}
+
+#modalTitulo {
+    font-size: 23px;
+    margin: 18px 0 10px;
+}
+
+#modalMensaje {
+    line-height: 1.6;
+    font-size: 15px;
+    color: #b4c0d1;
+}
+
+.modal-botones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.btn-confirmar {
+    background: var(--dorado);
+    color: #181e27;
+    border-color: var(--dorado);
+}
+
+.btn-confirmar:hover:not(:disabled) {
+    background: #f4d98c;
+}
+
+
+/* NOTIFICACIONES */
+
+.r-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    max-width: calc(100% - 48px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px;
+    background: #16392d;
+    color: #dcfce7;
+    border: 1px solid #287653;
+    border-radius: 12px;
+    font-size: 14px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.3);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+    transition: .25s;
+    z-index: 99999;
+}
+
+.r-toast.mostrar {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.r-toast.error {
+    background: #42232b;
+    color: #fecaca;
+    border-color: #9f353e;
+}
+
+
+/* DISEÑO MÓVIL */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 15px 10px;
+    }
+
+    .encabezado {
+        padding: 16px;
+        gap: 10px;
+    }
+
+    .logo {
+        width: 54px;
+        height: 54px;
+    }
+
+    .marca {
+        font-size: 10px;
+        letter-spacing: .8px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .volver {
+        padding: 10px;
+    }
+
+    .volver span {
+        display: none;
+    }
+
+    .estadisticas {
+        gap: 7px;
+    }
+
+    .estadistica {
+        padding: 12px 9px;
+    }
+
+    .estadistica strong {
+        font-size: 28px;
+    }
+
+    .estadistica span {
+        font-size: 11px;
+    }
+
+    .panel {
+        padding: 12px;
+    }
+
+    .filtros {
+        flex-direction: column;
+    }
+
+    #filtroEstado {
+        width: 100%;
+    }
+
+    .r-card {
+        gap: 9px;
+        padding: 12px 9px;
+    }
+
+    .r-avatar {
+        display: none;
+    }
+
+    .nombre {
+        font-size: 14px;
+    }
+
+    .telefono {
+        font-size: 12px;
+    }
+
+    .btn-wa {
+        min-width: 0;
+        padding: 10px;
+        font-size: 11px;
+    }
+
+    .btn-wa svg {
+        width: 15px;
+        height: 15px;
+    }
 
 }
 
-.toast.mostrar{
-
-opacity:1;
-
-transform:translateY(0);
-
-}
-
-@keyframes fade{
-
-from{
-
-opacity:0;
-
-transform:scale(.95);
-
-}
-
-to{
-
-opacity:1;
-
-transform:scale(1);
-
-}
-
-}
-
-.card{
-
-    position:relative;
-
-    overflow:hidden;
-
-    touch-action:pan-y;
-
-}
-
-.card-contenido{
-
-    background:#1e293b;
-
-    padding:15px;
-
-    border-radius:12px;
-
-    transition:transform .25s ease;
-
-}
-
-.acciones-swipe{
-
-    position:absolute;
-
-    top:0;
-    right:0;
-
-    width:140px;
-    height:100%;
-
-    display:flex;
-
-}
-
-.btn-swipe{
-
-    flex:1;
-
-    border:none;
-
-    color:#fff;
-
-    font-size:22px;
-
-    cursor:pointer;
-
-}
-
-.btn-quitar{
-
-    background:#f59e0b;
-
-}
-
-.btn-eliminar{
-
-    background:#dc2626;
-
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
 }
 
 </style>
@@ -679,124 +676,250 @@ transform:scale(1);
 
 <body>
 
-<h1>📲 Recordatorios</h1>
+<main class="contenedor">
 
-<button class="reiniciar-btn" onclick="reiniciarRecordatorios()">
-🔄 Reiniciar Recordatorios
-</button>
+    <header class="encabezado">
 
-<div id="cantidad"></div>
+        <img src="/logo.png"
+             class="logo"
+             alt="Quinielas El Inge">
 
-<div
-id="barraSeleccion"
-style="
-display:none;
-background:#1d4ed8;
-padding:12px;
-border-radius:10px;
-margin:15px auto;
-max-width:600px;
-justify-content:space-between;
-align-items:center;
-">
+        <div>
+            <p class="marca">QUINIELAS EL INGE</p>
+            <h1>Recordatorios</h1>
+            <span id="semanaActual" class="semana">
+                Cargando jornada...
+            </span>
+        </div>
 
-<span id="contadorSeleccion">
-0 seleccionados
-</span>
+        <a href="/admin"
+           class="volver"
+           aria-label="Volver al administrador">
 
-<div>
-<button
-id="btnQuitarSeleccion"
-style="
-background:#f59e0b;
-margin-right:8px;
-">
-➖ Quitar
-</button>
+            <i data-lucide="arrow-left"></i>
+            <span>Administrador</span>
 
-<button
-id="btnEliminarSeleccion"
-style="
-background:#dc2626;
-margin-right:8px;
-">
-🗑 Eliminar
-</button>
+        </a>
 
-<button
-id="btnCancelarSeleccion"
-onclick="cancelarSeleccion()"
-style="
-background:#64748b;
-">
-✖ Cancelar
-</button>
-</div>
-
-</div>
-
-<input
-    id="buscar"
-    type="text"
-    placeholder="🔍 Buscar participante..."
-    onkeyup="filtrarParticipantes()"
-    style="
-        width:100%;
-        max-width:450px;
-        display:block;
-        margin:20px auto;
-        padding:12px;
-        border-radius:10px;
-        border:none;
-        font-size:16px;
-    "
->
-
-<div id="lista"></div>
+    </header>
 
 
+    <section class="estadisticas" aria-label="Estadísticas">
 
-  <!-- Modal personalizado -->
-<div id="modalPersonalizado" class="modal-personalizado">
+        <div class="estadistica">
 
-    <div class="modal-box">
+            <div class="estadistica-icono">
+                <i data-lucide="users"></i>
+            </div>
 
-        <div id="modalIcono" class="modal-icono">⚠️</div>
+            <strong id="cantidad">0</strong>
+            <span>Números disponibles</span>
 
-        <h2 id="modalTitulo">Título</h2>
+        </div>
 
-        <p id="modalMensaje">
-            Mensaje
-        </p>
+        <div class="estadistica">
+
+            <div class="estadistica-icono">
+                <i data-lucide="clock"></i>
+            </div>
+
+            <strong id="cantidadPendientes">0</strong>
+            <span>Pendientes</span>
+
+        </div>
+
+        <div class="estadistica verde">
+
+            <div class="estadistica-icono">
+                <i data-lucide="check-circle"></i>
+            </div>
+
+            <strong id="cantidadAvisados">0</strong>
+            <span>Avisados</span>
+
+        </div>
+
+    </section>
+
+
+    <section class="panel">
+
+        <div class="panel-superior">
+
+            <div>
+
+                <span id="estadoJornada"
+                      class="estado-jornada">
+
+                    Consultando jornada
+
+                </span>
+
+                <p id="actualizacion"
+                   class="actualizacion">
+
+                    Cargando participantes...
+
+                </p>
+
+            </div>
+
+            <div class="acciones">
+
+                <button id="btnActualizar"
+                        class="r-btn"
+                        type="button">
+
+                    <i data-lucide="refresh-cw"></i>
+                    Actualizar
+
+                </button>
+
+                <button id="btnReiniciar"
+                        class="r-btn dorado"
+                        type="button">
+
+                    <i data-lucide="rotate-ccw"></i>
+                    Reiniciar avisos
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="filtros">
+
+            <div class="buscador">
+
+                <i data-lucide="search"></i>
+
+                <input
+                    id="buscar"
+                    type="search"
+                    placeholder="Buscar nombre o teléfono..."
+                    aria-label="Buscar participante"
+                    autocomplete="off">
+
+            </div>
+
+            <select id="filtroEstado"
+                    aria-label="Filtrar recordatorios">
+
+                <option value="todos">Todos</option>
+
+                <option value="pendientes">
+                    Pendientes
+                </option>
+
+                <option value="avisados">
+                    Avisados
+                </option>
+
+            </select>
+
+        </div>
+
+        <div id="resultadoBusqueda"
+             class="resultados"></div>
+
+
+        <div id="barraSeleccion"
+             class="barra-seleccion"
+             hidden>
+
+            <span id="contadorSeleccion">
+                0 seleccionados
+            </span>
+
+            <div class="acciones">
+
+                <button id="btnQuitarSeleccion"
+                        class="r-btn dorado">
+
+                    <i data-lucide="eye-off"></i>
+                    Quitar
+
+                </button>
+
+                <button id="btnEliminarSeleccion"
+                        class="r-btn peligro">
+
+                    <i data-lucide="trash-2"></i>
+                    Eliminar
+
+                </button>
+
+                <button id="btnCancelarSeleccion"
+                        class="r-btn">
+
+                    <i data-lucide="x"></i>
+                    Cancelar
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="lista">
+
+            <div class="r-vacio">
+                Cargando participantes...
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<dialog id="modalConfirmacion">
+
+    <form method="dialog">
+
+        <div class="modal-icono">
+            <i data-lucide="alert-triangle"></i>
+        </div>
+
+        <h2 id="modalTitulo"></h2>
+
+        <p id="modalMensaje"></p>
 
         <div class="modal-botones">
 
-            <button id="btnCancelar" class="btn-modal cancelar">
+            <button
+                class="r-btn"
+                value="cancelar"
+                autofocus>
+
                 Cancelar
+
             </button>
 
-            <button id="btnAceptar" class="btn-modal aceptar">
+            <button
+                class="r-btn btn-confirmar"
+                value="aceptar">
+
                 Aceptar
+
             </button>
 
         </div>
 
-    </div>
+    </form>
 
-</div>
-<div id="toast" class="toast">
+</dialog>
 
-    <span id="toastIcono">✅</span>
 
+<div id="toast" class="r-toast" role="status">
+
+    <i data-lucide="info"></i>
     <span id="toastTexto"></span>
 
 </div>
-
-
-<script src="recordatorios.js"></script>
-<script src="ui.js"></script>
-
-
 
 </body>
 
