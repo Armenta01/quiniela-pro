@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>Quinielas El Inge</title>
+
+<link rel="icon" href="/logo.png">
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 30px 20px;
+
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Arial, sans-serif;
+
+    color: #fff;
+
+    background:
+        radial-gradient(
+            ellipse at top,
+            #263b58,
+            transparent 65%
+        ),
+        linear-gradient(
+            145deg,
+            #142238,
+            #080f1d
+        );
+
+    background-attachment: fixed;
+}
+
+
+/* DECORACIÓN FESTIVA */
+
+body[data-tema="fiestas"]::before {
+
+    content: "";
+
+    position: fixed;
+    inset: 0;
+
+    background-image:
+        radial-gradient(
+            circle,
+            #eac77b 1px,
+            transparent 2px
+        ),
+        radial-gradient(
+            circle,
+            white 1px,
+            transparent 2px
+        );
+
+    background-size:
+        67px 83px,
+        91px 113px;
+
+    background-position:
+        15px 20px,
+        44px 13px;
+
+    opacity: .25;
+
+    pointer-events: none;
+}
+
+
+/* CONTENIDO PRINCIPAL */
+
+.anuncio-principal {
+
+    position: relative;
+
+    width: 100%;
+    max-width: 850px;
+
+    text-align: center;
+
+    padding: 45px 25px;
+
+    border: 1px solid rgba(221,184,104,.45);
+    border-radius: 25px;
+
+    background: rgba(9,18,32,.75);
+
+    box-shadow:
+        0 30px 100px rgba(0,0,0,.45);
+
+    backdrop-filter: blur(12px);
+
+}
+
+.logo {
+
+    width: 140px;
+    height: 140px;
+
+    object-fit: contain;
+
+    filter: drop-shadow(
+        0 8px 25px rgba(0,0,0,.45)
+    );
+
+}
+
+.marca {
+
+    color: #e9ca89;
+
+    font-size: 13px;
+    font-weight: 800;
+
+    letter-spacing: 3px;
+
+    margin-top: 20px;
+    margin-bottom: 25px;
+
+}
+
+#anuncioTitulo {
+
+    font-size: clamp(36px, 7vw, 72px);
+
+    line-height: 1.15;
+
+    margin: 15px 0 25px;
+
+    overflow-wrap: anywhere;
+
+    color: #f5cf77;
+
+}
+
+body[data-tema="fiestas"] #anuncioTitulo {
+
+    font-family: Georgia, serif;
+
+    background: linear-gradient(
+        120deg,
+        #b9913f,
+        #fff2bd,
+        #d0aa5b
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+}
+
+#anuncioMensaje {
+
+    max-width: 650px;
+
+    margin: 20px auto;
+
+    font-size: clamp(16px, 2.3vw, 21px);
+
+    line-height: 1.8;
+
+    color: #d5deec;
+
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+
+}
+
+.linea {
+
+    width: 65%;
+
+    height: 1px;
+
+    margin: 35px auto;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #d2ae61,
+        transparent
+    );
+
+}
+
+.anuncio-destacado {
+
+    display: inline-block;
+
+    max-width: 100%;
+
+    padding: 22px 35px;
+
+    border: 1px solid #b99a55;
+    border-radius: 16px;
+
+    background: rgba(185,154,85,.07);
+
+}
+
+#anuncioEtiqueta {
+
+    display: block;
+
+    color: #e4c47d;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    line-height: 1.6;
+    letter-spacing: 2px;
+
+    margin-bottom: 10px;
+
+    overflow-wrap: anywhere;
+
+}
+
+#anuncioDestacado {
+
+    font-size: clamp(23px, 5vw, 46px);
+
+    font-weight: 900;
+
+    line-height: 1.2;
+
+    color: #f5d17b;
+
+    overflow-wrap: anywhere;
+
+}
+
+#anuncioCarga {
+
+    color: #cbd5e1;
+
+    text-align: center;
+
+    font-size: 15px;
+
+}
+
+
+/* DISEÑO PARA CELULARES */
+
+@media (max-width: 600px) {
+
+    body {
+
+        padding: 20px 12px;
+
+    }
+
+    .anuncio-principal {
+
+        padding: 30px 18px;
+
+        border-radius: 20px;
+
+    }
+
+    .logo {
+
+        width: 110px;
+        height: 110px;
+
+    }
+
+    .marca {
+
+        font-size: 11px;
+        letter-spacing: 2px;
+
+    }
+
+    .anuncio-destacado {
+
+        padding: 18px 15px;
+
+    }
+
+    .linea {
+
+        margin: 25px auto;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body data-tema="general">
+
+<p id="anuncioCarga" role="status">
+    Cargando anuncio...
+</p>
+
+
+<main id="anuncioPrincipal"
+      class="anuncio-principal"
+      hidden>
+
+    <img
+        class="logo"
+        src="/logo.png"
+        alt="Quinielas El Inge"
+    >
+
+    <div class="marca">
+        QUINIELAS EL INGE
+    </div>
+
+    <h1 id="anuncioTitulo"></h1>
+
+    <p id="anuncioMensaje"></p>
+
+    <div id="anuncioBloqueDestacado" hidden>
+
+        <div class="linea"></div>
+
+        <div class="anuncio-destacado">
+
+            <span id="anuncioEtiqueta"></span>
+
+            <div id="anuncioDestacado"></div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<script>
+
+(function () {
+
+    let consultando = false;
+
+    const principal = document.getElementById(
+        'anuncioPrincipal'
+    );
+
+    const carga = document.getElementById(
+        'anuncioCarga'
+    );
+
+
+    async function cargarAnuncio() {
+
+        if (consultando) return;
+
+        consultando = true;
+
+        try {
+
+            const respuesta = await fetch(
+                '/anuncio/estado',
+                {
+                    cache: 'no-store'
+                }
+            );
+
+            if (!respuesta.ok) {
+
+                throw new Error(
+                    'No se pudo consultar el anuncio.'
+                );
+
+            }
+
+            const anuncio = await respuesta.json();
+
+
+            // Volver automáticamente a la página original.
+
+            if (anuncio.activo === false) {
+
+                window.location.replace('/');
+
+                return;
+
+            }
+
+            if (anuncio.activo !== true) {
+
+                throw new Error(
+                    'Configuración inválida.'
+                );
+
+            }
+
+
+            // Aplicar estilo seleccionado.
+
+            document.body.dataset.tema =
+
+                anuncio.tema === 'fiestas'
+
+                    ? 'fiestas'
+
+                    : 'general';
+
+
+            // Mostrar textos de forma segura.
+
+            document.getElementById(
+                'anuncioTitulo'
+            ).textContent = anuncio.titulo;
+
+
+            document.getElementById(
+                'anuncioMensaje'
+            ).textContent = anuncio.mensaje;
+
+
+            document.getElementById(
+                'anuncioEtiqueta'
+            ).textContent = anuncio.etiqueta || '';
+
+
+            document.getElementById(
+                'anuncioDestacado'
+            ).textContent = anuncio.destacado || '';
+
+
+            document.getElementById(
+                'anuncioEtiqueta'
+            ).hidden = !anuncio.etiqueta;
+
+
+            document.getElementById(
+                'anuncioBloqueDestacado'
+            ).hidden = !(
+                anuncio.etiqueta ||
+                anuncio.destacado
+            );
+
+
+            document.title =
+                anuncio.titulo + ' | Quinielas El Inge';
+
+
+            carga.hidden = true;
+
+            principal.hidden = false;
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            if (principal.hidden) {
+
+                carga.textContent =
+                    'Consultando disponibilidad. Reintentando...';
+
+            }
+
+        } finally {
+
+            consultando = false;
+
+        }
+
+    }
+
+
+    cargarAnuncio();
+
+
+    // Actualizar el mensaje cada 15 segundos.
+
+    setInterval(cargarAnuncio, 15000);
+
+
+    document.addEventListener(
+        'visibilitychange',
+        () => {
+
+            if (!document.hidden) {
+
+                cargarAnuncio();
+
+            }
+
+        }
+    );
+
+})();
+
+</script>
+
+</body>
+
+</html>

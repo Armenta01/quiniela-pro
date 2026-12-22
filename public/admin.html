@@ -2582,6 +2582,635 @@ body:has(#modalGeneradorQuiniela[open]) {
     </section>
 
 
+<style>
+
+#panelAnuncio {
+
+    background: #142034;
+
+    border: 1px solid #35455e;
+
+    border-radius: 18px;
+
+    padding: 20px;
+
+    margin: 20px 0;
+
+    color: #f1f5f9;
+
+}
+
+#panelAnuncio label {
+
+    display: block;
+
+    font-weight: 600;
+
+    font-size: 14px;
+
+    margin: 16px 0 8px;
+
+    color: #cbd5e1;
+
+}
+
+#panelAnuncio fieldset {
+
+    padding: 0;
+    border: 0;
+    margin: 0;
+
+    min-width: 0;
+
+}
+
+#panelAnuncio input:not([type="checkbox"]),
+#panelAnuncio textarea,
+#panelAnuncio select {
+
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 13px;
+
+    background: #0e1728;
+
+    color: #f8fafc;
+
+    border: 1px solid #35465d;
+
+    border-radius: 10px;
+
+    font-family: inherit;
+
+    font-size: 15px;
+
+}
+
+#panelAnuncio textarea {
+
+    min-height: 125px;
+
+    resize: vertical;
+
+}
+
+.pa-control {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 15px;
+
+    background: #101b2d;
+
+    border: 1px solid #36465d;
+
+    border-radius: 12px;
+
+}
+
+.pa-control small {
+
+    display: block;
+
+    color: #94a3b8;
+
+    line-height: 1.5;
+
+    margin-top: 5px;
+
+}
+
+#paActivo {
+
+    accent-color: #22c55e;
+
+    width: 23px;
+
+    height: 23px;
+
+    cursor: pointer;
+
+    flex-shrink: 0;
+
+}
+
+#paEstado {
+
+    display: inline-block;
+
+    font-size: 12px;
+
+    font-weight: 800;
+
+    letter-spacing: 1px;
+
+    padding: 8px 12px;
+
+    border-radius: 7px;
+
+    background: #25344a;
+
+    color: #cbd5e1;
+
+    margin-bottom: 15px;
+
+}
+
+#paEstado.activo {
+
+    color: #86efac;
+
+    background: #164b37;
+
+}
+
+.pa-botones {
+
+    display: flex;
+
+    gap: 10px;
+
+    flex-wrap: wrap;
+
+    margin-top: 22px;
+
+}
+
+.pa-btn {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 13px 18px;
+
+    color: #142034;
+
+    background: #e9c66e;
+
+    border: 1px solid transparent;
+
+    border-radius: 10px;
+
+    font-weight: bold;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    text-decoration: none;
+
+}
+
+.pa-btn.secundario {
+
+    background: #22334b;
+
+    border-color: #43546c;
+
+    color: white;
+
+}
+
+.pa-btn:disabled {
+
+    opacity: .5;
+
+    cursor: not-allowed;
+
+}
+
+#paResultado {
+
+    font-size: 14px;
+
+    color: #86efac;
+
+    line-height: 1.5;
+
+    margin-top: 15px;
+
+}
+
+#paResultado.error {
+
+    color: #fca5a5;
+
+}
+
+</style>
+
+
+<section id="panelAnuncio" class="admin-modulo">
+
+    <h2 class="admin-modulo-titulo">
+
+        <i data-lucide="megaphone"></i>
+
+        ANUNCIO DE PÁGINA PRINCIPAL
+
+    </h2>
+
+
+    <span id="paEstado">
+        CONSULTANDO ESTADO
+    </span>
+
+
+    <form id="paFormulario">
+
+        <fieldset id="paCampos" disabled>
+
+            <label for="paActivo" class="pa-control">
+
+                <div>
+
+                    <strong>
+                        Activar modo anuncio
+                    </strong>
+
+                    <small>
+
+                        Sustituye la página principal
+                        por un comunicado a pantalla completa.
+
+                    </small>
+
+                </div>
+
+                <input
+                    id="paActivo"
+                    type="checkbox"
+                >
+
+            </label>
+
+
+            <label for="paTema">
+                Estilo del anuncio
+            </label>
+
+            <select id="paTema">
+
+                <option value="fiestas">
+                    Festivo / Navidad
+                </option>
+
+                <option value="general">
+                    Comunicado general
+                </option>
+
+            </select>
+
+
+            <label for="paTitulo">
+                Título principal
+            </label>
+
+            <input
+                id="paTitulo"
+                type="text"
+                maxlength="100"
+                required
+                placeholder="Escribe el título"
+            >
+
+
+            <label for="paMensaje">
+                Mensaje
+            </label>
+
+            <textarea
+                id="paMensaje"
+                maxlength="1200"
+                required
+                placeholder="Escribe tu comunicado"
+            ></textarea>
+
+
+            <label for="paEtiqueta">
+                Encabezado destacado (opcional)
+            </label>
+
+            <input
+                id="paEtiqueta"
+                type="text"
+                maxlength="80"
+                placeholder="REANUDAMOS ACTIVIDADES EL"
+            >
+
+
+            <label for="paDestacado">
+                Fecha o texto destacado (opcional)
+            </label>
+
+            <input
+                id="paDestacado"
+                type="text"
+                maxlength="120"
+                placeholder="4 DE ENERO DE 2027"
+            >
+
+
+            <div class="pa-botones">
+
+                <button
+                    type="submit"
+                    class="pa-btn"
+                    id="paGuardar"
+                >
+
+                    <i data-lucide="save"></i>
+
+                    Guardar configuración
+
+                </button>
+
+
+                <a
+                    href="/"
+                    target="_blank"
+                    rel="noopener"
+                    class="pa-btn secundario"
+                >
+
+                    <i data-lucide="external-link"></i>
+
+                    Ver página pública
+
+                </a>
+
+            </div>
+
+        </fieldset>
+
+    </form>
+
+
+    <p id="paResultado" role="status"></p>
+
+
+    <button
+        type="button"
+        id="paRecargar"
+        class="pa-btn secundario"
+    >
+
+        <i data-lucide="refresh-cw"></i>
+
+        Actualizar configuración
+
+    </button>
+
+</section>
+
+
+<script>
+
+(function () {
+
+    const elemento = id => document.getElementById(id);
+
+    const formulario = elemento('paFormulario');
+
+    const campos = elemento('paCampos');
+
+    const recargar = elemento('paRecargar');
+
+    let ocupado = false;
+
+
+    // Mostrar mensajes administrativos.
+
+    function resultado(texto, error = false) {
+
+        const salida = elemento('paResultado');
+
+        salida.textContent = texto;
+
+        salida.classList.toggle('error', error);
+
+    }
+
+
+    // Cargar los campos guardados.
+
+    function mostrarConfiguracion(datos) {
+
+        elemento('paActivo').checked =
+            datos.activo === true;
+
+        elemento('paTema').value =
+            datos.tema;
+
+        elemento('paTitulo').value =
+            datos.titulo;
+
+        elemento('paMensaje').value =
+            datos.mensaje;
+
+        elemento('paEtiqueta').value =
+            datos.etiqueta || '';
+
+        elemento('paDestacado').value =
+            datos.destacado || '';
+
+
+        const estado = elemento('paEstado');
+
+        estado.textContent = datos.activo
+
+            ? 'ANUNCIO ACTIVO'
+
+            : 'PÁGINA NORMAL ACTIVA';
+
+
+        estado.classList.toggle(
+            'activo',
+            datos.activo === true
+        );
+
+    }
+
+
+    // Consultas al servidor.
+
+    async function consultar(opciones = {}) {
+
+        const respuesta = await fetch(
+
+            '/admin/anuncio-config',
+
+            {
+                cache: 'no-store',
+                credentials: 'same-origin',
+                ...opciones
+            }
+
+        );
+
+        const datos = await respuesta.json()
+            .catch(() => ({}));
+
+        if (!respuesta.ok) {
+
+            throw new Error(
+
+                datos.error ||
+
+                'No se pudo consultar el servidor.'
+
+            );
+
+        }
+
+        return datos;
+
+    }
+
+
+    // Obtener la configuración actual.
+
+    async function cargarConfiguracion() {
+
+        if (ocupado) return;
+
+        ocupado = true;
+
+        campos.disabled = true;
+
+        recargar.disabled = true;
+
+        try {
+
+            const datos = await consultar();
+
+            mostrarConfiguracion(datos);
+
+            campos.disabled = false;
+
+            resultado('Configuración actualizada.');
+
+        } catch (error) {
+
+            resultado(error.message, true);
+
+        } finally {
+
+            ocupado = false;
+
+            recargar.disabled = false;
+
+        }
+
+    }
+
+
+    // Guardar los cambios.
+
+    formulario.addEventListener(
+        'submit',
+        async event => {
+
+            event.preventDefault();
+
+            if (ocupado) return;
+
+            const datos = {
+
+                activo: elemento('paActivo').checked,
+
+                tema: elemento('paTema').value,
+
+                titulo: elemento('paTitulo').value.trim(),
+
+                mensaje: elemento('paMensaje').value.trim(),
+
+                etiqueta: elemento('paEtiqueta').value.trim(),
+
+                destacado: elemento('paDestacado').value.trim()
+
+            };
+
+
+            ocupado = true;
+
+            campos.disabled = true;
+
+            recargar.disabled = true;
+
+
+            try {
+
+                const respuesta = await consultar({
+
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify(datos)
+
+                });
+
+
+                mostrarConfiguracion(respuesta);
+
+
+                resultado(
+
+                    respuesta.activo
+
+                    ? 'Anuncio publicado correctamente. La página principal ahora muestra el comunicado.'
+
+                    : 'Anuncio desactivado. La página principal está disponible nuevamente.'
+
+                );
+
+
+            } catch (error) {
+
+                resultado(error.message, true);
+
+            } finally {
+
+                ocupado = false;
+
+                campos.disabled = false;
+
+                recargar.disabled = false;
+
+            }
+
+        }
+    );
+
+
+    recargar.addEventListener(
+        'click',
+        cargarConfiguracion
+    );
+
+
+    cargarConfiguracion();
+
+})();
+
+</script>
+
    <!-- CONFIGURACIÓN Y SEGURIDAD -->
 
 <section class="admin-modulo">

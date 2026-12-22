@@ -70,6 +70,56 @@ app.use((req, res, next) => {
   next();
 });
 
+
+
+// ==========================================
+// MODO ANUNCIO - PÁGINA PRINCIPAL
+// ==========================================
+
+app.get(['/', '/index.html'], async (req, res, next) => {
+
+    res.set('Cache-Control', 'no-store');
+
+    try {
+
+        const { rows } = await pool.query(`
+            SELECT activo
+            FROM configuracion_anuncio
+            WHERE id = 1
+        `);
+
+        if (rows[0]?.activo === true) {
+
+            return res.sendFile(
+
+                path.join(
+                    __dirname,
+                    'public',
+                    'anuncio.html'
+                ),
+
+                { cacheControl: false }
+
+            );
+
+        }
+
+        return next();
+
+    } catch (error) {
+
+        console.error(
+            'Error consultando modo anuncio:',
+            error
+        );
+
+        return next();
+
+    }
+
+});
+
+
 app.use(express.static(path.join(__dirname, 'public')));
 // ==========================================
 // 🖼️ PROXY PARA LOGOS DE EQUIPOS
@@ -11038,6 +11088,302 @@ function verificarAdmin(req, res, next) {
 }
 
 
+// ==========================================
+// CONFIGURACIÓN DEL ANUNCIO PÚBLICO
+// ==========================================
+
+async function prepararAnuncioPublico() {
+
+    await pool.query(`
+
+        CREATE TABLE IF NOT EXISTS configuracion_anuncio (
+
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+
+            activo BOOLEAN NOT NULL DEFAULT FALSE,
+
+            tema TEXT NOT NULL DEFAULT 'fiestas'
+                CHECK (tema IN ('fiestas', 'general')),
+
+            titulo TEXT NOT NULL,
+
+            mensaje TEXT NOT NULL,
+
+            etiqueta TEXT NOT NULL DEFAULT '',
+
+            destacado TEXT NOT NULL DEFAULT '',
+
+            actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+
+        )
+
+    `);
+
+
+    await pool.query(`
+
+        INSERT INTO configuracion_anuncio (
+
+            id,
+            activo,
+            tema,
+            titulo,
+            mensaje,
+            etiqueta,
+            destacado
+
+        )
+
+        VALUES (
+            1,
+            FALSE,
+            'fiestas',
+            $1,
+            $2,
+            $3,
+            $4
+        )
+
+        ON CONFLICT (id) DO NOTHING
+
+    `, [
+
+        '¡Felices Fiestas!',
+
+        'Gracias por acompañarnos durante esta gran temporada. Les deseamos una Feliz Navidad y un próspero Año Nuevo.',
+
+        'REANUDAMOS ACTIVIDADES EL',
+
+        '4 DE ENERO DE 2027'
+
+    ]);
+
+}
+
+
+// ==========================================
+// CONSULTAR CONFIGURACIÓN
+// ==========================================
+
+async function obtenerAnuncioPublico() {
+
+    const { rows } = await pool.query(`
+
+        SELECT
+            activo,
+            tema,
+            titulo,
+            mensaje,
+            etiqueta,
+            destacado
+
+        FROM configuracion_anuncio
+
+        WHERE id = 1
+
+    `);
+
+    if (!rows[0]) {
+
+        throw new Error(
+            'No existe la configuración del anuncio.'
+        );
+
+    }
+
+    return rows[0];
+
+}
+
+
+// ==========================================
+// CONSULTA PÚBLICA
+// ==========================================
+
+app.get('/anuncio/estado', async (req, res) => {
+
+    res.set('Cache-Control', 'no-store');
+
+    try {
+
+        const anuncio = await obtenerAnuncioPublico();
+
+        return res.json(
+
+            anuncio.activo
+
+                ? anuncio
+
+                : { activo: false }
+
+        );
+
+    } catch (error) {
+
+        console.error(
+            'Error consultando anuncio:',
+            error
+        );
+
+        return res.status(503).json({
+            error: 'No se pudo consultar el anuncio.'
+        });
+
+    }
+
+});
+
+
+// ==========================================
+// ADMIN - CONSULTAR ANUNCIO
+// ==========================================
+
+app.get(
+    '/admin/anuncio-config',
+    verificarAdmin,
+    async (req, res) => {
+
+        res.set('Cache-Control', 'no-store');
+
+        try {
+
+            return res.json(
+                await obtenerAnuncioPublico()
+            );
+
+        } catch (error) {
+
+            console.error(
+                'Error cargando configuración:',
+                error
+            );
+
+            return res.status(500).json({
+                error: 'No se pudo cargar la configuración.'
+            });
+
+        }
+
+    }
+);
+
+
+// ==========================================
+// ADMIN - GUARDAR ANUNCIO
+// ==========================================
+
+app.post(
+    '/admin/anuncio-config',
+    verificarAdmin,
+    async (req, res) => {
+
+        res.set('Cache-Control', 'no-store');
+
+        const {
+            activo,
+            tema,
+            titulo,
+            mensaje,
+            etiqueta,
+            destacado
+
+        } = req.body || {};
+
+
+        if (
+
+            typeof activo !== 'boolean' ||
+
+            !['fiestas', 'general'].includes(tema) ||
+
+            typeof titulo !== 'string' ||
+            !titulo.trim() ||
+            titulo.length > 100 ||
+
+            typeof mensaje !== 'string' ||
+            !mensaje.trim() ||
+            mensaje.length > 1200 ||
+
+            typeof etiqueta !== 'string' ||
+            etiqueta.length > 80 ||
+
+            typeof destacado !== 'string' ||
+            destacado.length > 120
+
+        ) {
+
+            return res.status(400).json({
+                error: 'Revisa los campos del anuncio.'
+            });
+
+        }
+
+
+        try {
+
+            const { rows } = await pool.query(`
+
+                UPDATE configuracion_anuncio
+
+                SET
+                    activo = $1,
+                    tema = $2,
+                    titulo = $3,
+                    mensaje = $4,
+                    etiqueta = $5,
+                    destacado = $6,
+                    actualizado_en = NOW()
+
+                WHERE id = 1
+
+                RETURNING
+                    activo,
+                    tema,
+                    titulo,
+                    mensaje,
+                    etiqueta,
+                    destacado
+
+            `, [
+
+                activo,
+                tema,
+                titulo.trim(),
+                mensaje.trim(),
+                etiqueta.trim(),
+                destacado.trim()
+
+            ]);
+
+
+            if (!rows[0]) {
+
+                throw new Error(
+                    'Configuración no encontrada.'
+                );
+
+            }
+
+            return res.json(rows[0]);
+
+
+        } catch (error) {
+
+            console.error(
+                'Error guardando anuncio:',
+                error
+            );
+
+            return res.status(500).json({
+                error: 'No se pudo guardar el anuncio.'
+            });
+
+        }
+
+    }
+);
+
+
 app.get('/jornada-actual', async (req, res) => {
   try {
     const result = await pool.query(`
@@ -11473,6 +11819,7 @@ async function iniciarServidor() {
 
     await prepararComprasAdmin();
     await initDB();
+    await prepararAnuncioPublico();
     await prepararControlCierreJornadas();
 
     app.listen(PORT, () => {
