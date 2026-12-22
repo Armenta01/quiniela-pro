@@ -2489,45 +2489,59 @@ body:has(#modalGeneradorQuiniela[open]) {
     </section>
 
 
-    <!-- DINÁMICAS Y PROMOCIONES -->
+    
+<!-- DINÁMICAS Y PROMOCIONES -->
 
-    <section class="admin-modulo">
+<section class="admin-modulo">
 
-        <h2 class="admin-modulo-titulo">
+    <h2 class="admin-modulo-titulo">
+
+        <i data-lucide="gift"></i>
+
+        DINÁMICAS Y PROMOCIONES
+
+    </h2>
+
+    <div class="admin-modulo-grid">
+
+        <button
+            type="button"
+            class="admin-accion admin-icono-dorado"
+            onclick="abrirPromocionesAdmin()">
 
             <i data-lucide="gift"></i>
 
-            DINÁMICAS Y PROMOCIONES
+            <span>Administrar Promociones</span>
 
-        </h2>
+        </button>
 
-        <div class="admin-modulo-grid">
 
-            <button
-                type="button"
-                class="admin-accion admin-icono-dorado"
-                onclick="abrirPromocionesAdmin()">
+        <button
+            type="button"
+            class="admin-accion admin-icono-dorado"
+            onclick="window.location.href='/liguilla-admin.html'">
 
-                <i data-lucide="gift"></i>
+            <i data-lucide="trophy"></i>
 
-                <span>Administrar Promociones</span>
+            <span>Administrar Liguilla</span>
 
-            </button>
+        </button>
 
-            <button
-                type="button"
-                class="admin-accion admin-icono-dorado"
-                onclick="window.location.href='/liguilla-admin.html'">
 
-                <i data-lucide="trophy"></i>
+        <button
+            type="button"
+            class="admin-accion admin-icono-dorado"
+            onclick="document.getElementById('modalAnuncioAdmin').showModal()">
 
-                <span>Administrar Liguilla</span>
+            <i data-lucide="megaphone"></i>
 
-            </button>
+            <span>Administrar Anuncios</span>
 
-        </div>
+        </button>
 
-    </section>
+    </div>
+
+</section>
 
 
     <!-- DESCARGAS Y REPORTES -->
