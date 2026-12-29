@@ -2598,234 +2598,9 @@ body:has(#modalGeneradorQuiniela[open]) {
 
 <style>
 
-#panelAnuncio {
-
-    background: #142034;
-
-    border: 1px solid #35455e;
-
-    border-radius: 18px;
-
-    padding: 20px;
-
-    margin: 20px 0;
-
-    color: #f1f5f9;
-
-}
-
-#panelAnuncio label {
-
-    display: block;
-
-    font-weight: 600;
-
-    font-size: 14px;
-
-    margin: 16px 0 8px;
-
-    color: #cbd5e1;
-
-}
-
-#panelAnuncio fieldset {
-
-    padding: 0;
-    border: 0;
-    margin: 0;
-
-    min-width: 0;
-
-}
-
-#panelAnuncio input:not([type="checkbox"]),
-#panelAnuncio textarea,
-#panelAnuncio select {
-
-    width: 100%;
-
-    box-sizing: border-box;
-
-    padding: 13px;
-
-    background: #0e1728;
-
-    color: #f8fafc;
-
-    border: 1px solid #35465d;
-
-    border-radius: 10px;
-
-    font-family: inherit;
-
-    font-size: 15px;
-
-}
-
-#panelAnuncio textarea {
-
-    min-height: 125px;
-
-    resize: vertical;
-
-}
-
-.pa-control {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    gap: 20px;
-
-    padding: 15px;
-
-    background: #101b2d;
-
-    border: 1px solid #36465d;
-
-    border-radius: 12px;
-
-}
-
-.pa-control small {
-
-    display: block;
-
-    color: #94a3b8;
-
-    line-height: 1.5;
-
-    margin-top: 5px;
-
-}
-
-#paActivo {
-
-    accent-color: #22c55e;
-
-    width: 23px;
-
-    height: 23px;
-
-    cursor: pointer;
-
-    flex-shrink: 0;
-
-}
-
-#paEstado {
-
-    display: inline-block;
-
-    font-size: 12px;
-
-    font-weight: 800;
-
-    letter-spacing: 1px;
-
-    padding: 8px 12px;
-
-    border-radius: 7px;
-
-    background: #25344a;
-
-    color: #cbd5e1;
-
-    margin-bottom: 15px;
-
-}
-
-#paEstado.activo {
-
-    color: #86efac;
-
-    background: #164b37;
-
-}
-
-.pa-botones {
-
-    display: flex;
-
-    gap: 10px;
-
-    flex-wrap: wrap;
-
-    margin-top: 22px;
-
-}
-
-.pa-btn {
-
-    display: inline-flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 8px;
-
-    padding: 13px 18px;
-
-    color: #142034;
-
-    background: #e9c66e;
-
-    border: 1px solid transparent;
-
-    border-radius: 10px;
-
-    font-weight: bold;
-
-    font-size: 14px;
-
-    cursor: pointer;
-
-    text-decoration: none;
-
-}
-
-.pa-btn.secundario {
-
-    background: #22334b;
-
-    border-color: #43546c;
-
-    color: white;
-
-}
-
-.pa-btn:disabled {
-
-    opacity: .5;
-
-    cursor: not-allowed;
-
-}
-
-#paResultado {
-
-    font-size: 14px;
-
-    color: #86efac;
-
-    line-height: 1.5;
-
-    margin-top: 15px;
-
-}
-
-#paResultado.error {
-
-    color: #fca5a5;
-
-}
-
-
-/* VENTANA DE ADMINISTRACIÓN DE ANUNCIOS */
+/* ==========================================
+   VENTANA PREMIUM DE ANUNCIOS
+   ========================================== */
 
 #modalAnuncioAdmin:not([open]) {
     display: none !important;
@@ -2836,129 +2611,439 @@ body:has(#modalGeneradorQuiniela[open]) {
 }
 
 #modalAnuncioAdmin {
-
     position: fixed;
+    inset: 0;
+
+    width: calc(100% - 24px);
+    max-width: 560px;
+
+    height: fit-content;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
 
     margin: auto;
-
-    width: calc(100% - 30px);
-
-    max-width: 650px;
-
-    max-height: 90vh;
-
     padding: 0;
 
-    border: 1px solid #43546c;
-
-    border-radius: 22px;
+    box-sizing: border-box;
 
     background: #142034;
-
     color: #f8fafc;
 
+    border: 1px solid #43546c;
+    border-radius: 20px;
+
     overflow-y: auto;
+    overflow-x: hidden;
 
-    box-shadow: 0 25px 100px rgba(0,0,0,.5);
+    overscroll-behavior: contain;
 
+    box-shadow: 0 25px 80px rgba(0,0,0,.55);
 }
 
 #modalAnuncioAdmin::backdrop {
+    background: rgba(3,8,18,.65);
 
-    background: rgba(3,8,18,.80);
-
-    backdrop-filter: blur(7px);
-
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 }
 
-#modalAnuncioAdmin #panelAnuncio {
+/* ENCABEZADO FLOTANTE */
 
+#modalAnuncioAdmin .pa-cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 12px 18px;
+
+    background: rgba(20,32,52,.95);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border-bottom: 1px solid #35455e;
+}
+
+#modalAnuncioAdmin .pa-cabecera h2 {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
     margin: 0;
 
-    padding: 30px 22px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #f5c451;
 
-    border: none;
-
+    text-align: left;
+    line-height: 1.3;
 }
 
-.pa-cerrar {
+/* BOTÓN CERRAR */
 
-    position: absolute;
+#modalAnuncioAdmin button.pa-cerrar {
+    position: static !important;
 
-    top: 12px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
 
-    right: 12px;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
 
-    z-index: 10;
+    height: 44px !important;
+    min-height: 44px !important;
 
-    width: 36px;
+    flex: 0 0 44px;
 
-    height: 36px;
+    margin: 0 !important;
+    padding: 0 !important;
 
-    display: grid;
+    background: #382535 !important;
+    color: #f87171 !important;
 
-    place-items: center;
+    border: 1px solid #713642 !important;
+    border-radius: 12px;
 
-    background: #392333;
+    box-shadow: none !important;
+    cursor: pointer;
+}
 
-    color: #f87171;
+#modalAnuncioAdmin .pa-cerrar svg {
+    width: 20px;
+    height: 20px;
+}
 
-    border: 1px solid #713642;
+/* CONTENIDO */
 
+#modalAnuncioAdmin #panelAnuncio {
+    width: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+
+    margin: 0 !important;
+    padding: 18px;
+
+    border: none;
+    background: transparent;
+}
+
+#panelAnuncio fieldset {
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+#panelAnuncio label {
+    display: block;
+
+    margin: 14px 0 7px;
+
+    font-size: 13px;
+    font-weight: 700;
+    color: #cbd5e1;
+}
+
+/* CAMPOS DEL FORMULARIO */
+
+#panelAnuncio input:not([type="checkbox"]),
+#panelAnuncio textarea,
+#panelAnuncio select {
+    width: 100% !important;
+    min-width: 0;
+    min-height: 44px;
+
+    box-sizing: border-box;
+
+    margin: 0 !important;
+    padding: 10px 12px !important;
+
+    background: #0e1728 !important;
+    color: #f8fafc !important;
+
+    border: 1px solid #35465d;
     border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+#panelAnuncio textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+
+/* INTERRUPTOR DE ACTIVACIÓN */
+
+#panelAnuncio label.pa-control {
+    display: flex !important;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin: 0 0 14px;
+    padding: 14px;
+
+    background: #101b2d;
+
+    border: 1px solid #35465d;
+    border-radius: 12px;
+}
+
+#panelAnuncio .pa-control > div {
+    flex: 1;
+    min-width: 0;
+}
+
+#panelAnuncio .pa-control small {
+    display: block;
+
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #94a3b8;
+
+    margin-top: 5px;
+}
+
+/* SWITCH ESTILO IPHONE */
+
+#panelAnuncio #paActivo {
+    appearance: none;
+    -webkit-appearance: none;
+
+    position: relative;
+
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+
+    height: 28px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    flex-shrink: 0;
+
+    background: #475569 !important;
+
+    border: none !important;
+    border-radius: 30px !important;
 
     cursor: pointer;
 
+    transition: background .25s ease;
 }
 
-.pa-cerrar:hover {
+#panelAnuncio #paActivo::after {
+    content: "";
 
-    background: #7f1d1d;
+    position: absolute;
 
+    top: 3px;
+    left: 3px;
+
+    width: 22px;
+    height: 22px;
+
+    background: #fff;
+    border-radius: 50%;
+
+    transition: transform .25s ease;
 }
 
-#modalAnuncioAdmin .admin-modulo-titulo {
-
-    padding-right: 35px;
-
+#panelAnuncio #paActivo:checked {
+    background: #22c55e !important;
 }
+
+#panelAnuncio #paActivo:checked::after {
+    transform: translateX(20px);
+}
+
+#panelAnuncio #paActivo:focus-visible {
+    outline: 2px solid #f5c451;
+    outline-offset: 3px;
+}
+
+/* ESTADO DEL ANUNCIO */
+
+#paEstado {
+    display: inline-block;
+
+    margin-bottom: 14px;
+    padding: 7px 11px;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .8px;
+
+    background: #25344a;
+    color: #cbd5e1;
+
+    border-radius: 8px;
+}
+
+#paEstado.activo {
+    background: #164b37;
+    color: #86efac;
+}
+
+/* BOTONES INFERIORES */
+
+#modalAnuncioAdmin .pa-botones {
+    margin-top: 18px;
+}
+
+#modalAnuncioAdmin .pa-acciones-secundarias {
+    display: grid;
+
+    grid-template-columns: repeat(2,minmax(0,1fr));
+
+    gap: 8px;
+    margin-top: 8px;
+}
+
+#modalAnuncioAdmin .pa-btn {
+    display: flex !important;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px;
+
+    box-sizing: border-box;
+
+    margin: 0 !important;
+    padding: 11px 8px !important;
+
+    background: #16a34a !important;
+    color: #fff !important;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    font-size: 13px !important;
+    font-weight: 700;
+
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+
+    box-shadow: none !important;
+
+    cursor: pointer;
+}
+
+#modalAnuncioAdmin .pa-btn.secundario {
+    background: #22334b !important;
+    border-color: #43546c !important;
+    color: #e2e8f0 !important;
+}
+
+#modalAnuncioAdmin .pa-btn svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+#modalAnuncioAdmin .pa-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* MENSAJE DE CONFIRMACIÓN */
+
+#paResultado {
+    font-size: 12px;
+    color: #86efac;
+
+    line-height: 1.5;
+    text-align: center;
+
+    margin: 12px 0 0;
+}
+
+#paResultado.error {
+    color: #fca5a5;
+}
+
+#paResultado:empty {
+    display: none;
+}
+
+/* AJUSTES PARA CELULARES */
 
 @media (max-width: 600px) {
 
+    #modalAnuncioAdmin {
+        border-radius: 17px;
+    }
+
     #modalAnuncioAdmin #panelAnuncio {
+        padding: 14px;
+    }
 
-        padding: 24px 15px;
+    #modalAnuncioAdmin .pa-cabecera {
+        padding: 10px 14px;
+    }
 
+    #modalAnuncioAdmin .pa-cabecera h2 {
+        font-size: 14px;
     }
 
 }
 
+@media (prefers-reduced-motion: reduce) {
+
+    #panelAnuncio #paActivo,
+    #panelAnuncio #paActivo::after {
+        transition: none;
+    }
+
+}
 
 </style>
 
 
 <dialog id="modalAnuncioAdmin" aria-label="Administrar anuncios">
 
-    <button
-        type="button"
-        class="pa-cerrar"
-        aria-label="Cerrar ventana"
-        onclick="document.getElementById('modalAnuncioAdmin').close()">
+    <div class="pa-cabecera">
 
-        <i data-lucide="x"></i>
+        <h2>
+            <i data-lucide="megaphone"></i>
+            Administrar anuncios
+        </h2>
 
-    </button>
+        <button
+            type="button"
+            class="pa-cerrar"
+            aria-label="Cerrar ventana"
+            onclick="document.getElementById('modalAnuncioAdmin').close()"
+        >
+            <i data-lucide="x"></i>
+        </button>
+
+    </div>
 
     <section id="panelAnuncio" class="admin-modulo">
-
-    <h2 class="admin-modulo-titulo">
-
-        <i data-lucide="megaphone"></i>
-
-        ANUNCIO DE PÁGINA PRINCIPAL
-
-    </h2>
-
 
     <span id="paEstado">
         CONSULTANDO ESTADO
@@ -3060,57 +3145,50 @@ body:has(#modalGeneradorQuiniela[open]) {
             >
 
 
-            <div class="pa-botones">
+ <div class="pa-botones">
 
-                <button
-                    type="submit"
-                    class="pa-btn"
-                    id="paGuardar"
-                >
+    <button
+        type="submit"
+        class="pa-btn"
+        id="paGuardar"
+    >
+        <i data-lucide="save"></i>
+        Guardar configuración
+    </button>
 
-                    <i data-lucide="save"></i>
+</div>
 
-                    Guardar configuración
+</fieldset>
 
-                </button>
+</form>
 
+<div class="pa-acciones-secundarias">
 
-                <a
-                    href="/"
-                    target="_blank"
-                    rel="noopener"
-                    class="pa-btn secundario"
-                >
-
-                    <i data-lucide="external-link"></i>
-
-                    Ver página pública
-
-                </a>
-
-            </div>
-
-        </fieldset>
-
-    </form>
-
-
-    <p id="paResultado" role="status"></p>
-
+    <a
+        href="/"
+        target="_blank"
+        rel="noopener"
+        class="pa-btn secundario"
+    >
+        <i data-lucide="external-link"></i>
+        Ver página
+    </a>
 
     <button
         type="button"
         id="paRecargar"
         class="pa-btn secundario"
     >
-
         <i data-lucide="refresh-cw"></i>
-
-               Actualizar configuración
-
+        Actualizar
     </button>
 
+</div>
+
+<p id="paResultado" role="status"></p>
+
 </section>
+           
 
 </dialog>
 
